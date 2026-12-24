@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><style>html,body{background:transparent;margin:0}</style>
+<script>
+(()=>{
+ const root='http://127.0.0.1:@port/';
+ let done=false;
+ function probe(){
+   if(done)return;
+   const pixel=new Image();
+   let settled=false;
+   const wait=setTimeout(failed,1000);
+   function failed(){
+     if(settled||done)return;
+     settled=true;clearTimeout(wait);setTimeout(probe,600);
+   }
+   pixel.onerror=failed;
+   pixel.onload=()=>{
+     if(settled||done)return;
+     settled=done=true;clearTimeout(wait);location.replace(root+'overlay');
+   };
+   pixel.src=root+'ready.gif';
+ }
+ probe();
+})();
+</script>

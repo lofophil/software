@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Mock of https://app.sunflowerai.io/caption/{room}/{lang} for testing the caption-feed mode.
+     Mirrors the real page: console logs (room configuration, joined group), one growing
+     p.transcript-text (finals + words still being recognised), clear after 15 s of silence,
+     old sentences dropped from the front on long runs. Use ?room=XXXX&lang=en-US|zh-Hans|ko -->
+<html><head><meta charset="utf-8"><title>Sunflower AI</title>
+<style>body{background:#111;color:#fff;font:28px sans-serif;margin:20px}</style></head>
+<body>
+<div class="flex h-screen bg-transparent"><div class="caption-text-container text-outline-white">
+  <div class="mb-auto min-w-0 max-w-full" id="host"></div>
+</div></div>
+<script>
+const q = new URLSearchParams(location.search);
+const room = q.get('room') || 'TEST01', lang = q.get('lang') || 'en-US';
+const script = [
+  ["Good morning everyone, and welcome to our church this Sunday.", "大家早上好，欢迎在这个主日来到我们的教会。", "여러분 좋은 아침입니다."],
+  ["Today we are going to read together from the Gospel of John, chapter three.", "今天我们要一起读约翰福音第三章。", "오늘 우리는 요한복음 3장을 함께 읽겠습니다."],
+  ["For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", "神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不致灭亡，反得永生。", "하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니."],
+  ["This is the heart of the gospel message.", "这是福音信息的核心。", "이것이 복음의 핵심입니다."],
+  ["Let us pray together before we continue.", "在继续之前，让我们一起祷告。", "계속하기 전에 함께 기도합시다."],
+  ["PAUSE"],
+  ["Thank you for joining us, and may God bless you all this week.", "感谢大家的参与，愿神在这一周赐福给你们每一位。", "함께해 주셔서 감사합니다."],
+];
+const col = lang.startsWith('zh') ? 1 : lang.startsWith('ko') ? 2 : 0;
+const noSpace = col === 1;
+console.log('🔍 Loading configuration for room: ' + room);
+setTimeout(() => {
+  console.log('✅ Loaded room configuration:', { source_languages: ['en-US'], target_languages: ['zh-Hans', 'ko', 'fa', 'es-419'] });
+  console.log('✅ [CONNECT] Joined group: ' + room + '_' + lang);
+}, 400);
+
+const worker = new Worker(URL.createObjectURL(new Blob(["onmessage = e => setTimeout(() => postMessage(e.data.id), e.data.ms);"], { type: "text/javascript" })));
+const pending = {}; let seq = 0;
+worker.onmessage = e => { const r = pending[e.data]; delete pending[e.data]; r && r(); };
+const sleep = ms => new Promise(r => { const id = ++seq; pending[id] = r; worker.postMessage({ id, ms }); });
+
+const host = document.getElementById('host');
+let finals = [], interim = '';
+const render = () => {
+  const t = [...finals, interim].filter(Boolean).join(noSpace ? '' : ' ');
+  host.innerHTML = '';
+  if (t) { const p = document.createElement('p'); p.className = 'leading-normal notranslate transcript-text '; p.textContent = t; host.appendChild(p); }
+};
+async function run() {
+  await sleep(2500);
+  for (let round = 0; round < 600; round++) {
+    for (const item of script) {
+      if (item[0] === 'PAUSE') { await sleep(17000); finals = []; interim = ''; render(); continue; } // page clears after 15 s
+      if (col === 0) {
+        const words = item[0].split(' ');
+        for (let i = 1; i <= words.length; i++) { interim = words.slice(0, i).join(' '); render(); await sleep(220); }
+        finals.push(item[0]); interim = '';
+      } else {
+        await sleep(item[0].split(' ').length * 220 + 700);   // translation arrives after the English sentence
+        finals.push(item[col]);
+      }
+      if (finals.length > 8) finals = finals.slice(-6);       // long run: old sentences dropped from the front
+      render();
+      await sleep(400);
+    }
+  }
+}
+run();
+</script></body></html>

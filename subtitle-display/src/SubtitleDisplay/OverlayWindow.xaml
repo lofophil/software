@@ -1,0 +1,24 @@
+<Window x:Class="SubtitleDisplay.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Subtitle Display - Overlay"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
+        WindowStartupLocation="Manual" Left="0" Top="0" Width="800" Height="200"
+        UseLayoutRounding="True">
+    <Grid x:Name="Root">
+        <!-- As high as the chosen number of rows. The window itself always has room for four, see ApplySettings. -->
+        <Grid x:Name="EditArea" VerticalAlignment="Bottom">
+        <Rectangle x:Name="EditFrame" Visibility="Collapsed" RadiusX="6" RadiusY="6"
+                   Stroke="#FFFFC400" StrokeThickness="2" StrokeDashArray="4 3" Fill="#40000000" Cursor="SizeAll"/>
+        <TextBlock x:Name="EditHint" Visibility="Collapsed" IsHitTestVisible="False"
+                   HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0"
+                   Foreground="#FFFFC400" FontSize="14" FontWeight="SemiBold"
+                   Text="{DynamicResource O_Hint}"/>
+        </Grid>
+        <StackPanel x:Name="Stack" VerticalAlignment="Bottom" IsHitTestVisible="False">
+            <StackPanel x:Name="BlockTop" HorizontalAlignment="Stretch"/>
+            <StackPanel x:Name="BlockBottom" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Unit/*.cs;OverlayProbe/*.cs;TestHost/*.cs"/>
+    <ProjectReference Include="../src/SubtitleDisplay/SubtitleDisplay.csproj"/>
+  </ItemGroup>
+  <Target Name="RunChecks" AfterTargets="VSTest" DependsOnTargets="Build">
+    <!-- Default and tests/run.ps1 remain the full suite. Components is an explicit diagnostic subset. -->
+    <Error Condition="'$(CheckScope)' != '' and '$(CheckScope)' != 'Components' and '$(CheckScope)' != 'All'" Text="CheckScope must be All or Components."/>
+    <Exec Condition="'$(CheckScope)' != 'Components'" Command="dotnet &quot;$(TargetPath)&quot; all"/>
+    <Exec Condition="'$(CheckScope)' == 'Components'" Command="dotnet &quot;$(TargetPath)&quot; components"/>
+  </Target>
+</Project>

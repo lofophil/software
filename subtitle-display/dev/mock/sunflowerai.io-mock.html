@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- Test page that mirrors the DOM of app.sunflowerai.io/speaker/... (Transcript + Translation panels)
+     and simulates live speech, so the subtitle app can be tested without a real session. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunflower AI</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; background:#f3f4f6; margin:0; }
+  .wrap { display:flex; gap:16px; padding:16px; height:90vh; }
+  .card { background:#fff; border-radius:12px; border:1px solid #e5e7eb; flex:1; display:flex; flex-direction:column; }
+  .h-12 { padding:8px 16px; border-bottom:1px solid #e5e7eb; display:flex; justify-content:space-between; align-items:center; }
+  .viewport { overflow:auto; height:100%; }
+  p.transcript-text { font-size:18px; margin:0 0 16px; }
+  .col { display:flex; flex-direction:column; gap:16px; flex:2; }
+</style>
+</head>
+<body>
+<div class="bg-muted">
+ <div class="wrap">
+  <div class="col">
+   <div class="card">
+    <div class="h-full flex flex-col" data-sentry-component="TranscriptPanel">
+     <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between h-12"><h3 class="font-medium text-gray-900">Transcript</h3></div>
+     <div class="flex-1 px-1 py-4 overflow-auto">
+      <div class="h-full flex flex-col">
+       <div dir="ltr" class="relative flex-1 h-full">
+        <div data-radix-scroll-area-viewport="" class="viewport" id="trViewport">
+         <div style="min-width:100%;display:table">
+          <div class="px-4 text-lg leading-relaxed min-w-0 max-w-full" id="enHost">
+           <div class="py-2 text-gray-500 italic text-left text-sm"><p>Waiting for speech...</p></div>
+          </div>
+         </div>
+        </div>
+        <div data-orientation="vertical" class="flex touch-none p-px h-full w-2.5"><div class="bg-border relative flex-1 rounded-full"></div></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="card">
+    <div class="h-full flex flex-col" data-sentry-component="TranslationPreviewPanel">
+     <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between h-12">
+      <h3 class="font-medium text-gray-900">Translation</h3>
+      <div class="flex items-center gap-2">
+       <button class="h-8 px-2">&#x21bb;</button>
+       <button>Voice Translation</button>
+       <button type="button" role="combobox" aria-expanded="false" aria-controls="x"><span data-slot="select-value"><span>Chinese (Mandarin, Simplified)</span></span></button>
+       <button>Share</button>
+       <button title="Collapse Translation" class="w-7 h-7">x</button>
+      </div>
+     </div>
+     <div class="flex-1 px-1 py-0 overflow-auto">
+      <div dir="ltr" class="relative h-full">
+       <div data-radix-scroll-area-viewport="" class="viewport">
+        <div style="min-width:100%;display:table">
+         <div id="zhHost">
+          <div class="px-4 py-6 text-center"><p class="text-gray-500 italic">Waiting for translations...</p></div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+const script = [
+  ["Good morning everyone, and welcome to our church this Sunday.", "大家早上好，欢迎在这个主日来到我们的教会。"],
+  ["Today we are going to read together from the Gospel of John, chapter three.", "今天我们要一起读约翰福音第三章。"],
+  ["For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", "神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不致灭亡，反得永生。"],
+  ["PAUSE"],
+  ["This is the heart of the gospel message.", "这是福音信息的核心。"],
+  ["Let us pray together before we continue.", "在继续之前，让我们一起祷告。"],
+  ["PAUSE"],
+  ["Thank you for joining us, and may God bless you all this week.", "感谢大家的参与，愿神在这一周赐福给你们每一位。"],
+];
+const enHost = document.getElementById('enHost');
+const zhHost = document.getElementById('zhHost');
+let enPara = null, zhPara = null, sentenceInPara = 0;
+
+function newParagraphs() {
+  if (!enPara) { enHost.innerHTML = '<div class="py-2"></div>'; zhHost.innerHTML = '<div class="px-4 py-6 text-lg leading-relaxed min-w-0 max-w-full"></div>'; }
+  enPara = document.createElement('p'); enPara.className = 'mb-6 last:mb-0 transcript-text'; enPara.lang = 'en-US';
+  enHost.firstElementChild.appendChild(enPara);
+  zhPara = document.createElement('p'); zhPara.className = 'mb-6 last:mb-0 transcript-text'; zhPara.lang = 'zh-CN';
+  zhHost.firstElementChild.appendChild(zhPara);
+  sentenceInPara = 0;
+}
+// Timers run in a worker and arrive as messages (like Sunflower's websocket pushes),
+// so the simulation keeps running even when the browser throttles hidden pages.
+const worker = new Worker(URL.createObjectURL(new Blob(
+  ["onmessage = e => setTimeout(() => postMessage(e.data.id), e.data.ms);"], { type: "text/javascript" })));
+const pending = {}; let seq = 0;
+worker.onmessage = e => { const r = pending[e.data]; delete pending[e.data]; r && r(); };
+const sleep = ms => new Promise(r => { const id = ++seq; pending[id] = r; worker.postMessage({ id, ms }); });
+
+async function run() {
+  await sleep(4000);
+  for (let round = 0; round < 50; round++) {
+    for (const item of script) {
+      if (item[0] === "PAUSE") { await sleep(3500); continue; }
+      if (!enPara || sentenceInPara >= 2) newParagraphs();
+      const [en, zh] = item;
+      const words = en.split(' ');
+      // interim span: words appear one by one (like live recognition)
+      const span = document.createElement('span');
+      enPara.appendChild(span);
+      let text = (enPara.childElementCount > 1 ? ' ' : '');
+      for (const w of words) { text += (text.trim() ? ' ' : '') + w; span.textContent = text; await sleep(230); }
+      sentenceInPara++;
+      // translation arrives shortly after the sentence is final
+      const target = zhPara;
+      sleep(900).then(() => { const s = document.createElement('span'); s.textContent = zh; target.appendChild(s); });
+      await sleep(500);
+    }
+  }
+}
+run();
+</script>
+</body>
+</html>

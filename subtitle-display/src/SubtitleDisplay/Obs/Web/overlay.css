@@ -1,0 +1,6 @@
+html,body,#stage{margin:0;padding:0;background:transparent;overflow:hidden;pointer-events:none}
+html,body{width:100%;height:100%}
+#stage{position:absolute;display:flex;align-items:center;flex-direction:column}
+.block{display:flex;align-items:center;flex-direction:column;width:100%}
+.line{white-space:pre;line-height:1.28;box-sizing:border-box;transform-origin:center}
+span{display:inline-block;paint-order:stroke fill}

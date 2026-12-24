@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <!-- Run explicitly after pack.proj. A normal solution build has no published candidates yet. -->
+  <Target Name="VerifyPackages" AfterTargets="VSTest" DependsOnTargets="Build">
+    <Error Condition="'$(PublishX64)' == '' or '$(PublishX86)' == ''" Text="Specify PublishX64 and PublishX86 relative to the solution."/>
+    <Exec WorkingDirectory="$(MSBuildThisFileDirectory)..\.." Command="dotnet &quot;$(TargetPath)&quot; &quot;$(PublishX64)&quot; &quot;$(PublishX86)&quot; &quot;$(RebuiltX64)&quot; &quot;$(RebuiltX86)&quot;"/>
+  </Target>
+</Project>

@@ -1,0 +1,322 @@
+<Window x:Class="SubtitleDisplay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Win_Title}" Width="760" Height="860" MinWidth="560" MinHeight="500"
+        Background="#FFF3F4F6" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <DataTemplate x:Key="ColorItem">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="18" Height="14" BorderBrush="#FF9CA3AF" BorderThickness="1" Margin="0,0,8,0" Background="{Binding Brush}"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel Background="{Binding Background,RelativeSource={RelativeSource AncestorType=Window}}">
+        <!-- header -->
+        <Border DockPanel.Dock="Top" Background="#FF1F2937" Padding="16,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Ui_Language}" Foreground="#FFD1D5DB" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="LanguageBox" Width="100" SelectedValuePath="Tag" SelectedValue="{Binding UiLanguage}">
+                        <ComboBoxItem Content="中文" Tag="zh"/>
+                        <ComboBoxItem Content="English" Tag="en"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Hdr_Title}" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="SubTitle" Text="{DynamicResource Hdr_Sub}" Foreground="#FFD1D5DB" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Padding="16,8">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock x:Name="AppVersion" DockPanel.Dock="Right" Margin="12,0,0,0"
+                               VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                    <CheckBox x:Name="AutoStartBox" Content="{DynamicResource Foot_AutoStart}" Checked="AutoStart_Changed" Unchecked="AutoStart_Changed"/>
+                </DockPanel>
+                <TextBlock Text="{DynamicResource Foot_Tray}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="SaveWarning" TextWrapping="Wrap" Foreground="#9C3914"/>
+            </StackPanel>
+        </Border>
+<TabControl x:Name="Tabs" Margin="10,8,10,0" SelectionChanged="Tabs_Changed"><TabItem AutomationProperties.Name="{DynamicResource Tab_Source}" AutomationProperties.ItemStatus="{Binding Text, ElementName=SourceBadge}"><TabItem.Header><StackPanel Margin="6,4"><TextBlock FontWeight="SemiBold" Text="{DynamicResource Tab_Source}"/><TextBlock FontSize="12" x:Name="SourceBadge" TextTrimming="CharacterEllipsis" MaxWidth="132"/></StackPanel></TabItem.Header><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,10"><StackPanel>                <GroupBox Header="{DynamicResource St_Group}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Ellipse x:Name="StatusDot" Width="12" Height="12" Fill="{DynamicResource StateWarn}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusText" Text="{DynamicResource Msg_Searching}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="{DynamicResource St_Source}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SourceText" Text="—" TextWrapping="Wrap" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="{DynamicResource St_Feed}"/>
+                        <CheckBox Grid.Row="2" Grid.Column="1" Margin="0,5" IsChecked="{Binding UseCaptionFeed}">
+                            <TextBlock Text="{DynamicResource St_FeedCheck}" TextWrapping="Wrap"/>
+                        </CheckBox>
+
+                        <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="{DynamicResource St_Room}"/>
+                        <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,3">
+                            <TextBox x:Name="RoomBox" Width="110" Height="26" VerticalContentAlignment="Center" FontWeight="SemiBold"
+ CharacterCasing="Upper" AutomationProperties.Name="{DynamicResource St_Room}" HorizontalAlignment="Left" KeyDown="RoomBox_KeyDown" LostKeyboardFocus="RoomLost" TextChanged="RoomEdit"/>
+<TextBlock x:Name="RoomHint" Margin="0,3" TextWrapping="Wrap"/>
+<TextBlock x:Name="RoomDiff" Margin="0,3" TextWrapping="Wrap"/>
+<Button x:Name="UseBrowserButton" HorizontalAlignment="Left" Margin="0,3,6,3" Content="{DynamicResource St_UseBrowserRoom}" Click="UseBrowser"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="4" Style="{StaticResource Label}" Text="{DynamicResource St_Lang}"/>
+                        <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,3">
+                            <ComboBox x:Name="TrLangBox" DisplayMemberPath="Label" SelectedValuePath="Code"
+                                      SelectedValue="{Binding TranslationLang}"/>
+                            <TextBlock x:Name="LangText" Text="" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="{DynamicResource St_Page}"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="PageText" Text="—" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,3"/>
+                        <TextBlock Grid.Row="6" Style="{StaticResource Label}" Text="{DynamicResource St_En}"/>
+                        <TextBlock Grid.Row="6" Grid.Column="1" x:Name="EnText" Text="—" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,2"/>
+                        <TextBlock Grid.Row="7" Style="{StaticResource Label}" Text="{DynamicResource St_Tr}"/>
+                        <TextBlock Grid.Row="7" Grid.Column="1" x:Name="TrText" Text="—" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,2"/>
+                    </Grid>
+                </GroupBox>
+<GroupBox Header="{DynamicResource Tab_Source}"><StackPanel><TextBlock x:Name="EnState" Margin="0,3" TextWrapping="Wrap"/>
+<TextBlock x:Name="TrState" Margin="0,3" TextWrapping="Wrap"/>
+<Button x:Name="RetryButton" HorizontalAlignment="Left" Margin="0,3,6,3" Content="{DynamicResource St_Retry}" Click="RetryFeed"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource St_NotSaved}"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Sf_NoRoomHint}"/>
+</StackPanel></GroupBox>
+</StackPanel></ScrollViewer></TabItem>
+<TabItem AutomationProperties.Name="{DynamicResource Tab_Obs}" AutomationProperties.ItemStatus="{Binding Text, ElementName=ObsBadge}"><TabItem.Header><StackPanel Margin="6,4"><TextBlock FontWeight="SemiBold" Text="{DynamicResource Tab_Obs}"/><TextBlock FontSize="12" x:Name="ObsBadge" TextTrimming="CharacterEllipsis" MaxWidth="138"/></StackPanel></TabItem.Header><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,10"><StackPanel><CheckBox FontSize="16" FontWeight="SemiBold" x:Name="ObsSwitch" Content="{DynamicResource Tab_Obs}" Checked="ObsToggle" Unchecked="ObsToggle"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Ob_Hint}"/>
+<StackPanel x:Name="Duplicate"><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Ob_Both}"/>
+<Button Margin="0,3,6,3" Content="{DynamicResource Ob_DeskOff}" Click="DeskOff"/>
+</StackPanel><GroupBox Header="{DynamicResource Ob_Url}"><StackPanel><WrapPanel x:Name="ModePanel">
+<RadioButton x:Name="LocalButton" Margin="0,4,18,4" Content="{DynamicResource Ob_Local}" Checked="LocalChecked"/>
+<RadioButton x:Name="LanButton" Margin="0,4" Content="{DynamicResource Ob_Lan}" Checked="LanChecked" Click="LanClick"/>
+</WrapPanel><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" x:Name="LocalHint" Text="{DynamicResource Ob_LocalHint}"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" x:Name="LanHint" Text="{DynamicResource Ob_LanHint}"/>
+
+<DockPanel Margin="0,4">
+<Button DockPanel.Dock="Right" Margin="6,0,0,0" x:Name="CopyButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Ob_Copy}" Click="CopyClick"/>
+<Button DockPanel.Dock="Right" Margin="6,0,0,0" x:Name="RevealButton" Click="RevealClick"/>
+<TextBox x:Name="Url" IsReadOnly="True" Padding="6,4" TextWrapping="Wrap" AutomationProperties.Name="{DynamicResource Ob_Url}"/>
+</DockPanel>
+<WrapPanel><TextBlock x:Name="PortLabel" Style="{StaticResource Label}"/>
+<Button x:Name="PortButton" Margin="0,3,6,3" Content="{DynamicResource Ob_PortChange}" Click="ChangePort"/>
+<Button x:Name="CodeButton" Margin="0,3,6,3" Content="{DynamicResource Ob_CodeChange}" Click="Rotate"/>
+<Button x:Name="DeleteButton" Margin="0,3,6,3" Content="{DynamicResource Ob_FwDelete}" Click="DeleteRule"/>
+</WrapPanel><StackPanel x:Name="NetworkPanel"><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Ob_Plain}"/>
+<ComboBox x:Name="AdapterBox" AutomationProperties.Name="{DynamicResource Ob_Adapter}">
+<ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="IsEnabled" Value="{Binding IsPrivate}"/></Style></ComboBox.ItemContainerStyle></ComboBox>
+<WrapPanel><Button Margin="0,3,6,3" Content="{DynamicResource Ob_Refresh}" Click="RefreshAdapters"/>
+<Button x:Name="ApplyAdapter" Margin="0,3,6,3" Content="{DynamicResource Ob_Connect}" Click="ChooseLan"/>
+</WrapPanel><TextBlock x:Name="RuleText" Margin="0,3" TextWrapping="Wrap"/>
+</StackPanel></StackPanel></GroupBox>
+<GroupBox Header="{DynamicResource Host}"><StackPanel><TextBlock x:Name="ObsStatus" Margin="0,4" FontWeight="SemiBold" TextWrapping="Wrap"/>
+<WrapPanel><Button x:Name="FixNetwork" Visibility="Collapsed" Margin="0,3,6,3" Content="{DynamicResource Fx_Network}" Click="FixNetworkClick"/>
+<Button x:Name="FixSetup" Visibility="Collapsed" Margin="0,3,6,3" Content="{DynamicResource Fx_Setup}" Click="FixSetupClick"/>
+<Button x:Name="FixLocal" Visibility="Collapsed" Margin="0,3,6,3" Content="{DynamicResource Fx_Local}" Click="LocalClick"/>
+<Button x:Name="FixRetry" Visibility="Collapsed" Margin="0,3,6,3" Content="{DynamicResource St_Retry}" Click="FixRetryClick"/>
+</WrapPanel><TextBlock x:Name="Notice" Margin="0,3" TextWrapping="Wrap"/>
+<WrapPanel><Button x:Name="CheckButton" Margin="0,3,6,3" Content="{DynamicResource Ob_Check}" Click="CheckClick"/>
+<Button x:Name="TestButton" Style="{StaticResource PrimaryButton}" Margin="0,3,6,3" Content="{DynamicResource Ob_Test}" Click="TestClick"/>
+</WrapPanel><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Ob_TestLive}"/>
+<TextBlock x:Name="Feedback" Margin="0,3" TextWrapping="Wrap"/>
+</StackPanel></GroupBox>
+<GroupBox Header="{DynamicResource Ob_Layout}"><StackPanel><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Ob_LayoutHint}"/>
+<DockPanel Margin="0,6">
+ <TextBlock Width="145" TextWrapping="Wrap" Text="{DynamicResource S_Size}"/>
+ <TextBlock DockPanel.Dock="Right" x:Name="PxSize" Width="138" TextAlignment="Right"/>
+ <Slider x:Name="ObsSize" SmallChange="0.1" LargeChange="1" Minimum="1.5" Maximum="12" TickFrequency="0.1" IsSnapToTickEnabled="True" AutomationProperties.Name="{DynamicResource S_Size}" ValueChanged="LayoutSlide"/>
+</DockPanel><DockPanel Margin="0,6">
+ <TextBlock Width="145" TextWrapping="Wrap" Text="{DynamicResource D_Width}"/>
+ <TextBlock DockPanel.Dock="Right" x:Name="PxWidth" Width="138" TextAlignment="Right"/>
+ <Slider x:Name="ObsWidth" SmallChange="1" LargeChange="5" Minimum="30" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{DynamicResource D_Width}" ValueChanged="LayoutSlide"/>
+</DockPanel><DockPanel Margin="0,6">
+ <TextBlock Width="145" TextWrapping="Wrap" Text="{DynamicResource Ob_CenterX}"/>
+ <TextBlock DockPanel.Dock="Right" x:Name="PxCenter" Width="138" TextAlignment="Right"/>
+ <Slider x:Name="ObsCenter" SmallChange="1" LargeChange="5" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{DynamicResource Ob_CenterX}" ValueChanged="LayoutSlide"/>
+</DockPanel><DockPanel Margin="0,6">
+ <TextBlock Width="145" TextWrapping="Wrap" Text="{DynamicResource Ob_Bottom}"/>
+ <TextBlock DockPanel.Dock="Right" x:Name="PxBottom" Width="138" TextAlignment="Right"/>
+ <Slider x:Name="ObsBottom" SmallChange="0.5" LargeChange="5" Minimum="0" Maximum="95" TickFrequency="0.5" IsSnapToTickEnabled="True" AutomationProperties.Name="{DynamicResource Ob_Bottom}" ValueChanged="LayoutSlide"/>
+</DockPanel><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Ob_PxHint}"/>
+<Button Margin="0,3,6,3" Content="{DynamicResource Ob_Reset}" Click="ResetLayout"/>
+</StackPanel></GroupBox>
+</StackPanel></ScrollViewer></TabItem>
+<TabItem AutomationProperties.Name="{DynamicResource Tab_Desk}" AutomationProperties.ItemStatus="{Binding Text, ElementName=DeskBadge}"><TabItem.Header><StackPanel Margin="6,4"><TextBlock FontWeight="SemiBold" Text="{DynamicResource Tab_Desk}"/><TextBlock FontSize="12" x:Name="DeskBadge"/></StackPanel></TabItem.Header><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,10"><StackPanel><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Dk_Hint}"/>
+                <GroupBox Header="{DynamicResource D_Group}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource Label}" Text="{DynamicResource D_Subtitles}"/>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center" Content="{DynamicResource Tray_Show}" IsChecked="{Binding Enabled}"/>
+
+                        <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="{DynamicResource D_Screen}"/>
+                        <StackPanel Grid.Row="3" Grid.Column="1">
+                            <ComboBox x:Name="ScreenBox" DisplayMemberPath="Label" SelectedValuePath="DeviceName"
+                                      SelectedValue="{Binding ScreenDeviceName}"/><WrapPanel><Button DockPanel.Dock="Right" Content="{DynamicResource D_Refresh}" Margin="6,0,0,0" Click="RefreshScreens_Click" VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Content="{DynamicResource D_Identify}" Margin="6,0,0,0" Click="Identify_Click" VerticalAlignment="Center"/></WrapPanel></StackPanel>
+
+                        <TextBlock Grid.Row="4" Style="{StaticResource Label}" Text="{DynamicResource D_Position}"/>
+                        <WrapPanel Grid.Row="4" Grid.Column="1" VerticalAlignment="Center">
+                            <ToggleButton x:Name="EditToggle" IsEnabled="{Binding Enabled}" Content="{DynamicResource D_Edit}" Checked="EditToggle_Changed" Unchecked="EditToggle_Changed" VerticalAlignment="Center"/>
+                            <Button Content="{DynamicResource D_ResetPos}" Margin="8,0,0,0" Click="ResetPosition_Click" VerticalAlignment="Center"/>
+                        </WrapPanel>
+
+                        <TextBlock Grid.Row="7" Style="{StaticResource Label}" Text="{DynamicResource D_Width}"/>
+                        <DockPanel Grid.Row="7" Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" x:Name="WidthLabel" MinWidth="110"/>
+                            <Slider Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding WidthPercent}"/>
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="{DynamicResource S_Size}"/>
+                        <DockPanel Grid.Row="1" Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" x:Name="FontSizeLabel" MinWidth="160"/>
+                            <Slider Minimum="1.5" Maximum="12" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding FontSizePercent}"/>
+                        </DockPanel>
+                    </Grid>
+                </GroupBox>
+                            <Button Content="{DynamicResource S_Preview}" Click="Preview_Click" IsEnabled="{Binding Enabled}" Margin="0,0,8,6"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Dk_PreviewHint}"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Dk_Sample}"/>
+</StackPanel></ScrollViewer></TabItem>
+<TabItem AutomationProperties.Name="{DynamicResource Tab_Style}"><TabItem.Header><StackPanel Margin="6,4"><TextBlock FontWeight="SemiBold" Text="{DynamicResource Tab_Style}"/></StackPanel></TabItem.Header><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,10"><StackPanel><TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Cs_Shared}"/>
+                <GroupBox Header="{DynamicResource Cs_Content}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="{DynamicResource D_Mode}"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="{Binding Mode}">
+                            <ComboBoxItem Content="{DynamicResource D_ModeEn}"/>
+                            <ComboBoxItem Content="{DynamicResource D_ModeTr}"/>
+                            <ComboBoxItem Content="{DynamicResource D_ModeBoth}"/>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="{DynamicResource D_Order}"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" SelectedIndex="{Binding Order}" x:Name="OrderBox">
+                            <ComboBoxItem Content="{DynamicResource D_OrderEnTop}"/>
+                            <ComboBoxItem Content="{DynamicResource D_OrderTrTop}"/>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="{DynamicResource D_Lines}"/>
+                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal">
+                            <ComboBox Width="80" SelectedValue="{Binding MaxLines}" x:Name="LinesBox"/>
+                            <TextBlock Style="{StaticResource Value}" Text="{DynamicResource D_LinesHint}" TextWrapping="Wrap" MaxWidth="205"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="6" Style="{StaticResource Label}" Text="{DynamicResource D_Hold}"/>
+                        <DockPanel Grid.Row="6" Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" x:Name="HoldLabel" MinWidth="110"/>
+                            <Slider Minimum="0.5" Maximum="15" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding HoldSeconds}"/>
+                        </DockPanel>
+
+                    </Grid>
+                </GroupBox>
+                <GroupBox Header="{DynamicResource S_Group}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource Label}" Text="{DynamicResource S_Font}"/>
+                        <ComboBox Grid.Column="1" x:Name="FontBox" SelectedValue="{Binding FontFamily}" IsTextSearchEnabled="True">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="{Binding}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="{DynamicResource S_TrScale}"/>
+                        <DockPanel Grid.Row="2" Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" Text="{Binding TranslationScale, StringFormat={}{0:0}%}"/>
+                            <Slider Minimum="50" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding TranslationScale}"/>
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="{DynamicResource S_Bold}"/>
+                        <CheckBox Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" Content="{DynamicResource S_BoldCheck}" IsChecked="{Binding Bold}"/>
+
+                        <TextBlock Grid.Row="4" Style="{StaticResource Label}" Text="{DynamicResource S_EnColor}"/>
+                        <ComboBox Grid.Row="4" Grid.Column="1" x:Name="TextColorBox" ItemTemplate="{StaticResource ColorItem}"
+                                  SelectedValuePath="Hex" SelectedValue="{Binding TextColor}"/>
+
+                        <TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="{DynamicResource S_TrColor}"/>
+                        <ComboBox Grid.Row="5" Grid.Column="1" x:Name="TrColorBox" ItemTemplate="{StaticResource ColorItem}"
+                                  SelectedValuePath="Hex" SelectedValue="{Binding TranslationColor}"/>
+
+                        <TextBlock Grid.Row="6" Style="{StaticResource Label}" Text="{DynamicResource S_TextOpacity}"/>
+                        <DockPanel Grid.Row="6" Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" Text="{Binding TextOpacity, StringFormat={}{0:0}%}"/>
+                            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding TextOpacity}"/>
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="7" Style="{StaticResource Label}" Text="{DynamicResource S_Bg}"/>
+                        <ComboBox Grid.Row="7" Grid.Column="1" x:Name="BgColorBox" ItemTemplate="{StaticResource ColorItem}"
+                                  SelectedValuePath="Hex" SelectedValue="{Binding BackgroundColor}"/>
+
+                        <TextBlock Grid.Row="8" Style="{StaticResource Label}" Text="{DynamicResource S_BgOpacity}"/>
+                        <DockPanel Grid.Row="8" Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" Text="{Binding BackgroundOpacity, StringFormat={}{0:0}%}"/>
+                            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding BackgroundOpacity}"/>
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="9" Style="{StaticResource Label}" Text="{DynamicResource S_Edge}"/>
+                        <ComboBox Grid.Row="9" Grid.Column="1" SelectedIndex="{Binding Edge}">
+                            <ComboBoxItem Content="{DynamicResource S_EdgeNone}"/>
+                            <ComboBoxItem Content="{DynamicResource S_EdgeShadow}"/>
+                            <ComboBoxItem Content="{DynamicResource S_EdgeRaised}"/>
+                            <ComboBoxItem Content="{DynamicResource S_EdgeDepressed}"/>
+                            <ComboBoxItem Content="{DynamicResource S_EdgeOutline}"/>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="10" Style="{StaticResource Label}" Text="{DynamicResource S_EdgeColor}"/>
+                        <ComboBox Grid.Row="10" Grid.Column="1" x:Name="EdgeColorBox" ItemTemplate="{StaticResource ColorItem}"
+                                  SelectedValuePath="Hex" SelectedValue="{Binding EdgeColor}"/>
+
+                        <WrapPanel Grid.Row="11" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                            <Button Content="{DynamicResource S_YouTube}" Click="YouTubeDefaults_Click" Margin="0,0,8,6"/>
+                            <Button Content="{DynamicResource S_Yellow}" Click="PresetYellow_Click" Margin="0,0,8,6"/>
+                        </WrapPanel>
+                    </Grid>
+                </GroupBox>
+<TextBlock x:Name="LanFont" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Cs_FontLan}"/>
+<TextBlock x:Name="ContrastHint" Margin="0,3" TextWrapping="Wrap"/>
+<TextBlock TextWrapping="Wrap" Margin="0,5" Foreground="{StaticResource Muted}" Text="{DynamicResource Cs_PresetHint}"/>
+</StackPanel></ScrollViewer></TabItem>
+</TabControl>
+</DockPanel></Window>

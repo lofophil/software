@@ -1,0 +1,74 @@
+<!-- Package existing publish folders without rebuilding the application.
+     dotnet msbuild pack.proj -p:PublishDir=<folder>          licence files only
+     dotnet msbuild pack.proj -p:PublishDir=<folder> -p:Zip=true   licences and x64 zip
+     dotnet msbuild pack.proj -t:Installers -p:PublishX64=<folder> -p:PublishX86=<folder>
+         uses the already tested zip and builds both installers + SHA256SUMS -->
+<Project DefaultTargets="Pack">
+  <PropertyGroup>
+    <Rid Condition="'$(Rid)' == ''">win-x64</Rid>
+    <Packages>$(MSBuildThisFileDirectory)buildtools\nuget-packages\</Packages>
+    <ToolsDir>$(MSBuildThisFileDirectory)tools\</ToolsDir>
+    <Stage>$(MSBuildThisFileDirectory)build\setup</Stage>
+    <ZipName>SubtitleDisplay-Portable-1.3.0-x64.zip</ZipName>
+    <Setup64>SubtitleDisplay-Setup-1.3.0.exe</Setup64>
+    <Setup86>SubtitleDisplay-Setup-1.3.0-x86.exe</Setup86>
+  </PropertyGroup>
+  <ItemGroup>
+    <Spec Include="interop.uiautomationclient" Version="10.19041.0"/>
+    <Spec Include="microsoft.web.webview2" Version="1.0.4370.26"/>
+    <Spec Include="microsoft.netcore.app.runtime.$(Rid);microsoft.aspnetcore.app.runtime.$(Rid);microsoft.windowsdesktop.app.runtime.$(Rid)" Version="8.0.20"/>
+  </ItemGroup>
+  <Target Name="Licences" Outputs="%(Spec.Identity)">
+    <PropertyGroup><Name>%(Spec.Identity)</Name><From>$(Packages)$(Name)\%(Spec.Version)\</From></PropertyGroup>
+    <ItemGroup>
+      <Found Remove="@(Found)"/>
+      <Found Include="$(From)*LICENSE*;$(From)*NOTICE*"/>
+    </ItemGroup>
+    <Copy SourceFiles="@(Found)" DestinationFiles="@(Found->'$(PublishDir)\Licenses\$(Name)-%(Filename)%(Extension)')"/>
+  </Target>
+  <Target Name="Validate">
+    <Error Condition="'$(PublishDir)' == '' or !Exists('$(PublishDir)\SubtitleDisplay.exe')" Text="Specify the publish directory in PublishDir."/>
+    <Error Condition="'$(Zip)' == 'true' and ('$(Rid)' != 'win-x64' or !Exists('$(PublishDir)\runtimes\win-x64\native\WebView2Loader.dll'))" Text="The portable zip requires a win-x64 publish."/>
+  </Target>
+  <Target Name="Pack" DependsOnTargets="Validate;Licences">
+    <Error Condition="!Exists('$(PublishDir)\Microsoft.AspNetCore.Server.Kestrel.dll')" Text="Kestrel missing in $(PublishDir)"/>
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)THIRD_PARTY_NOTICES.md" DestinationFolder="$(PublishDir)"/>
+    <ZipDirectory Condition="'$(Zip)' == 'true'" SourceDirectory="$(PublishDir)" DestinationFile="$(ToolsDir)$(ZipName)" Overwrite="true"/>
+  </Target>
+  <Target Name="ValidateInstallers">
+    <Error Condition="'$(PublishX64)' == '' or '$(PublishX86)' == '' or !Exists('$(ToolsDir)$(ZipName)')" Text="Both publish directories and the tested portable zip are required."/>
+    <ItemGroup>
+      <Candidate Include="$(PublishX64)" Arch="x64"/>
+      <Candidate Include="$(PublishX86)" Arch="x86"/>
+    </ItemGroup>
+    <Error Condition="!Exists('%(Candidate.FullPath)\SubtitleDisplay.exe')
+                   or !Exists('%(Candidate.FullPath)\SubtitleDisplay.dll')
+                   or !Exists('%(Candidate.FullPath)\Microsoft.AspNetCore.Server.Kestrel.dll')
+                   or !Exists('%(Candidate.FullPath)\runtimes\win-%(Candidate.Arch)\native\WebView2Loader.dll')
+                   or !Exists('%(Candidate.FullPath)\THIRD_PARTY_NOTICES.md')
+                   or !Exists('%(Candidate.FullPath)\Licenses')"
+           Text="Incomplete or wrong-architecture publish for %(Candidate.Arch): %(Candidate.FullPath)"/>
+    <MakeDir Directories="$(Stage)"/>
+  </Target>
+  <Target Name="CompileInstaller" DependsOnTargets="ValidateInstallers" Outputs="%(Candidate.Arch)">
+    <Exec Command="&quot;$(MSBuildThisFileDirectory)buildtools\InnoSetup\ISCC.exe&quot; --no-ide-signtools &quot;/O$(Stage)&quot; /DArch=%(Candidate.Arch) &quot;/DPublishDir=%(Candidate.FullPath)&quot; &quot;/DBuildManifest=$(Stage)\manifest-%(Candidate.Arch).txt&quot; installer\SubtitleDisplay.iss">
+      <Output TaskParameter="ExitCode" PropertyName="CompilerExit"/>
+    </Exec>
+    <Message Importance="high" Text="ISCC %(Candidate.Arch) exit=$(CompilerExit)"/>
+  </Target>
+  <Target Name="Installers" DependsOnTargets="CompileInstaller">
+    <Copy SourceFiles="$(Stage)\$(Setup64);$(Stage)\$(Setup86)" DestinationFolder="$(ToolsDir)"/>
+    <PropertyGroup><InstallersBuilt>true</InstallersBuilt></PropertyGroup>
+  </Target>
+  <Target Name="Checksums" AfterTargets="Pack;Installers" Condition="'$(Zip)' == 'true' or '$(InstallersBuilt)' == 'true'">
+    <ItemGroup>
+      <Artifact Include="$(ToolsDir)$(ZipName)"/>
+      <Artifact Include="$(ToolsDir)$(Setup86)" Condition="Exists('$(ToolsDir)$(Setup86)')"/>
+      <Artifact Include="$(ToolsDir)$(Setup64)" Condition="Exists('$(ToolsDir)$(Setup64)')"/>
+    </ItemGroup>
+    <GetFileHash Files="@(Artifact)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="Hashed"/>
+    </GetFileHash>
+    <WriteLinesToFile File="$(ToolsDir)SHA256SUMS" Lines="@(Hashed->'%(FileHash)  %(Filename)%(Extension)')" Overwrite="true" Encoding="ascii"/>
+  </Target>
+</Project>
