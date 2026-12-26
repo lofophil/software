@@ -16,12 +16,16 @@ public partial class DeckView : UserControl
     private const double DragThreshold = 6;
     private const double AutoScrollZone = 32;
 
+    /// <summary>Farther to the left than any screen is wide.</summary>
+    internal const double OutOfSight = -8000;
+
     private readonly AppServices _services;
     private readonly List<ColumnView> _views = [];
     private readonly List<ColumnView> _leaving = [];
     private readonly DispatcherTimer _autoScroll = new() { Interval = TimeSpan.FromMilliseconds(450) };
     private DeckSlot[] _slots = [];
     private bool _syncingScroller;
+    private bool _restored;
 
     private enum Gesture { None, HeaderPressed, Moving, Resizing }
     private Gesture _gesture;
@@ -59,6 +63,9 @@ public partial class DeckView : UserControl
     /// <summary>Lets other modules add entries to a page's right-click menu.</summary>
     public event Action<ColumnView, CoreWebView2ContextMenuRequestedEventArgs>? PageMenuOpening;
 
+    /// <summary>Raised after columns were opened, added, closed or put in another order.</summary>
+    public event Action? ColumnsChanged;
+
     internal void RaiseColumnMenuOpening(ColumnView column, ContextMenu menu) => ColumnMenuOpening?.Invoke(column, menu);
     internal void RaisePageMenuOpening(ColumnView column, CoreWebView2ContextMenuRequestedEventArgs e) => PageMenuOpening?.Invoke(column, e);
 
@@ -67,6 +74,15 @@ public partial class DeckView : UserControl
     /// <summary>Shows the saved columns and opens their pages. Completes when every page exists or has failed.</summary>
     public Task LoadAsync()
     {
+        Restore();
+        return Task.WhenAll(_views.Select(v => v.EnsureOpenAsync()));
+    }
+
+    /// <summary>Makes the saved columns without opening a page. Calling it again does nothing.</summary>
+    internal void Restore()
+    {
+        if (_restored) return;
+        _restored = true;
         var saved = _services.Columns.Workspace(WorkspaceId) ?? throw new InvalidOperationException("Workspace not found");
         RestoreLayout(saved);
         foreach (var column in _services.Columns.Columns(WorkspaceId))
@@ -78,7 +94,7 @@ public partial class DeckView : UserControl
         if (Maximized is not null) Maximized.IsMaximized = true;
         ScrollIndex = saved.ScrollIndex;
         Relayout();
-        return Task.WhenAll(_views.Select(v => v.OpenAsync()));
+        ColumnsChanged?.Invoke();
     }
 
     /// <summary>The pages of this deck, also those just being closed. A task ends when its page exists or has failed.</summary>
@@ -102,15 +118,16 @@ public partial class DeckView : UserControl
 
     public async Task ShowAddDialogAsync()
     {
-        var model = new AddColumnModel(_services.Accounts, Texts.Get);
+        var model = new AddColumnModel(_services.Accounts, Texts.Get, Texts.SiteName);
         var dialog = new AddColumnWindow(model) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true) return;
         var (account, url) = model.Commit();
-        await AddAsync(account, url);
+        await AddAsync(account, url, signInFirst: model.OpensSignIn);
     }
 
     /// <summary>Adds a column, makes it current and scrolls to it.</summary>
-    public async Task<ColumnView> AddAsync(Account account, Uri url, int? index = null)
+    /// <param name="signInFirst">Shows the platform's sign-in page this once; <paramref name="url"/> stays the start address.</param>
+    public async Task<ColumnView> AddAsync(Account account, Uri url, int? index = null, bool signInFirst = false)
     {
         var at = Math.Clamp(index ?? _views.Count, 0, _views.Count);
         var view = Insert(_services.Columns.Add(WorkspaceId, account.Id, url.AbsoluteUri, at), account, at);
@@ -118,8 +135,9 @@ public partial class DeckView : UserControl
         SetCurrent(view);
         Relayout();
         ScrollTo(Cells.ScrollToShow(ScrollIndex, at));
+        ColumnsChanged?.Invoke();
         _services.RaiseAccountsChanged();
-        await view.OpenAsync();
+        await view.OpenAsync(signInFirst ? view.SignInUrl : null);
         return view;
     }
 
@@ -151,6 +169,7 @@ public partial class DeckView : UserControl
         }
         Relayout();
         SaveView();
+        ColumnsChanged?.Invoke();
         _services.RaiseAccountsChanged();
     }
 
@@ -161,6 +180,12 @@ public partial class DeckView : UserControl
         await view.ReleaseAsync(forGood: true);
         _leaving.Remove(view);
         Strip.Children.Remove(view);
+    }
+
+    /// <summary>Writes the titles again, because the name of a platform depends on the language.</summary>
+    internal void ShowAccounts()
+    {
+        foreach (var view in _views) view.ShowAccount();
     }
 
     internal async Task ReleaseAccountAsync(long accountId)
@@ -213,6 +238,7 @@ public partial class DeckView : UserControl
         _views.Insert(newIndex, view);
         _services.Columns.SaveOrder(_views.ConvertAll(v => v.Column.Id));
         Relayout();
+        ColumnsChanged?.Invoke();
     }
 
     public void SetWidth(ColumnView view, double width, bool save = true)
@@ -252,7 +278,15 @@ public partial class DeckView : UserControl
                 view.Width = slot.Width;
                 view.Height = slot.Height;
             }
-            view.Visibility = slot.Visible ? Visibility.Visible : Visibility.Hidden;
+            else if (view.IsInUse)
+            {
+                Canvas.SetLeft(view, OutOfSight);
+                Canvas.SetTop(view, 0);
+                view.Width = view.Column.Width;
+                view.Height = Strip.ActualHeight;
+            }
+            view.Visibility = slot.Visible || view.IsInUse ? Visibility.Visible : Visibility.Hidden;
+            SkipWithTab(view, !slot.Visible);
         }
 
         EmptyPanel.Visibility = _views.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -263,6 +297,13 @@ public partial class DeckView : UserControl
         // Hidden rather than collapsed, so pages do not resize when it comes and goes.
         Scroller.Visibility = max > 0 && Maximized is null ? Visibility.Visible : Visibility.Hidden;
         _syncingScroller = false;
+    }
+
+    /// <summary>What stands outside the window for the assistant must not get the keyboard.</summary>
+    internal static void SkipWithTab(DependencyObject place, bool skip)
+    {
+        if (skip) KeyboardNavigation.SetTabNavigation(place, KeyboardNavigationMode.None);
+        else place.ClearValue(KeyboardNavigation.TabNavigationProperty);
     }
 
     private void OnScrollerChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

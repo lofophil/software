@@ -34,6 +34,8 @@ public partial class SettingsWindow : Window
         TraySwitch.IsChecked = _preferences.CloseToTray;
 
         AccountsHost.Content = Accounts = new AccountsPanel(services);
+        AiHost.Content = Ai = new AiPanel(services);
+        Closing += (_, _) => Ai.Finish(); // the button that closes the window does not take the keyboard from a field
         // Described instead of written out, because the full path contains the name of the Windows user.
         PlaceText.SetResourceReference(TextBlock.TextProperty, services.Paths switch
         {
@@ -52,6 +54,10 @@ public partial class SettingsWindow : Window
     }
 
     internal AccountsPanel Accounts { get; }
+    internal AiPanel Ai { get; }
+
+    /// <summary>For places that need an AI service while none is set up.</summary>
+    public void ShowAi() => AiButton.IsChecked = true;
 
     /// <summary>Opens a folder or a text file with Windows. Tests replace it.</summary>
     internal Action<string> OpenPath { get; set; } = path =>

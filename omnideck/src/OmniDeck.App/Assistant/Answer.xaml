@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:OmniDeck.App.Columns">
+    <!-- Long text that can be selected but not changed. Without a frame, so that it does not look like a field. -->
+    <Style x:Key="ReadOnlyText" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        <Setter Property="TextBlock.LineHeight" Value="22" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Face" CornerRadius="3" BorderThickness="1" BorderBrush="Transparent">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="-3,0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One answer of the assistant, see AnswerRow -->
+    <DataTemplate x:Key="AnswerCard">
+        <Border Margin="0,8,0,0" Padding="14,12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                Background="{DynamicResource ControlFillColorDefaultBrush}">
+            <StackPanel>
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Margin="0,0,8,0" Visibility="{Binding HasSite, Converter={StaticResource ShowWhenTrue}}">
+                        <c:SiteTile Site="{Binding Site}" />
+                    </Border>
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBox Style="{StaticResource ReadOnlyText}" Margin="0,8,0,0" Text="{Binding Text, Mode=OneWay}"
+                         Visibility="{Binding HasText, Converter={StaticResource ShowWhenTrue}}" AutomationProperties.Name="{Binding Title}" />
+                <TextBlock x:Name="StateText" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding State}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Visibility="{Binding HasState, Converter={StaticResource ShowWhenTrue}}" />
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                <Setter TargetName="StateText" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+</ResourceDictionary>

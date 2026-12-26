@@ -34,7 +34,7 @@ public sealed class DataTests
         var store = new ColumnStore(db);
         var workspace = store.Workspaces().Single();
         Assert.AreEqual("我的平台", workspace.Name);
-        CollectionAssert.AreEqual(Platform.All.Select(p => p.HomeUrl).ToArray(), store.Columns(workspace.Id).ConvertAll(c => c.HomeUrl));
+        CollectionAssert.AreEqual(Platform.OpenedAtFirst.Select(p => p.HomeUrl).ToArray(), store.Columns(workspace.Id).ConvertAll(c => c.HomeUrl));
         var accounts = new AccountStore(db).All();
         Assert.IsTrue(accounts.TrueForAll(a => a.Name == "主号"));
         Assert.AreEqual(5, accounts.Select(a => a.Profile).Distinct().Count());

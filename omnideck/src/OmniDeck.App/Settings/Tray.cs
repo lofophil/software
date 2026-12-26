@@ -21,7 +21,7 @@ public sealed class Tray
 
     private Tray(AppServices services)
     {
-        _preferences =Preferences.Of(services);
+        _preferences = Preferences.Of(services);
         _workspaces = WorkspaceManager.Of(services);
         _preferences.CloseToTrayChanged += ShowIcon;
         Application.Current.SessionEnding += OnSessionEnding;

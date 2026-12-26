@@ -87,7 +87,8 @@ public sealed class AccountTests
     [DataRow("https://www.tiktok.com/@a", "tiktok")]
     [DataRow("https://netflix.com/", "netflix.com")]
     [DataRow("https://x.com.evil.example/", "x.com.evil.example")]
-    [DataRow("https://www.reddit.com/", "reddit.com")]
+    [DataRow("https://www.reddit.com/", "reddit")]
+    [DataRow("https://www.example.com/", "example.com")]
     public void Site_GroupsByPlatformOrDomain(string url, string site) => Assert.AreEqual(site, Platform.SiteOf(new Uri(url)));
 
     [TestMethod]

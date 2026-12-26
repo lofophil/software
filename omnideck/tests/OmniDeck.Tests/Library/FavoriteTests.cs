@@ -142,9 +142,26 @@ public sealed class FavoriteTests
     [DataRow("javascript:alert(1)", false)]
     [DataRow("file:///C:/x", false)]
     [DataRow("about:blank", false)]
+    [DataRow("https://accounts.google.com/v3/signin/identifier?TL=1", false)]
+    [DataRow("https://xui.ptlogin2.qq.com/cgi-bin/xlogin?daid=5", false)]
+    [DataRow("https://www.zhihu.com/signin?next=%2F", false)]
+    [DataRow("https://www.zhihu.com/question/1", true)]
+    [DataRow("https://www.xiaohongshu.com/explore/1?xsec_token=1", true)]
+    [DataRow("https://mp.weixin.qq.com/s/1", true)]
     [DataRow("", false)]
     [DataRow(null, false)]
     public void Address_OnlyPlainWebPages(string? url, bool expected) => Assert.AreEqual(expected, Favorite.TryParseUrl(url, out _));
+
+    /// <summary>The address of a sign-in page can hold one-time codes, and favourites are plain text.</summary>
+    [TestMethod]
+    public void Address_StartPagesOfEveryPlatformButNotTheirSignInPages()
+    {
+        foreach (var platform in Platform.All)
+        {
+            Assert.IsTrue(Favorite.TryParseUrl(platform.HomeUrl, out _), platform.Site);
+            if (platform.SignInUrl != platform.HomeUrl) Assert.IsFalse(Favorite.TryParseUrl(platform.SignInUrl, out _), platform.Site);
+        }
+    }
 
     [TestMethod]
     public void Save_RefusesOtherAddresses() =>
@@ -154,6 +171,9 @@ public sealed class FavoriteTests
     [DataRow("天气 周末", "天气 周末")]
     [DataRow("  天气\u3000周末,#摄影，海边、天气 \n Photo photo ", "天气 周末 摄影 海边 Photo")]
     [DataRow(" # ,", "")]
+    [DataRow("#天气# #周末##出行#", "天气 周末 出行")] // copied from Weibo
+    [DataRow("#天气#周末 ＃摄影", "天气 周末 摄影")]
+    [DataRow("C# F#", "C# F#")]
     [DataRow(null, "")]
     public void Tags_AreCleaned(string? typed, string expected) => Assert.AreEqual(expected, Favorite.CleanTags(typed));
 

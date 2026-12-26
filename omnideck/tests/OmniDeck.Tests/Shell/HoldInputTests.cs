@@ -175,11 +175,20 @@ public sealed class HoldInputTests
             return Task.CompletedTask;
         });
         var before = app.Deck.WorkspaceId;
-        await Hold("workspace", () => Ui.Find<Button>(rail).Single(b => b.DataContext is RailItem { IsCurrent: false }), null, async () =>
+        IEnumerable<Button> Others() => Ui.Find<Button>(rail).Where(b => b.DataContext is RailItem { IsCurrent: false });
+        var slowest = TimeSpan.Zero;
+        await Hold("workspace", () => Others().Single(), async () =>
+        {
+            // The rail is filled again after a switch, and its new buttons exist only once they are drawn.
+            var clock = Stopwatch.StartNew();
+            await Ui.Until(() => Others().Any(), "button of the other workspace", 3);
+            if (clock.Elapsed > slowest) slowest = clock.Elapsed;
+        }, async () =>
         {
             await Ui.Until(() => app.Deck.WorkspaceId != before, "other workspace", 3);
             before = app.Deck.WorkspaceId;
         });
+        Console.WriteLine($"rail drawn again after at most {slowest.TotalMilliseconds:F0} ms");
         await Hold("layout", () => Ui.Find<RadioButton>(app.Window).First(b => b.Name is "MainButton" or "GridButton" && b.IsChecked == false));
     });
 

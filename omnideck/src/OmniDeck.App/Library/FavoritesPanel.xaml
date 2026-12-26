@@ -7,34 +7,6 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Show" />
 
-        <Style x:Key="Tab" TargetType="RadioButton">
-            <Setter Property="Margin" Value="0,0,28,0" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Face" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent" Padding="0,6,0,5">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                                <Setter Property="FontWeight" Value="Bold" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- One favourite -->
         <Style x:Key="Row" TargetType="ListBoxItem">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -70,7 +42,7 @@
             <DockPanel>
                 <!-- The tile centres itself, so its place at the top needs a parent -->
                 <Border DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,10,0">
-                    <c:SiteTile Site="{Binding Site}" />
+                    <c:SiteTile Site="{Binding Site}" ToolTip="{Binding SiteName}" />
                 </Border>
                 <StackPanel>
                     <DockPanel>
@@ -143,10 +115,10 @@
             </DockPanel>
             <Border DockPanel.Dock="Top" Padding="20,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="AllTab" Style="{StaticResource Tab}" IsChecked="True" Checked="OnTab">
+                    <RadioButton x:Name="AllTab" Style="{StaticResource PanelTab}" IsChecked="True" Checked="OnTab">
                         <TextBlock><Run Text="{DynamicResource Library.All}" /> <Run x:Name="AllCount" /></TextBlock>
                     </RadioButton>
-                    <RadioButton x:Name="TrashTab" Style="{StaticResource Tab}" Checked="OnTab">
+                    <RadioButton x:Name="TrashTab" Style="{StaticResource PanelTab}" Checked="OnTab">
                         <TextBlock><Run Text="{DynamicResource Library.Trash}" /> <Run x:Name="TrashCount" /></TextBlock>
                     </RadioButton>
                 </StackPanel>

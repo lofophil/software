@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using OmniDeck.App.Columns;
@@ -77,7 +78,7 @@ public sealed class DrawnTextTests
                 TextBox { IsKeyboardFocused: false } box => box.Text,
                 _ => "",
             };
-            if (string.IsNullOrWhiteSpace(text) || IsLogo(element)) continue;
+            if (string.IsNullOrWhiteSpace(text) || IsLogo(element) || IsHiddenArrow(element)) continue;
             var area = element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
             for (var parent = VisualTreeHelper.GetParent(element); parent is not null && parent != root; parent = VisualTreeHelper.GetParent(parent))
                 if (parent is ScrollContentPresenter clip) area.Intersect(clip.TransformToAncestor(root).TransformBounds(new Rect(clip.RenderSize)));
@@ -101,6 +102,13 @@ public sealed class DrawnTextTests
 
     /// <summary>The coloured letter of a site stands for its logo.</summary>
     private static bool IsLogo(DependencyObject element) => VisualTreeHelper.GetParent(element) is SiteTile;
+
+    /// <summary>The theme of Windows shows the arrows of a scroll bar only while the mouse is over the bar. All other text counts, even if it is transparent.</summary>
+    private static bool IsHiddenArrow(DependencyObject element)
+    {
+        while (element is not null and not RepeatButton) element = VisualTreeHelper.GetParent(element);
+        return element is RepeatButton { Opacity: 0, TemplatedParent: ScrollBar };
+    }
 
     private static double Contrast(double a, double b) => (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
 

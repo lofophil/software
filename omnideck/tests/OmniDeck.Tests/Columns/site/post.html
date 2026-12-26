@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sample posts</title>
+<style>body { font: 16px sans-serif; margin: 0 } nav a { margin-right: 8px } article { padding: 12px 16px } #gap { height: 90px }</style>
+<nav><a href="next.html">Home</a><a href="next.html">Home</a></nav>
+<input id="secret" type="password" value="typed-password">
+<input id="typed" value="typed-text">
+<article id="post">
+  <div id="author">Sample author</div>
+  <div id="words" lang="en"><span>Had I known it </span><span><b id="inner">would rain</b></span><span>, I would have stayed at home.</span></div>
+</article>
+<div id="gap"></div>
+<article><div id="second">Another post about the weather.</div></article>
+<sample-post id="host"></sample-post>
+<div>Words around a frame <iframe id="frame" src="https://b.omnideck.test/next.html" width="200" height="60"></iframe></div>
+<div id="many"></div>
+<script>
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = '<div style="padding:12px 16px"><p id="deep">A text <i>inside</i> a component.</p></div>';
+  // So much text that a click between the posts belongs to no single one.
+  for (let i = 0; i < 200; i++) many.append(Object.assign(document.createElement('p'), { textContent: 'Filler number ' + i + ' of the long feed below.' }));
+</script>
+</html>

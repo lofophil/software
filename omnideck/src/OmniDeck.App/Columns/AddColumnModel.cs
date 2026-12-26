@@ -21,16 +21,18 @@ public sealed class AddColumnModel : ObservableObject
     private string _newName = "";
     private string _suggestedName = "";
     private bool _useNew;
+    private bool _signInFirst = true;
     private string? _site;
     private Uri? _url;
     private Account? _selectedAccount;
 
     /// <param name="text">Looks up an interface text by key.</param>
-    public AddColumnModel(AccountStore accounts, Func<string, string> text)
+    /// <param name="siteName">Looks up the name of a platform. Without it the international names are used.</param>
+    public AddColumnModel(AccountStore accounts, Func<string, string> text, Func<string, string>? siteName = null)
     {
         _accounts = accounts;
         _text = text;
-        Choices = [.. Platform.All.Select(p => new SiteChoice(p.Site, p.DisplayName)), new SiteChoice("", text("Add.Custom"))];
+        Choices = [.. Platform.All.Select(p => new SiteChoice(p.Site, (siteName ?? Platform.DisplayNameOf)(p.Site))), new SiteChoice("", text("Add.Custom"))];
         _choice = Choices[0];
         Evaluate();
     }
@@ -44,6 +46,7 @@ public sealed class AddColumnModel : ObservableObject
         {
             if (value is null || !Set(ref _choice, value)) return;
             Raise(nameof(IsCustom));
+            Raise(nameof(CanSignInFirst));
             Raise(nameof(UrlText));
             Evaluate();
         }
@@ -80,6 +83,7 @@ public sealed class AddColumnModel : ObservableObject
         {
             if (!Set(ref _useNew, value)) return;
             Raise(nameof(UseExisting));
+            Raise(nameof(CanSignInFirst));
             CheckName();
         }
     }
@@ -89,6 +93,17 @@ public sealed class AddColumnModel : ObservableObject
         get => !UseNew;
         set => UseNew = !value;
     }
+
+    /// <summary>A new account is not signed in yet, so its sign-in page is offered. For a custom address none is known.</summary>
+    public bool CanSignInFirst => UseNew && !IsCustom;
+
+    public bool SignInFirst
+    {
+        get => _signInFirst;
+        set => Set(ref _signInFirst, value);
+    }
+
+    public bool OpensSignIn => CanSignInFirst && SignInFirst;
 
     public string NewName
     {

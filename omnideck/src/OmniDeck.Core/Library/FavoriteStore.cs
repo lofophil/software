@@ -17,20 +17,22 @@ public sealed record Favorite(
     public IReadOnlyList<string> TagList => Tags.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>
-    /// Which addresses can be saved: web pages without a user name or password in the address,
-    /// because favourites are stored and exported as plain text.
+    /// Which addresses can be saved: web pages without a user name or password in the address, and no sign-in pages,
+    /// whose addresses can hold one-time codes. Favourites are stored and exported as plain text.
     /// </summary>
     public static bool TryParseUrl(string? text, [NotNullWhen(true)] out Uri? url) =>
         Uri.TryCreate(text, UriKind.Absolute, out url)
         && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp)
-        && url.Host.Length > 0 && url.UserInfo.Length == 0;
+        && url.Host.Length > 0 && url.UserInfo.Length == 0 && !SignInPages.Contains(url);
 
-    /// <summary>One space between tags, no leading "#", no repeats. Commas and the Chinese "、" separate too.</summary>
+    /// <summary>
+    /// One space between tags, no repeats. Commas and the Chinese "、" separate too. Hashtags lose their signs,
+    /// also in the way of Weibo, "#one##two#". A sign after a word stays, as in "C#".
+    /// </summary>
     public static string CleanTags(string? tags) => string.Join(' ',
         new string((tags ?? "").Select(c => char.IsWhiteSpace(c) || char.IsControl(c) || c is ',' or '，' or '、' ? ' ' : c).ToArray())
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Select(t => t.TrimStart('#'))
-            .Where(t => t.Length > 0)
+            .SelectMany(t => t[0] is '#' or '＃' ? t.Split(['#', '＃'], StringSplitOptions.RemoveEmptyEntries) : [t])
             .Distinct(StringComparer.OrdinalIgnoreCase));
 }
 

@@ -20,6 +20,7 @@ public sealed class FavoriteService
     private readonly AppServices _services;
     private readonly ConditionalWeakTable<DeckView, FavoriteService> _decks = [];
     private FavoritePopup? _popup;
+    private string _language = Texts.Language;
 
     private FavoriteService(AppServices services)
     {
@@ -27,6 +28,13 @@ public sealed class FavoriteService
         Store = new FavoriteStore(services.Db);
         Search = new FavoriteSearch(services.Db);
         WorkspaceManager.Of(services).DeckCreated += Attach;
+        services.AccountsChanged += () =>
+        {
+            // Also raised when only accounts change. Then the lists stay as they are, with their focus and place.
+            if (_language == Texts.Language) return;
+            _language = Texts.Language;
+            Changed?.Invoke();
+        };
     }
 
     public static FavoriteService Of(AppServices services) => All.GetValue(services, s => new FavoriteService(s));
@@ -34,7 +42,7 @@ public sealed class FavoriteService
     public FavoriteStore Store { get; }
     public FavoriteSearch Search { get; }
 
-    /// <summary>Raised after anything was saved, changed, deleted or restored.</summary>
+    /// <summary>Raised after anything was saved, changed, deleted or restored, or the platforms got the names of another language.</summary>
     public event Action? Changed;
 
     internal FavoritePopup Popup => _popup ??= new FavoritePopup(this);
@@ -63,6 +71,15 @@ public sealed class FavoriteService
             Save(column, url, column.PageTitle, column.Account.Id, text);
     }
 
+    /// <summary>Saves a text of a page together with a note, without asking for tags. A note written before is kept above it.</summary>
+    public void SaveWithNote(Uri url, string title, long? account, string text, string note)
+    {
+        var favorite = Store.Save(url, title, account, text);
+        if (!favorite.Note.Contains(note, StringComparison.Ordinal))
+            Store.Edit(favorite.Id, favorite.Title, favorite.Tags, favorite.Note.Length == 0 ? note : favorite.Note + "\n\n" + note);
+        Changed?.Invoke();
+    }
+
     private void Save(ColumnView column, Uri url, string title, long? account, string text = "")
     {
         Popup.IsOpen = false; // first store what was typed for the previous one
@@ -85,7 +102,7 @@ public sealed class FavoriteService
             Insert("Favorite.SaveLink", () => SaveLink(column, link, title));
         }
         if (opens) next++;
-        if (target.HasSelection && !string.IsNullOrWhiteSpace(target.SelectionText))
+        if (target.HasSelection && !string.IsNullOrWhiteSpace(target.SelectionText) && Favorite.TryParseUrl(column.CurrentUrl, out _))
         {
             var text = target.SelectionText;
             Insert("Favorite.SaveText", () => SaveText(column, text));
@@ -152,7 +169,8 @@ public sealed class FavoriteService
         ];
         try
         {
-            FavoriteCsv.Write(file, headers, favorites, f => f.AccountId is { } id ? accounts.GetValueOrDefault(id, "") : "");
+            // The site is a key such as "qzone"; a reader knows the platform by its name.
+            FavoriteCsv.Write(file, headers, favorites.ConvertAll(f => f with { Site = Texts.SiteName(f.Site) }), f => f.AccountId is { } id ? accounts.GetValueOrDefault(id, "") : "");
             return favorites.Count;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

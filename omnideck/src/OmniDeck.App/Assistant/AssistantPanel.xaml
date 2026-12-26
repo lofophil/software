@@ -1,0 +1,40 @@
+<UserControl x:Class="OmniDeck.App.Assistant.AssistantPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Border BorderThickness="0,0,1,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="20,18,16,6">
+                <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{StaticResource Icon.Close}" Click="OnClose"
+                        ToolTip="{DynamicResource Common.Close}" AutomationProperties.Name="{DynamicResource Common.Close}" />
+                <TextBlock Text="{DynamicResource Assistant.Title}" FontSize="20" FontWeight="Bold" />
+            </DockPanel>
+            <Border DockPanel.Dock="Top" Padding="20,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="AskTab" Style="{StaticResource PanelTab}" IsChecked="True" Content="{DynamicResource Ask.Tab}" />
+                    <RadioButton x:Name="TranslateTab" Style="{StaticResource PanelTab}" Content="{DynamicResource Translate.Tab}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Which company answers. Both pages use the same one. -->
+            <DockPanel DockPanel.Dock="Top" Margin="20,12,20,4">
+                <Button x:Name="SetupButton" DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center" Content="{DynamicResource Assistant.Setup}" Click="OnSetup" />
+                <Grid VerticalAlignment="Center">
+                    <DockPanel x:Name="ServiceRow">
+                        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,10,0" Text="{DynamicResource Assistant.Service}" />
+                        <ComboBox x:Name="Services" HorizontalAlignment="Stretch" SelectionChanged="OnService" AutomationProperties.Name="{DynamicResource Assistant.Service}" />
+                    </DockPanel>
+                    <TextBlock x:Name="NoServiceText" TextWrapping="Wrap" Text="{DynamicResource Assistant.NoService}" />
+                </Grid>
+            </DockPanel>
+
+            <Grid>
+                <ContentControl x:Name="AskHost" Focusable="False"
+                                Visibility="{Binding IsChecked, ElementName=AskTab, Converter={StaticResource ShowWhenTrue}}" />
+                <ContentControl x:Name="TranslateHost" Focusable="False"
+                                Visibility="{Binding IsChecked, ElementName=TranslateTab, Converter={StaticResource ShowWhenTrue}}" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

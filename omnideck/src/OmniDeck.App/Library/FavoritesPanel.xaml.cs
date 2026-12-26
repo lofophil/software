@@ -18,6 +18,7 @@ public sealed class FavoriteItem(Favorite favorite)
 
     public Favorite Favorite => favorite;
     public string Site => favorite.Site;
+    public string SiteName => Texts.SiteName(favorite.Site);
     public string Title => favorite.Title;
     public string Url => favorite.Url;
     public string Note => favorite.Note;

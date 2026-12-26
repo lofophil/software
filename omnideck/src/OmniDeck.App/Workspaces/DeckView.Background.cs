@@ -50,6 +50,19 @@ public partial class DeckView
     /// <summary>Opens the pages the first time. Later it only opens pages that are missing.</summary>
     internal Task EnsureLoadedAsync() => _loading is null ? _loading = LoadAsync() : OpenMissingAsync();
 
+    /// <summary>The assistant works with a page of this deck, see ColumnView.InUse.cs.</summary>
+    internal bool IsInUse => _views.Exists(v => v.IsInUse);
+
+    /// <summary>Raised when the assistant begins or ends its work with a page.</summary>
+    internal event Action<DeckView>? UseChanged;
+
+    internal void OnUseChanged()
+    {
+        UseChanged?.Invoke(this);
+        Relayout();
+        if (InBackground) RestartPause();
+    }
+
     internal void SetBackground(bool background)
     {
         if (InBackground == background) return;
@@ -109,6 +122,9 @@ public partial class ColumnView
     /// <summary>The page was suspended by the browser.</summary>
     public bool IsPaused => Web?.CoreWebView2 is { } core && core.IsSuspended;
 
+    /// <summary>Completes when the page exists or has failed.</summary>
+    internal Task EnsureOpenAsync() => NeedsPage ? OpenAsync() : _opening;
+
     internal bool NeedsPage => Web is null && _opening.IsCompleted && !_closed && MessageHost.Content is null;
 
     internal MenuItem KeepAliveEntry()
@@ -121,6 +137,7 @@ public partial class ColumnView
     /// <summary>The browser only suspends a page that is hidden, so the page is hidden first.</summary>
     internal async Task<bool> TryPauseAsync()
     {
+        if (IsInUse) return false;
         if (Web is not { } web) return _opening.IsCompleted;
         try
         {

@@ -97,9 +97,21 @@ namespace OmniDeck.App.Workspaces
             var deck = new DeckView(_services, workspaceId) { IsActive = false, Visibility = Visibility.Hidden };
             deck.ColumnMenuOpening += (column, menu) => menu.Items.Insert(IndexAfterSound(menu), column.KeepAliveEntry());
             deck.Used += _manager.Use;
+            deck.UseChanged += _manager.OnUseChanged;
+            deck.ColumnsChanged += _manager.RaiseColumnsChanged;
             _decks.Add(deck);
             _stage.Children.Add(deck);
             _manager.RaiseDeckCreated(deck);
+            return deck;
+        }
+
+        /// <summary>Makes a workspace that was not shown yet, with its columns but without opening a page.</summary>
+        internal DeckView Prepare(long workspaceId)
+        {
+            var deck = NewDeck(workspaceId);
+            UpdateBackground();
+            deck.Restore();
+            _stage.UpdateLayout(); // a page needs a place before it can start
             return deck;
         }
 
@@ -142,12 +154,16 @@ namespace OmniDeck.App.Workspaces
 
         internal void UpdateTitle() => Window.Title = $"{_services.Columns.Workspace(Current.WorkspaceId)?.Name} — OmniDeck";
 
-        private void UpdateBackground()
+        internal void UpdateBackground()
         {
             var windowHidden = !Window.IsVisible || Window.WindowState == WindowState.Minimized;
             foreach (var deck in _decks)
             {
-                deck.Visibility = deck == Current ? Visibility.Visible : Visibility.Hidden;
+                // While the assistant reads a page of a workspace in the background, the workspace stands outside the window.
+                var outside = deck != Current && deck.IsInUse;
+                deck.Margin = outside ? new Thickness(DeckView.OutOfSight, 0, -DeckView.OutOfSight, 0) : default;
+                DeckView.SkipWithTab(deck, outside);
+                deck.Visibility = deck == Current || outside ? Visibility.Visible : Visibility.Hidden;
                 deck.SetBackground(deck != Current || windowHidden);
             }
         }

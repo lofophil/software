@@ -3,6 +3,8 @@
     <!-- Same 16 x 16 grid and stroke as Shell/Styles.xaml -->
     <Geometry x:Key="Icon.Settings">M8 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4</Geometry>
 
+    <Geometry x:Key="Icon.Assistant">M2.5 3h11v8H8l-3 2.7V11H2.5zM8 4.6l.8 1.7 1.7.7-1.7.7L8 9.4l-.8-1.7L5.5 7l1.7-.7z</Geometry>
+
     <!-- A few choices side by side. The buttons sit in a Border with the style Segments. -->
     <Style x:Key="Segments" TargetType="Border">
         <Setter Property="BorderThickness" Value="1" />
@@ -28,6 +30,35 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The pages of a side panel -->
+    <Style x:Key="PanelTab" TargetType="RadioButton">
+        <Setter Property="Margin" Value="0,0,28,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Face" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent" Padding="0,6,0,5">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <Setter Property="FontWeight" Value="Bold" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

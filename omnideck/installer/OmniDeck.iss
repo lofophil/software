@@ -13,7 +13,7 @@
   #define OutputDir "..\dist"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "2.0.0"
 #endif
 
 [Setup]
@@ -57,8 +57,8 @@ Name: "zh"; MessagesFile: "compiler:Default.isl,Chinese.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-zh.DeleteData=是否同时删除 OmniDeck 的数据？%n%n其中有各平台的登录状态、工作空间、收藏和设置，删除后无法恢复。%n%n选择“否”会保留，重新安装后可以继续使用。
-en.DeleteData=Delete the data of OmniDeck as well?%n%nIt contains the sign-ins for all sites, workspaces, saved items and settings, and cannot be recovered.%n%nChoose No to keep it. It is used again after a new installation.
+zh.DeleteData=是否同时删除 OmniDeck 的数据？%n%n其中有各平台的登录状态、工作空间、收藏、AI 密钥和设置，删除后无法恢复。%n%n选择“否”会保留，重新安装后可以继续使用。
+en.DeleteData=Delete the data of OmniDeck as well?%n%nIt contains the sign-ins for all sites, workspaces, saved items, AI keys and settings, and cannot be recovered.%n%nChoose No to keep it. It is used again after a new installation.
 zh.DataLeft=有些数据文件正被使用，没能删除。请稍后手动删除这个文件夹：%n%n%1
 en.DataLeft=Some data files are in use and could not be deleted. Please delete this folder later:%n%n%1
 zh.PortableFolder=这个文件夹里是便携版 OmniDeck。请返回并选择另一个文件夹。

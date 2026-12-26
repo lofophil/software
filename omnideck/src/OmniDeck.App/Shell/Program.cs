@@ -66,6 +66,7 @@ public static class Program
     {
         Preferences.Of(services).ApplyAtStart();
         services.AccountCleaner.PurgePending();
+        SiteUpgrade.Apply(services.Db, services.Log);
         FirstRun.EnsureDefaults(services.Db, Texts.Get("Default.Workspace"), Texts.Get("Default.Account"));
         return WorkspaceManager.Of(services).CreateFirstWindow();
     }

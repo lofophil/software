@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Assistant.Title">AI 助手</s:String>
+    <s:String x:Key="Assistant.Short">AI 助手</s:String>
+    <s:String x:Key="Assistant.Service">使用</s:String>
+    <s:String x:Key="Assistant.Setup">AI 接口设置</s:String>
+    <s:String x:Key="Assistant.NoService">还没有可用的 AI 接口，请先设置密钥和模型。</s:String>
+    <s:String x:Key="Assistant.Stop">停止</s:String>
+    <s:String x:Key="Assistant.Stopped">已停止。</s:String>
+    <s:String x:Key="Assistant.CutOff">回答太长，后面的部分被 AI 服务截断了。</s:String>
+    <s:String x:Key="Assistant.MayBeWrong">AI 的回答可能有错，重要内容请核对原文。</s:String>
+    <s:String x:Key="Assistant.Copy">复制全部</s:String>
+    <s:String x:Key="Assistant.Copied">已复制。</s:String>
+
+    <s:String x:Key="Ask.Tab">提问总结</s:String>
+    <s:String x:Key="Ask.Question">问题</s:String>
+    <s:String x:Key="Ask.Words">搜索词（不填时用问题搜索）</s:String>
+    <s:String x:Key="Ask.Sources">栏目（所有工作空间）</s:String>
+    <s:String x:Key="Ask.All">全选（已勾选 {0} / {1}）</s:String>
+    <s:String x:Key="Ask.InWorkspace">{0}（{1}）</s:String>
+    <s:String x:Key="Ask.Separator">、</s:String>
+    <s:String x:Key="Ask.PrivateSite">可能有聊天或好友内容，默认不勾选。只能总结它当前的网页，不能搜索。</s:String>
+    <s:String x:Key="Ask.CustomSite">自定义网址，默认不勾选。只能总结它当前的网页，不能搜索。</s:String>
+    <s:String x:Key="Ask.Search">1. 搜索各平台</s:String>
+    <s:String x:Key="Ask.Summarize">2. 总结</s:String>
+    <s:String x:Key="Ask.Hint" xml:space="preserve">“搜索”在勾选的栏目中打开平台自己的搜索页，其他工作空间的栏目在后台打开，不用切换。有的平台要先登录。&#10;“总结”先打开还没有打开的栏目，再读取各栏已经载入的文字，和问题一起发给上面所选的公司。想让总结的内容更多，请先在栏目中往下滚动。费用由你的 API 账号承担。</s:String>
+    <s:String x:Key="Ask.Results">总结</s:String>
+    <s:String x:Key="Ask.Combined">综合结论</s:String>
+    <s:String x:Key="Ask.NeedsQuestion">请先输入问题。</s:String>
+    <s:String x:Key="Ask.NeedsSource">请至少勾选一个栏目。</s:String>
+    <s:String x:Key="Ask.NothingToSearch">勾选的栏目都不能搜索。请勾选有搜索功能的平台，或先用“新增栏目”添加。</s:String>
+    <s:String x:Key="Ask.Searching">已在 {0} 个栏目中打开搜索页。现在就可以点“总结”，会等网页载入后再读取。</s:String>
+    <s:String x:Key="Ask.Reading">正在等网页载入并读取…</s:String>
+    <s:String x:Key="Ask.Summarizing">已读取 {0} 个字，正在总结…</s:String>
+    <s:String x:Key="Ask.SummarizingStart">网页很长，读取了前 {0} 个字，正在总结…</s:String>
+    <s:String x:Key="Ask.Combining">正在对比各平台…</s:String>
+    <s:String x:Key="Ask.Done">已总结 {0} 个栏目。</s:String>
+    <s:String x:Key="Ask.DoneExcept">已总结 {0} 个栏目，另有 {1} 个没有总结：{2}。原因见下面对应的栏目。</s:String>
+    <s:String x:Key="Ask.CannotOpen">网页打不开，没有总结。请检查网络，刷新这个栏目后再试。</s:String>
+    <s:String x:Key="Ask.NotOpen">网页没有打开，没有总结。</s:String>
+    <s:String x:Key="Ask.SignInPage">正在显示登录页，没有读取。请先登录，再搜索一次。</s:String>
+    <s:String x:Key="Ask.NoReply">网页没有回应，请刷新这个栏目后再试。</s:String>
+    <s:String x:Key="Ask.NoText">网页上还没有文字，请等它载入后再试。</s:String>
+
+    <s:String x:Key="Translate.Tab">翻译讲解</s:String>
+    <s:String x:Key="Translate.Selection">翻译并讲解选中的文字</s:String>
+    <s:String x:Key="Translate.Part">翻译并讲解这一段</s:String>
+    <s:String x:Key="Translate.Original">原文</s:String>
+    <s:String x:Key="Translate.From">来自 {0}</s:String>
+    <s:String x:Key="Translate.Explain">翻译并讲解语法</s:String>
+    <s:String x:Key="Translate.Only">只翻译</s:String>
+    <s:String x:Key="Translate.Hint">在网页中选中文字，或直接在一段文字上点右键，再选“翻译并讲解”。也可以在这里输入或粘贴。原文会发给上面所选的公司，费用由你的 API 账号承担。</s:String>
+    <s:String x:Key="Translate.Results">译文和讲解</s:String>
+    <s:String x:Key="Translate.Translation">中文译文</s:String>
+    <s:String x:Key="Translate.Structure">句子结构</s:String>
+    <s:String x:Key="Translate.Grammar">语法讲解</s:String>
+    <s:String x:Key="Translate.Words">词语和表达</s:String>
+    <s:String x:Key="Translate.Translating">正在翻译…</s:String>
+    <s:String x:Key="Translate.Explaining">正在翻译和讲解，较长的文字可能要一两分钟…</s:String>
+    <s:String x:Key="Translate.NeedsText">请先输入原文。</s:String>
+    <s:String x:Key="Translate.NothingThere">点击的位置没有找到单独的一段文字。请先选中要翻译的句子，再点右键。</s:String>
+    <s:String x:Key="Translate.Shortened">选中的文字太长，只翻译前 {0} 个字。</s:String>
+    <s:String x:Key="Translate.Save">存入收藏</s:String>
+    <s:String x:Key="Translate.Saved">已存入收藏：原文是保存的文字，译文和讲解在备注中。</s:String>
+</ResourceDictionary>

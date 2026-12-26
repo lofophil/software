@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using OmniDeck.App.Workspaces;
@@ -14,23 +15,28 @@ public partial class ColumnView
     {
         var core = web.CoreWebView2;
         var isWebAddress = true;
-        var isDownload = false;
+        var onErrorPage = false;
 
         core.NavigationStarting += (_, e) =>
         {
             isWebAddress = e.Uri.StartsWith("http", StringComparison.OrdinalIgnoreCase);
-            isDownload = false;
+            (_navigation, _arrived) = (e.NavigationId, null);
         };
-        core.DownloadStarting += (_, _) => isDownload = true;
         core.ContentLoading += (_, e) =>
         {
-            if (!e.IsErrorPage) ShowMessage(null);
+            onErrorPage = e.IsErrorPage;
+            if (!onErrorPage) ShowMessage(null);
         };
         core.NavigationCompleted += (_, e) =>
         {
+            if (e.NavigationId == _navigation) _arrived = Stopwatch.GetTimestamp();
             if (e.IsSuccess) _services.Network().PageLoaded();
+            // The message takes the place of the browser's error page. Without one nothing is wrong: a download has begun, or
+            // the page was left while it was still arriving. That ends like a lost connection, even after the next page is shown.
+            // The error page also tries again by itself; when that fails, it is still on screen.
+            if (!onErrorPage) return;
             // Pages sent with an error status, such as 404, are shown like in any browser.
-            if (e.IsSuccess || e.HttpStatusCode >= 400 || !isWebAddress || isDownload) return;
+            if (e.IsSuccess || e.HttpStatusCode >= 400 || !isWebAddress) return;
             if (FailureText.For(e.WebErrorStatus) is not { } hint) return;
             _services.Log.Write($"page-load-failed-{e.WebErrorStatus}", Column.Id);
             if (e.WebErrorStatus == CoreWebView2WebErrorStatus.Disconnected) _services.Network().PageSawNoNetwork();
@@ -39,6 +45,7 @@ public partial class ColumnView
         core.ProcessFailed += (_, e) =>
         {
             _services.Log.Write($"page-process-failed-{e.ProcessFailedKind}", Column.Id);
+            _arrived ??= Stopwatch.GetTimestamp(); // the page will not come any more
             if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.RenderProcessExited or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
                 ShowMessage(new FailureView("Failure.Stopped", "Failure.StoppedHint", Refresh));
             // Losing the whole browser is handled for all columns together, see BrowserRecovery.

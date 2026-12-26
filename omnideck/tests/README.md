@@ -7,12 +7,13 @@
 | 全部自动测试 | `dotnet test OmniDeck.sln -c Release --filter TestCategory!=Input` |
 | 真实鼠标和键盘测试 | `dotnet test OmniDeck.sln -c Release --filter TestCategory=Input` |
 
-- 全部自动测试约需 5 分钟。编译后可以加 `--no-build` 按文件夹分组，几组同时运行，例如 `--filter "TestCategory!=Input&FullyQualifiedName~Tests.Library."`。
+- 全部自动测试约需 5 分钟。编译后可以加 `--no-build` 按文件夹分组，几组同时运行，例如 `--filter "TestCategory!=Input&FullyQualifiedName~Tests.Library."`。`SettingsTests` 不要与其他组同时运行：其中有的测试使用全电脑唯一的快捷键 Ctrl+Shift+M，会被别的测试抢走。同时运行的组不要超过 8 个，`Tests.Columns.DeckTests` 最好也单独运行：电脑太忙时，清除账号的测试可能超时。
+- “问一问”和“翻译讲解”的测试在 `Tests.Assistant.`。它们用程序内的替代服务回答，不联网，也不需要密钥。替代平台的内容只在网页真正绘制时才载入，用来验证后台工作空间也能读到完整内容。
 - 鼠标键盘测试会移动鼠标并输入文字，运行时不要操作电脑。桌面锁定或其他程序占着前台时会跳过。被跳过的可以按名称单独再运行。其中一项需要中文输入法处于中文状态，否则跳过。
 - 按住按钮的测试（`HoldInputTests`）用真实鼠标按住 5、100、700 毫秒，每个按钮各 10 次，其中一半同时按着方向键，约需 3 分钟：`--filter "TestCategory=Input&FullyQualifiedName~HoldInputTests"`。加 `--logger "console;verbosity=detailed"` 可以看到每个按钮的有效次数。
 - 远程桌面的键盘有时会卡住一个方向键，电脑会一直收到这个键。这时网页会自己滚动，焦点会自己移动。在远程端按一下该键就会恢复。
 - 文字颜色的测试（`DrawnTextTests`）抓取窗口实际显示的画面，窗口被遮住也可以，但需要登录后的桌面。加 `--logger "console;verbosity=detailed"` 可以看到每段文字的对比度。
-- 打开五个平台公开首页的测试（`TestCategory=Live`）默认跳过，环境变量 `OMNIDECK_LIVE=1` 时才运行。它不登录。
+- 打开 16 个平台的首页、登录页和搜索页的测试（`TestCategory=Live`）默认跳过，环境变量 `OMNIDECK_LIVE=1` 时才运行。它不登录。`OMNIDECK_LIVE_PART` 设为 `0` 到 `3` 时只运行其中一组，四组可以同时运行。未登录时 Facebook 搜索返回 404、知乎搜索返回 403，测试把这两种回答算作正常。
 - 环境变量 `OMNIDECK_SHOTS` 指定一个文件夹时，测试把界面截图保存在那里。
 
 ## 测试版（手动检查用）

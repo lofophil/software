@@ -165,11 +165,14 @@ public sealed class SettingsRuleTests
 
     // ---- Privacy ----
 
-    /// <summary>Looks at the compiled program: it does not use a single class that could talk to a server.</summary>
+    /// <summary>
+    /// Looks at the compiled program. Until 1.0 it used no class that could talk to a server. Version 2.0 adds the AI services
+    /// the user asked for: one class may do it, and nothing else in the program can.
+    /// </summary>
     [TestMethod]
-    [DataRow("OmniDeck.dll")]
-    [DataRow("OmniDeck.Core.dll")]
-    public void Program_ContainsNoNetworkCode(string assembly)
+    [DataRow("OmniDeck.dll", false)]
+    [DataRow("OmniDeck.Core.dll", true)]
+    public void Program_TalksToServersInOnePlaceOnly(string assembly, bool hasAiClient)
     {
         using var file = new PEReader(File.OpenRead(Path.Combine(AppContext.BaseDirectory, assembly)));
         var data = file.GetMetadataReader();
@@ -177,8 +180,19 @@ public sealed class SettingsRuleTests
             .Select(t => $"{data.GetString(t.Namespace)}.{data.GetString(t.Name)}").ToList();
         Assert.IsGreaterThan(50, used.Count);
         // NetworkInformation only asks Windows whether there is a connection.
-        CollectionAssert.AreEqual(Array.Empty<string>(),
-            used.Where(t => t.StartsWith("System.Net.") && !t.StartsWith("System.Net.NetworkInformation.")).ToArray());
+        var network = used.Where(t => t.StartsWith("System.Net.") && !t.StartsWith("System.Net.NetworkInformation.")).ToArray();
+        if (!hasAiClient) CollectionAssert.AreEqual(Array.Empty<string>(), network);
+        else Assert.IsTrue(network.All(t => t.StartsWith("System.Net.Http.") || t == "System.Net.HttpStatusCode"), string.Join(", ", network)); // no sockets, no mail, no listener
+    }
+
+    [TestMethod]
+    public void Program_OnlyTheAiClientMayUseTheNetwork()
+    {
+        var files = Directory.EnumerateFiles(Source("src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(@"\obj\") && !f.Contains(@"\bin\")).ToList();
+        Assert.IsGreaterThan(50, files.Count);
+        var network = new Regex(@"\b(HttpClient|HttpRequestMessage|WebRequest|WebClient|WebSocket|TcpClient|UdpClient|Socket)\b");
+        CollectionAssert.AreEqual(new[] { "AiClient.cs" }, files.Where(f => network.IsMatch(File.ReadAllText(f))).Select(Path.GetFileName).ToArray());
     }
 
     // ---- Installer ----

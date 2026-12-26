@@ -5,10 +5,20 @@
         <ResourceDictionary Source="/OmniDeck;component/Workspaces/Strings.zh-CN.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Library/Strings.zh-CN.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Localization/Strings.zh-CN.xaml" />
+        <ResourceDictionary Source="/OmniDeck;component/Assistant/Strings.zh-CN.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <s:String x:Key="Default.Workspace">我的平台</s:String>
     <s:String x:Key="Default.Account">主号</s:String>
     <s:String x:Key="Default.NewAccount">账号 {0}</s:String>
+
+    <!-- Platforms that have a Chinese name; the others use Platform.DisplayName -->
+    <s:String x:Key="Site.wechat">微信</s:String>
+    <s:String x:Key="Site.qzone">QQ 空间</s:String>
+    <s:String x:Key="Site.weibo">微博</s:String>
+    <s:String x:Key="Site.xiaohongshu">小红书</s:String>
+    <s:String x:Key="Site.douyin">抖音</s:String>
+    <s:String x:Key="Site.bilibili">哔哩哔哩</s:String>
+    <s:String x:Key="Site.zhihu">知乎</s:String>
 
     <s:String x:Key="Start.DataUnavailable" xml:space="preserve">无法使用数据文件夹，OmniDeck 不能启动。请检查磁盘空间和写入权限，或把程序移到可以写入的文件夹。&#10;&#10;{0}</s:String>
     <s:String x:Key="Start.DataTooNew" xml:space="preserve">数据由更新版本的 OmniDeck 保存，请使用新版本打开。&#10;&#10;{0}</s:String>
@@ -37,6 +47,7 @@
     <s:String x:Key="Column.ZoomIn">放大</s:String>
     <s:String x:Key="Column.ZoomOut">缩小</s:String>
     <s:String x:Key="Column.ZoomReset">恢复 100%</s:String>
+    <s:String x:Key="Column.SignIn">登录</s:String>
     <s:String x:Key="Column.CopyLink">复制链接</s:String>
     <s:String x:Key="Column.OpenExternal">在外部浏览器打开</s:String>
     <s:String x:Key="Column.SoundOn">不是当前栏目时也播放声音</s:String>
@@ -56,7 +67,8 @@
     <s:String x:Key="Add.UseExisting">使用已有账号</s:String>
     <s:String x:Key="Add.NoAccount">没有可用的账号</s:String>
     <s:String x:Key="Add.UseNew">新建账号，名称</s:String>
-    <s:String x:Key="Add.Hint" xml:space="preserve">请用平台自己的账号和密码登录。“用 Google 登录”可能被 Google 拒绝。&#10;每个账号的登录数据分开保存，互不影响。</s:String>
+    <s:String x:Key="Add.SignInFirst">新增后先打开登录页</s:String>
+    <s:String x:Key="Add.Hint" xml:space="preserve">请用平台自己的账号登录，YouTube 用 Google 账号。在其他平台点“用 Google 登录”可能被 Google 拒绝。&#10;每个账号的登录数据分开保存，互不影响。&#10;以后要登录，请在栏目的“⋮”菜单中选“登录”；登录框显示不全时，先最大化栏目。</s:String>
     <s:String x:Key="Add.Confirm">新增</s:String>
     <s:String x:Key="Add.UrlNotHttps">只能使用以 https:// 开头的网址。</s:String>
     <s:String x:Key="Add.UrlHasUserName">网址中不能带用户名或密码。</s:String>

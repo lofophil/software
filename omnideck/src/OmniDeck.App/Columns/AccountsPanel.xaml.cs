@@ -29,7 +29,7 @@ public partial class AccountsPanel : UserControl
     }
 
     private void Fill() => Rows.ItemsSource = _services.Accounts.All().ConvertAll(a => new AccountRow(
-        a, $"{Platform.DisplayNameOf(a.Site)} · {a.Name}", Texts.Format("Accounts.InUse", _services.Accounts.ColumnCount(a.Id))));
+        a, $"{Texts.SiteName(a.Site)} · {a.Name}", Texts.Format("Accounts.InUse", _services.Accounts.ColumnCount(a.Id))));
 
     private async void OnClear(object sender, RoutedEventArgs e)
     {

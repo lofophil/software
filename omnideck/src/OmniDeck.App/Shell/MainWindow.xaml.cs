@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         _services = services;
         Decks = new WindowDecks(this, services, workspaceId);
         Favorites = new Library.FavoritesDock(this, services);
+        Assistant = new Assistant.AssistantDock(this, services);
         Tray.Of(services).Attach(this);
         _ = new ClosingGuard(this, () => Decks.All.SelectMany(d => d.Creating)
             .Concat(services.Popups.Where(p => p.Owner == this).Select(p => p.Creating))); // they are closed together with this window
@@ -68,7 +69,15 @@ public partial class MainWindow : Window
 
     private async void OnAddColumn(object sender, RoutedEventArgs e) => await Deck.ShowAddDialogAsync();
 
-    private void OnSettings(object sender, RoutedEventArgs e) => new SettingsWindow(_services) { Owner = this }.ShowDialog();
+    private void OnSettings(object sender, RoutedEventArgs e) => OpenSettings();
+
+    /// <param name="showAi">Begins with the AI services instead of the basic settings.</param>
+    internal void OpenSettings(bool showAi = false)
+    {
+        var settings = new SettingsWindow(_services) { Owner = this };
+        if (showAi) settings.ShowAi();
+        settings.ShowDialog();
+    }
 
     private void OnMinimize(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 

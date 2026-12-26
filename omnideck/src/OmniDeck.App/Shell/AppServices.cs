@@ -31,10 +31,14 @@ public sealed class AppServices : IDisposable
     public List<DeckView> Decks { get; } = [];
     public List<PopupWindow> Popups { get; } = [];
 
-    /// <summary>Raised after an account was created or cleared, or its number of columns changed.</summary>
+    /// <summary>Raised after an account was created or cleared, its number of columns changed, or the language was switched.</summary>
     public event Action? AccountsChanged;
 
-    public void RaiseAccountsChanged() => AccountsChanged?.Invoke();
+    public void RaiseAccountsChanged()
+    {
+        foreach (var deck in Decks) deck.ShowAccounts();
+        AccountsChanged?.Invoke();
+    }
 
     private readonly Dictionary<long, Task<ClearResult>> _clearing = [];
 

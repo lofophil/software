@@ -22,6 +22,9 @@ public sealed class SettingsTests
     private const string SiteA = "a.omnideck.test";
     private const string SiteB = "b.omnideck.test";
 
+    /// <summary>Its number is in the project file; SettingsRuleTests compares it with the installer.</summary>
+    private static readonly string Version = typeof(SettingsWindow).Assembly.GetName().Version!.ToString(3);
+
     /// <summary>Workspace "One" with two columns, "Two" with one. The names are English to find texts that were not translated.</summary>
     private static string Seed()
     {
@@ -86,8 +89,10 @@ public sealed class SettingsTests
         CollectionAssert.IsSubsetOf(new[]
         {
             "设置 — OmniDeck", "常规", "快捷键", "账号", "隐私和数据", "Ctrl + 1–9", "Ctrl + Shift + M", "Ctrl + D", $"{SiteA} · Main",
-            "OmniDeck 不收集密码，也不上传任何数据。密码自动保存已关闭。", "恶意网站检查（SmartScreen）已开启，部分网址会发给微软检查。",
-            "网页组件 WebView2 会向微软发送必要的诊断数据，崩溃报告不发送。", @"本地应用数据文件夹 \ OmniDeck", "版本 1.0.0", "第三方许可",
+            "OmniDeck 不收集平台密码，密码自动保存已关闭。除下面写明的情况外，不上传任何数据。",
+            "AI 接口默认没有设置。设置后，只在你点击总结、翻译或检查时，把问题、所勾选栏目（包括后台工作空间）中的文字或所选的句子发给你选的公司。密钥加密保存在本机。",
+            "恶意网站检查（SmartScreen）已开启，部分网址会发给微软检查。",
+            "网页组件 WebView2 会向微软发送必要的诊断数据，崩溃报告不发送。", @"本地应用数据文件夹 \ OmniDeck", "版本 " + Version, "第三方许可",
         }, texts);
         Assert.IsFalse(texts.Any(t => t.Contains(app.Services.Paths.Root, StringComparison.OrdinalIgnoreCase)), "the path would show the name of the Windows user");
         Shots.Save(settings, "settings");
@@ -164,7 +169,7 @@ public sealed class SettingsTests
             var chinese = VisibleTexts(window).Where(t => t.Any(c => c is >= '\u4e00' and <= '\u9fff')).Distinct().ToArray();
             CollectionAssert.AreEqual(window == settings ? new[] { "中文" } : [], chinese, "not translated: " + string.Join(" / ", chinese));
         }
-        CollectionAssert.IsSubsetOf(new[] { "Used by 1 column(s)", "Used by 2 column(s)", "Settings — OmniDeck", "Version 1.0.0" }, VisibleTexts(settings).ToList());
+        CollectionAssert.IsSubsetOf(new[] { "Used by 1 column(s)", "Used by 2 column(s)", "Settings — OmniDeck", "Version " + Version }, VisibleTexts(settings).ToList());
         Assert.AreEqual(1, await app.Loads(app.Deck.Views[0]), "pages stay as they are");
         Shots.Save(app.Window, "main-english");
         settings.Close();

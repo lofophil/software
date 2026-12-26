@@ -27,6 +27,9 @@ public sealed class Preferences
 
     public event Action? CloseToTrayChanged;
 
+    /// <summary>For texts that were put together in code; the others change by themselves.</summary>
+    public event Action? LanguageChanged;
+
     /// <summary>Before the first window and the first page exist.</summary>
     public void ApplyAtStart()
     {
@@ -43,6 +46,7 @@ public sealed class Preferences
         // Texts that were put together in code are made again.
         _services.RaiseAccountsChanged();
         WorkspaceManager.Of(_services).RaiseChanged();
+        LanguageChanged?.Invoke();
     }
 
     public void SetTheme(AppTheme theme)

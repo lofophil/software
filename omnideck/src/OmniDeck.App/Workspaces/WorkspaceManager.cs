@@ -47,6 +47,10 @@ public sealed class WorkspaceManager
     /// <summary>Raised for each workspace that is opened, before its columns exist. Other modules attach to its events here.</summary>
     public event Action<DeckView>? DeckCreated;
 
+    /// <summary>Raised after columns were opened, added, closed or put in another order, in any workspace that is open.</summary>
+    public event Action? ColumnsChanged;
+
+    internal void RaiseColumnsChanged() => ColumnsChanged?.Invoke();
     internal void RaiseChanged() => Changed?.Invoke();
     internal void RaiseDeckCreated(DeckView deck) => DeckCreated?.Invoke(deck);
 
@@ -167,6 +171,20 @@ public sealed class WorkspaceManager
     internal bool IsShownElsewhere(long workspaceId, WindowDecks here) => FindShown(workspaceId) is { } shown && shown != here;
 
     private WindowDecks? FindShown(long workspaceId) => _windows.Find(w => w.Current.WorkspaceId == workspaceId);
+
+    /// <summary>
+    /// A saved column, wherever it is. If its workspace was not opened yet, that happens out of sight in <paramref name="window"/>;
+    /// its pages stay closed. Null when the column was closed meanwhile.
+    /// </summary>
+    internal ColumnView? FindColumn(long columnId, MainWindow window)
+    {
+        if (_services.Columns.Column(columnId) is not { } saved) return null;
+        var deck = _windows.SelectMany(w => w.All).FirstOrDefault(d => d.WorkspaceId == saved.WorkspaceId) ?? window.Decks.Prepare(saved.WorkspaceId);
+        deck.Restore();
+        return deck.Views.FirstOrDefault(v => v.Column.Id == columnId);
+    }
+
+    internal void OnUseChanged(DeckView deck) => _windows.Find(w => w.All.Contains(deck))?.UpdateBackground();
 
     internal DeckView? TakeFromBackground(long workspaceId) => _windows.Select(w => w.Detach(workspaceId)).FirstOrDefault(d => d is not null);
 

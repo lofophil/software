@@ -588,7 +588,8 @@ public sealed class DeckTests
             var model = (AddColumnModel)dialog.DataContext;
             var url = (TextBox)dialog.FindName("UrlBox");
             var confirm = (Button)dialog.FindName("ConfirmButton");
-            ((ListBox)dialog.FindName("Sites")).SelectedIndex = 5;
+            var sites = (ListBox)dialog.FindName("Sites");
+            sites.SelectedIndex = sites.Items.Count - 1; // custom address
             url.Text = "ftp://example.com/files";
             await Task.Delay(100);
             error = Ui.Find<TextBlock>(dialog).Single(t => t.Text == model.UrlError && t.Text.Length > 0).Text;
@@ -684,7 +685,7 @@ public sealed class DeckTests
         var hosts = window.Deck.Views.ToDictionary(v => v.Account.Site, v => Platform.SiteOf(new Uri(v.CurrentUrl)));
         window.Close();
         services.Dispose();
-        foreach (var platform in Platform.All)
+        foreach (var platform in Platform.OpenedAtFirst)
         {
             Assert.IsTrue(results[platform.Site].Ok, platform.Site);
             Assert.AreEqual(platform.Site, hosts[platform.Site]);

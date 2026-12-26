@@ -1,6 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+
     <!-- Line icons on a 16 x 16 grid, taken from the approved mockups -->
     <Geometry x:Key="Icon.Add">M8 3v10M3 8h10</Geometry>
     <Geometry x:Key="Icon.Back">M10 3L5 8L10 13</Geometry>
@@ -11,6 +13,7 @@
     <Geometry x:Key="Icon.Expand">M9.5 3H13v3.5M13 3L9 7M6.5 13H3V9.5M3 13l4-4</Geometry>
     <Geometry x:Key="Icon.Collapse">M13 3L9 7M9 3.5V7h3.5M3 13l4-4M7 12.5V9H3.5</Geometry>
     <Geometry x:Key="Icon.More">M8 3v0.01M8 8v0.01M8 13v0.01</Geometry>
+    <Geometry x:Key="Icon.SignIn">M7 2.5h6v11H7M2.5 8h7M7 5.5L9.5 8L7 10.5</Geometry>
     <Geometry x:Key="Icon.Copy">M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3</Geometry>
     <Geometry x:Key="Icon.External">M9 2.5h4.5V7M13.5 2.5L7.5 8.5M6.5 3.5h-4v10h10v-4</Geometry>
     <Geometry x:Key="Icon.Zoom">M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9M10.3 10.3L14 14M5 7h4M7 5v4</Geometry>

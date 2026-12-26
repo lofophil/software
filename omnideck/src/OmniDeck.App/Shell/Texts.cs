@@ -1,4 +1,5 @@
 using System.Windows;
+using OmniDeck.Core.Accounts;
 using OmniDeck.Core.Settings;
 
 namespace OmniDeck.App.Shell;
@@ -29,6 +30,10 @@ public static class Texts
 
     public static string Get(string key) =>
         Application.Current.TryFindResource(key) as string ?? throw new KeyNotFoundException(key);
+
+    /// <summary>Name of a platform in the current language, or the domain of a custom address.</summary>
+    public static string SiteName(string site) =>
+        Application.Current.TryFindResource("Site." + site) as string ?? Platform.DisplayNameOf(site);
 
     public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 }

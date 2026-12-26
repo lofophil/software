@@ -52,7 +52,7 @@ public partial class ColumnView : UserControl
     /// <summary>The page, or null while it is not open.</summary>
     public WebView2? Web { get; private set; }
 
-    public string DisplayTitle => $"{Platform.DisplayNameOf(Account.Site)} · {Account.Name}";
+    public string DisplayTitle => $"{Texts.SiteName(Account.Site)} · {Account.Name}";
 
     /// <summary>The address on screen, or the start address while no page is open.</summary>
     public string CurrentUrl => Web?.CoreWebView2 is { } core && core.Source.StartsWith("http", StringComparison.Ordinal) ? core.Source : Column.HomeUrl;
@@ -97,9 +97,11 @@ public partial class ColumnView : UserControl
     /// Opens the start address. Never throws: a failure is shown inside this column only.
     /// While the account is being cleared nothing happens, because clearing opens all its columns at the end.
     /// </summary>
-    public Task OpenAsync() => _services.IsClearing(Account.Id) ? Task.CompletedTask : _opening = OpenCoreAsync();
+    /// <param name="first">Shown this once instead of the start address.</param>
+    public Task OpenAsync(string? first = null) =>
+        _services.IsClearing(Account.Id) ? Task.CompletedTask : _opening = OpenCoreAsync(first);
 
-    private async Task OpenCoreAsync()
+    private async Task OpenCoreAsync(string? first)
     {
         try
         {
@@ -119,7 +121,8 @@ public partial class ColumnView : UserControl
             Connect(web);
             web.ZoomFactor = Column.Zoom;
             ShowSound();
-            web.CoreWebView2.Navigate(Column.HomeUrl);
+            _arrived = null;
+            web.CoreWebView2.Navigate(first ?? Column.HomeUrl);
         }
         catch (Exception e)
         {
@@ -213,8 +216,35 @@ public partial class ColumnView : UserControl
     public void Refresh()
     {
         if (_services.IsClearing(Account.Id)) return;
-        if (Web is { } web) web.Reload();
+        // Before the first page has arrived there is only an empty one, and reloading that would cancel the first page.
+        if (Web?.CoreWebView2 is { Source: "about:blank" } empty) empty.Navigate(Column.HomeUrl);
+        else if (Web is { } web) web.Reload();
         else if (_opening.IsCompleted) _ = OpenAsync();
+    }
+
+    /// <summary>The platform's own sign-in page, or null for a custom address.</summary>
+    public string? SignInUrl => Platform.BySite(Account.Site)?.SignInUrl;
+
+    /// <summary>Shows the sign-in page in this column. The start address of the column stays the same.</summary>
+    public void SignIn()
+    {
+        if (SignInUrl is { } url) Visit(url);
+    }
+
+    /// <summary>Shows another page in this column. "Back" returns, and the start address stays the same.</summary>
+    internal void Visit(string url) => _ = VisitAsync(url);
+
+    /// <summary>The same, for callers that need to know when the page exists.</summary>
+    internal async Task VisitAsync(string url)
+    {
+        if (Web is null) await _opening; // a page that is just starting would lose the address
+        if (_closed || _services.IsClearing(Account.Id)) return;
+        if (Web is { } web)
+        {
+            _arrived = null;
+            web.CoreWebView2.Navigate(url);
+        }
+        else await OpenAsync(url);
     }
 
     public void CopyLink() => _services.System.CopyText(CurrentUrl);
@@ -280,7 +310,7 @@ public partial class ColumnView : UserControl
         _services.Columns.Update(column);
     }
 
-    private void ShowAccount()
+    internal void ShowAccount()
     {
         Tile.Site = Account.Site;
         TitleText.Text = DisplayTitle;
@@ -344,6 +374,11 @@ public partial class ColumnView : UserControl
                 MenuEntry("Column.Close", "Icon.Close", () => _deck.Remove(this)),
             },
         };
+        if (SignInUrl is not null)
+        {
+            menu.Items.Insert(0, MenuEntry("Column.SignIn", "Icon.SignIn", SignIn));
+            menu.Items.Insert(1, new Separator());
+        }
         _deck.RaiseColumnMenuOpening(this, menu);
         return menu;
     }

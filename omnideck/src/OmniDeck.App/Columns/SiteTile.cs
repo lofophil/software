@@ -13,7 +13,6 @@ public sealed class SiteTile : Border
 
     private readonly TextBlock _letter = new()
     {
-        FontSize = 11,
         FontWeight = FontWeights.Bold,
         Foreground = Brushes.White,
         HorizontalAlignment = HorizontalAlignment.Center,
@@ -42,6 +41,7 @@ public sealed class SiteTile : Border
     {
         var platform = Platform.BySite(Site);
         _letter.Text = platform?.Letter ?? (Site.Length > 0 ? Site[..1].ToUpperInvariant() : "W");
+        _letter.FontSize = _letter.Text.Length > 1 ? 9.5 : 11; // two wide letters have to fit
         Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(platform?.Color ?? Platform.CustomColor));
     }
 }

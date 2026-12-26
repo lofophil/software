@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Assistant.Title">AI assistant</s:String>
+    <s:String x:Key="Assistant.Short">Assistant</s:String>
+    <s:String x:Key="Assistant.Service">Use</s:String>
+    <s:String x:Key="Assistant.Setup">AI services</s:String>
+    <s:String x:Key="Assistant.NoService">No AI service is ready. Please set up a key and a model first.</s:String>
+    <s:String x:Key="Assistant.Stop">Stop</s:String>
+    <s:String x:Key="Assistant.Stopped">Stopped.</s:String>
+    <s:String x:Key="Assistant.CutOff">The answer was too long, and the AI service cut off the end.</s:String>
+    <s:String x:Key="Assistant.MayBeWrong">AI answers can be wrong. Check important points against the original.</s:String>
+    <s:String x:Key="Assistant.Copy">Copy all</s:String>
+    <s:String x:Key="Assistant.Copied">Copied.</s:String>
+
+    <s:String x:Key="Ask.Tab">Ask platforms</s:String>
+    <s:String x:Key="Ask.Question">Question</s:String>
+    <s:String x:Key="Ask.Words">Search words (the question is used if empty)</s:String>
+    <s:String x:Key="Ask.Sources">Columns (all workspaces)</s:String>
+    <s:String x:Key="Ask.All">Select all ({0} of {1} checked)</s:String>
+    <s:String x:Key="Ask.InWorkspace">{0} ({1})</s:String>
+    <s:String x:Key="Ask.Separator" xml:space="preserve">, </s:String>
+    <s:String x:Key="Ask.PrivateSite">May show chats or posts of friends, so it is not checked at first. Only its current page can be summarized, not searched.</s:String>
+    <s:String x:Key="Ask.CustomSite">A custom address, so it is not checked at first. Only its current page can be summarized, not searched.</s:String>
+    <s:String x:Key="Ask.Search">1. Search platforms</s:String>
+    <s:String x:Key="Ask.Summarize">2. Summarize</s:String>
+    <s:String x:Key="Ask.Hint" xml:space="preserve">“Search” opens each platform's own search page in the checked columns. Columns of other workspaces open in the background, so you do not need to switch. Some platforms ask you to sign in first.&#10;“Summarize” opens columns that are not open yet, reads the text loaded in each one and sends it with your question to the company chosen above. Scroll down in a column if you want more to be summarized. Your API account pays for it.</s:String>
+    <s:String x:Key="Ask.Results">Summaries</s:String>
+    <s:String x:Key="Ask.Combined">Overall answer</s:String>
+    <s:String x:Key="Ask.NeedsQuestion">Please enter a question first.</s:String>
+    <s:String x:Key="Ask.NeedsSource">Please check at least one column.</s:String>
+    <s:String x:Key="Ask.NothingToSearch">None of the checked columns can be searched. Check a platform with a search page, or add one with “Add column”.</s:String>
+    <s:String x:Key="Ask.Searching">Search pages opened: {0}. You can click “Summarize” now; it waits until the pages have loaded.</s:String>
+    <s:String x:Key="Ask.Reading">Waiting for the page and reading it…</s:String>
+    <s:String x:Key="Ask.Summarizing">Characters read: {0}. Summarizing…</s:String>
+    <s:String x:Key="Ask.SummarizingStart">The page is long. Only the first {0} characters were read. Summarizing…</s:String>
+    <s:String x:Key="Ask.Combining">Comparing the platforms…</s:String>
+    <s:String x:Key="Ask.Done">Columns summarized: {0}.</s:String>
+    <s:String x:Key="Ask.DoneExcept">Columns summarized: {0}. Not summarized: {1} ({2}). The reasons are shown below.</s:String>
+    <s:String x:Key="Ask.CannotOpen">The page cannot be opened, so there is no summary. Check the network, refresh this column and try again.</s:String>
+    <s:String x:Key="Ask.NotOpen">The page is not open, so there is no summary.</s:String>
+    <s:String x:Key="Ask.SignInPage">This is a sign-in page and was not read. Please sign in and search again.</s:String>
+    <s:String x:Key="Ask.NoReply">The page did not respond. Refresh this column and try again.</s:String>
+    <s:String x:Key="Ask.NoText">There is no text on the page yet. Wait until it has loaded and try again.</s:String>
+
+    <s:String x:Key="Translate.Tab">Translate and explain</s:String>
+    <s:String x:Key="Translate.Selection">Translate and explain selected text</s:String>
+    <s:String x:Key="Translate.Part">Translate and explain this paragraph</s:String>
+    <s:String x:Key="Translate.Original">Original</s:String>
+    <s:String x:Key="Translate.From">From {0}</s:String>
+    <s:String x:Key="Translate.Explain">Translate and explain</s:String>
+    <s:String x:Key="Translate.Only">Translate only</s:String>
+    <s:String x:Key="Translate.Hint">Select text on a page, or just right-click a paragraph, and choose “Translate and explain”. You can also type or paste here. Translation and explanation are in Chinese. The text is sent to the company chosen above, and your API account pays for it.</s:String>
+    <s:String x:Key="Translate.Results">Translation and explanation</s:String>
+    <s:String x:Key="Translate.Translation">Chinese translation</s:String>
+    <s:String x:Key="Translate.Structure">Sentence structure</s:String>
+    <s:String x:Key="Translate.Grammar">Grammar</s:String>
+    <s:String x:Key="Translate.Words">Words and expressions</s:String>
+    <s:String x:Key="Translate.Translating">Translating…</s:String>
+    <s:String x:Key="Translate.Explaining">Translating and explaining. A long text can take a minute or two…</s:String>
+    <s:String x:Key="Translate.NeedsText">Please enter a text first.</s:String>
+    <s:String x:Key="Translate.NothingThere">No single paragraph was found where you clicked. Select the sentence first, then right-click it.</s:String>
+    <s:String x:Key="Translate.Shortened">The selected text is too long. Only the first {0} characters are translated.</s:String>
+    <s:String x:Key="Translate.Save">Save to favorites</s:String>
+    <s:String x:Key="Translate.Saved">Saved to favorites. The original is the saved text; the translation and explanation are in the note.</s:String>
+</ResourceDictionary>

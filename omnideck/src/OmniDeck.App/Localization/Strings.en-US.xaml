@@ -4,6 +4,7 @@
     <s:String x:Key="Settings.Title">Settings</s:String>
     <s:String x:Key="Settings.WindowTitle">Settings — OmniDeck</s:String>
 
+    <s:String x:Key="Settings.Basic">Basic settings</s:String>
     <s:String x:Key="Settings.General">General</s:String>
     <s:String x:Key="Settings.Language">Language</s:String>
     <s:String x:Key="Settings.LanguageHint">Web page menus change language after a restart.</s:String>
@@ -18,7 +19,8 @@
     <s:String x:Key="Settings.KeySave">Save current page</s:String>
 
     <s:String x:Key="Settings.Privacy">Privacy and data</s:String>
-    <s:String x:Key="Settings.PrivacyPasswords">OmniDeck does not collect passwords or upload any data. Password saving is off.</s:String>
+    <s:String x:Key="Settings.PrivacyPasswords">OmniDeck does not collect passwords of sites, and password saving is off. It uploads nothing except as described below.</s:String>
+    <s:String x:Key="Settings.PrivacyAi">No AI service is set up at first. Later, your question, the text of columns you checked (also in background workspaces) or the sentence you picked goes to the company you chose, only when you ask. Keys are encrypted on this computer.</s:String>
     <s:String x:Key="Settings.PrivacySmartScreen">Malicious site check (SmartScreen) is on. Some addresses are sent to Microsoft.</s:String>
     <s:String x:Key="Settings.PrivacyDiagnostics">WebView2 sends required diagnostic data to Microsoft. Crash reports are not sent.</s:String>
     <s:String x:Key="Settings.DataPlace">Data location</s:String>
@@ -28,6 +30,55 @@
     <s:String x:Key="Settings.OpenFolder">Open folder</s:String>
     <s:String x:Key="Settings.Version">Version</s:String>
     <s:String x:Key="Settings.Licenses">Third-party licenses</s:String>
+
+    <s:String x:Key="Ai.Title">AI services</s:String>
+    <s:String x:Key="Ai.Name.qwen">Qwen (Alibaba)</s:String>
+    <s:String x:Key="Ai.Name.zhipu">GLM (Zhipu)</s:String>
+    <s:String x:Key="Ai.Name.custom">Custom service</s:String>
+    <s:String x:Key="Ai.StateNone">Not set up</s:String>
+    <s:String x:Key="Ai.StateNoModel">No model chosen</s:String>
+    <s:String x:Key="Ai.StateUnreadable">Key must be entered again</s:String>
+    <s:String x:Key="Ai.StateReady">Set up</s:String>
+    <s:String x:Key="Ai.StateDefault">Set up · default</s:String>
+    <s:String x:Key="Ai.GetKey">Get a key (opens the browser)</s:String>
+    <s:String x:Key="Ai.Key">API key</s:String>
+    <s:String x:Key="Ai.RemoveKey">Delete key</s:String>
+    <s:String x:Key="Ai.KeyNote">Windows encrypts the key on this computer. Enter it again on another computer or as another Windows user.</s:String>
+    <s:String x:Key="Ai.KeyOptional">Leave this empty if the service needs no key.</s:String>
+    <s:String x:Key="Ai.KeySaved">The key is saved encrypted and not shown again. A new key replaces it.</s:String>
+    <s:String x:Key="Ai.KeyUnreadable">The saved key cannot be read on this computer or by this Windows user. Please enter it again.</s:String>
+    <s:String x:Key="Ai.KeyBad">A key has only English letters, digits and symbols, without spaces. Please copy it again.</s:String>
+    <s:String x:Key="Ai.Model">Model</s:String>
+    <s:String x:Key="Ai.ModelNote">Choose from the list after checking the connection, or type a name.</s:String>
+    <s:String x:Key="Ai.Address">Service address</s:String>
+    <s:String x:Key="Ai.AddressNote">Usually no change is needed. Clear it to restore the official address.</s:String>
+    <s:String x:Key="Ai.AddressCustom">An address that follows the OpenAI format, for example https://api.example.com/v1.</s:String>
+    <s:String x:Key="Ai.AddressBad">This address cannot be used and was not saved. It must start with https://, or http:// for a service on this computer.</s:String>
+    <s:String x:Key="Ai.Check">Check connection</s:String>
+    <s:String x:Key="Ai.MakeDefault">Make default</s:String>
+    <s:String x:Key="Ai.Cost">The check reads the list of models and sends one very short test question. Your API account pays for it.</s:String>
+    <s:String x:Key="Ai.Result">Result of the check</s:String>
+    <s:String x:Key="Ai.Checking">Checking…</s:String>
+    <s:String x:Key="Ai.NeedsKey">Please enter the API key first.</s:String>
+    <s:String x:Key="Ai.NeedsAddress">Please enter the service address first.</s:String>
+    <s:String x:Key="Ai.ChooseModel">The key works, and {0} models were found. Choose one and check again.</s:String>
+    <s:String x:Key="Ai.NoList">This service offers no list of models. Type the name of a model and check again.</s:String>
+    <s:String x:Key="Ai.Works">Ready to use. {0} has answered.</s:String>
+    <s:String x:Key="Ai.WithStatus">{0} (error {1})</s:String>
+    <s:String x:Key="Ai.ServiceSays">The service says: {0}</s:String>
+    <s:String x:Key="Ai.Problem.NoConnection">The service cannot be reached. Check the network, the proxy and the address.</s:String>
+    <s:String x:Key="Ai.Problem.TimedOut">No answer came in time. Please try again later.</s:String>
+    <s:String x:Key="Ai.Problem.KeyRejected">The key is wrong or no longer valid.</s:String>
+    <s:String x:Key="Ai.Problem.Denied">The service refused: the key lacks permission, or the service is not available in this region.</s:String>
+    <s:String x:Key="Ai.Problem.NoCredit">The credit or quota of the API account is used up.</s:String>
+    <s:String x:Key="Ai.Problem.TooManyRequests">Too many requests. Please try again later.</s:String>
+    <s:String x:Key="Ai.Problem.NotFound">This model or address was not found.</s:String>
+    <s:String x:Key="Ai.Problem.TooLong">The text is too long. Please shorten it.</s:String>
+    <s:String x:Key="Ai.Problem.Rejected">The service does not accept this request.</s:String>
+    <s:String x:Key="Ai.Problem.ServiceFailed">The service has a problem or is too busy. Please try again later.</s:String>
+    <s:String x:Key="Ai.Problem.NotUnderstood">This is not an answer of an AI service. Please check the address.</s:String>
+    <s:String x:Key="Ai.Problem.Refused">The AI declined to answer this.</s:String>
+    <s:String x:Key="Ai.Problem.NoAnswer">The AI gave no text as an answer. Try again or choose another model.</s:String>
 
     <s:String x:Key="Tray.Open">Open OmniDeck</s:String>
     <s:String x:Key="Tray.Exit">Exit</s:String>

@@ -3,6 +3,7 @@
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
     <s:String x:Key="Favorite.SavePage">Save this page</s:String>
     <s:String x:Key="Favorite.IsSaved">Saved. Click to edit</s:String>
+    <s:String x:Key="Favorite.CannotSave">Sign-in pages cannot be saved, because their address may contain login data</s:String>
     <s:String x:Key="Favorite.SaveLink">Save this link</s:String>
     <s:String x:Key="Favorite.SaveText">Save selected text</s:String>
 

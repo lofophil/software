@@ -507,6 +507,146 @@ public sealed class WorkspaceTests
         Assert.DoesNotContain("omnideck.invalid", File.ReadAllText(app.Services.Log.CurrentFile));
     });
 
+    /// <summary>
+    /// "Sign in" or a link pressed while a slow page is still arriving ends that page early. The browser reports
+    /// it like a lost connection, but nothing is wrong and no message may appear, not even for a moment.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public Task LoadError_NotShownForAPageThatWasReplaced(bool halfArrived) => With([(SiteA, "甲", TestApp.A)], async (app, _, _) =>
+    {
+        var view = app.Deck.Views[0];
+        var core = view.Web!.CoreWebView2;
+        using var slow = new BadServer(halfArrived ? BadServer.Kind.StopsHalfway : BadServer.Kind.Silent);
+        var ends = new List<string>();
+        core.NavigationCompleted += (_, e) => ends.Add($"{e.WebErrorStatus} failed={view.HasFailed}");
+        for (var i = 0; i < 5; i++)
+        {
+            core.Navigate(slow.Address);
+            var asked = i + 1;
+            await Ui.Until(() => slow.Requests >= asked, "request to the slow server");
+            await Task.Delay(200);
+            ends.Clear();
+            core.Navigate(TestApp.A);
+            await Ui.Until(() => ends.Any(e => e.StartsWith("Unknown", StringComparison.Ordinal)), "next page");
+            Assert.IsFalse(ends.Any(e => e.EndsWith("True", StringComparison.Ordinal)), string.Join("; ", ends));
+        }
+    });
+
+    [TestMethod]
+    [DataRow(BadServer.Kind.Refuses, "Failure.Other")]
+    [DataRow(BadServer.Kind.HangsUp, "Failure.Other")]
+    [DataRow(BadServer.Kind.UnknownCertificate, "Failure.Certificate")]
+    public Task LoadError_NamesTheReasonOfRealFailures(BadServer.Kind kind, string hint) => With([(SiteA, "甲", TestApp.A)], async (app, _, _) =>
+    {
+        var view = app.Deck.Views[0];
+        using var server = new BadServer(kind);
+        view.Web!.CoreWebView2.Navigate(server.Address);
+        await Ui.Until(() => view.HasFailed, "message", 30);
+        Assert.AreEqual(Texts.Get(hint), ((TextBlock)Message(view).FindName("HintText")).Text);
+    });
+
+    [TestMethod]
+    public Task LoadError_NotShownForADownload() => With([(SiteA, "甲", TestApp.A)], async (app, _, _) =>
+    {
+        var view = app.Deck.Views[0];
+        var core = view.Web!.CoreWebView2;
+        using var server = new BadServer(BadServer.Kind.SendsAFile);
+        bool asked = false, ended = false;
+        core.DownloadStarting += (_, e) => asked = e.Cancel = true; // nothing is saved by the test
+        core.NavigationCompleted += (_, _) => ended = true;
+        core.Navigate(server.Address);
+        await Ui.Until(() => asked && ended, "download");
+        await Task.Delay(300);
+        Assert.IsFalse(view.HasFailed);
+        Assert.AreEqual(1, await app.Loads(view), "the page before is still there");
+    });
+
+    /// <summary>A server on this computer that fails in one certain way.</summary>
+    public sealed class BadServer : IDisposable
+    {
+        public enum Kind { Silent, StopsHalfway, Refuses, HangsUp, UnknownCertificate, SendsAFile }
+
+        private readonly System.Net.Sockets.TcpListener _listener = new(System.Net.IPAddress.Loopback, 0);
+        private readonly List<System.Net.Sockets.TcpClient> _clients = [];
+        private int _requests;
+
+        public BadServer(Kind kind)
+        {
+            _listener.Start();
+            var scheme = kind == Kind.UnknownCertificate ? "https" : "http";
+            Address = $"{scheme}://127.0.0.1:{((System.Net.IPEndPoint)_listener.LocalEndpoint).Port}/";
+            if (kind == Kind.Refuses) _listener.Stop();
+            else _ = ServeAsync(kind);
+        }
+
+        public string Address { get; }
+        public int Requests => Volatile.Read(ref _requests);
+
+        private async Task ServeAsync(Kind kind)
+        {
+            try
+            {
+                while (true)
+                {
+                    var client = await _listener.AcceptTcpClientAsync();
+                    _clients.Add(client);
+                    _ = AnswerAsync(client, kind);
+                }
+            }
+            catch (Exception e) when (e is System.Net.Sockets.SocketException or ObjectDisposedException)
+            {
+                // The test is over.
+            }
+        }
+
+        private async Task AnswerAsync(System.Net.Sockets.TcpClient client, Kind kind)
+        {
+            try
+            {
+                var stream = client.GetStream();
+                if (kind == Kind.UnknownCertificate)
+                {
+                    using var certificate = SelfSigned();
+                    using var secure = new System.Net.Security.SslStream(stream);
+                    await secure.AuthenticateAsServerAsync(certificate);
+                    return;
+                }
+                // The browser also opens connections in reserve, which never ask for anything.
+                if (await stream.ReadAsync(new byte[4096]) == 0) return;
+                if (kind == Kind.StopsHalfway)
+                    await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 100000\r\nCache-Control: no-store\r\n\r\n<!doctype html><p>slow"u8.ToArray());
+                if (kind == Kind.SendsAFile)
+                    await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=a.bin\r\nContent-Length: 3\r\n\r\nabc"u8.ToArray());
+                if (kind == Kind.HangsUp) client.Close();
+                Interlocked.Increment(ref _requests);
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException or System.Security.Authentication.AuthenticationException)
+            {
+                // The browser gave up first.
+            }
+        }
+
+        /// <summary>Exists only in memory; nothing is added to the certificates of Windows.</summary>
+        private static System.Security.Cryptography.X509Certificates.X509Certificate2 SelfSigned()
+        {
+            using var key = System.Security.Cryptography.RSA.Create(2048);
+            var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=127.0.0.1", key,
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+            using var made = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+            // The server side of Windows needs a key that went through this format.
+            return System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(
+                made.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12), null);
+        }
+
+        public void Dispose()
+        {
+            _listener.Stop();
+            foreach (var client in _clients) client.Dispose();
+        }
+    }
+
     [TestMethod]
     public Task Offline_BarAppearsAndGoesAway()
     {
@@ -627,6 +767,67 @@ public sealed class WorkspaceTests
         await app.Ready(view);
         Assert.AreEqual("||", await app.Who(view));
     });
+
+    /// <summary>
+    /// Sign-in windows stay in the app. Someone may look into another workspace meanwhile, for example for a code:
+    /// the window must go on working while the page that opened it is paused, and that page must get the answer.
+    /// </summary>
+    [TestMethod]
+    public Task Pause_SignInWindowGoesOnAndItsPageGetsTheAnswer() => With(ThreeColumns, async (app, manager, second) =>
+    {
+        var view = app.Deck.Views[0];
+        await app.Js(view, "window.answers=[]; addEventListener('message', e => answers.push(e.data))");
+        await TestApp.Gesture(view.Web!.CoreWebView2, "openLogin()");
+        await Ui.Until(() => app.Services.Popups is [{ Web: not null }], "sign-in window");
+        var popup = app.Services.Popups[0].Web!.CoreWebView2;
+        await Ui.Until(async () => await popup.ExecuteScriptAsync("typeof finish") == "\"function\"", "sign-in page");
+
+        await manager.ShowAsync(second, app.Window);
+        await Ui.Until(() => view.IsPaused, "paused");
+        await popup.ExecuteScriptAsync("window.n = 0; setInterval(() => n++, 50)");
+        await Ui.Until(async () => int.Parse(await popup.ExecuteScriptAsync("n")) > 5, "the sign-in page keeps running");
+        await popup.ExecuteScriptAsync("opener.postMessage('done', '*'); finish('jia')");
+        await Ui.Until(() => app.Services.Popups.Count == 0, "the window closes itself");
+
+        await manager.ShowNumberAsync(1, app.Window);
+        await Ui.Until(async () => await app.Js(view, "answers.join()") == "\"done\"", "answer");
+        Assert.StartsWith("jia|", await app.Who(view));
+        Assert.AreEqual(1, await app.Loads(view));
+    });
+
+    // ---- All platforms in one workspace ----
+
+    /// <summary>One column for each of the 16 built-in platforms is the most to expect. Every column has an account of its own here.</summary>
+    [TestMethod]
+    public Task SixteenColumns_EveryLayoutSwitchAndPauseStillWorks() => With(
+        [.. Enumerable.Range(0, Platform.All.Count).Select(i => ($"{"abcdef"[i % 6]}.omnideck.test", $"账号 {i}", $"https://{"abcdef"[i % 6]}.omnideck.test/index.html"))],
+        async (app, manager, second) =>
+        {
+            var deck = app.Deck;
+            Assert.HasCount(16, deck.Views);
+            var last = deck.Views[^1];
+            await app.Js(last, "text.value='草稿'");
+            foreach (var kind in new[] { LayoutKind.Main, LayoutKind.Grid, LayoutKind.Columns })
+            {
+                deck.SetCurrent(last);
+                deck.SetLayout(kind);
+                Assert.AreEqual(Visibility.Visible, last.Visibility, $"{kind}");
+                app.Window.UpdateLayout();
+                Shots.Save(app.Window, "sixteen-" + kind);
+                deck.ScrollTo(0);
+                Assert.AreEqual(Visibility.Visible, deck.Views[0].Visibility, $"{kind}");
+                Assert.AreEqual(Visibility.Hidden, last.Visibility, $"{kind}");
+            }
+
+            await manager.ShowAsync(second, app.Window);
+            await Ui.Until(() => deck.Views.All(v => v.IsPaused), "all paused", 30);
+            var clock = Stopwatch.StartNew();
+            await manager.ShowNumberAsync(1, app.Window);
+            Assert.IsLessThan(1000, clock.ElapsedMilliseconds, "AC9 allows one second");
+            await Ui.Until(() => !deck.Views[0].IsPaused, "running again");
+            foreach (var view in deck.Views) Assert.AreEqual(1, await app.Loads(view));
+            Assert.AreEqual("\"草稿\"", await app.Js(last, "text.value"));
+        });
 
     // ---- Texts ----
 

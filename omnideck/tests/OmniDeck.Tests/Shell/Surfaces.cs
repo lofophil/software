@@ -8,7 +8,9 @@ using OmniDeck.App.Shell;
 using OmniDeck.App.Workspaces;
 using OmniDeck.Core.Data;
 using OmniDeck.Core.Workspaces;
+using OmniDeck.Tests.Assistant;
 using OmniDeck.Tests.Columns;
+using OmniDeck.Tests.Settings;
 
 namespace OmniDeck.Tests.Shell;
 
@@ -64,7 +66,15 @@ internal static class Surfaces
         await check("empty recycle bin", window);
         window.Favorites.Toggle();
 
+        await WithAssistant();
+
         await WithWindow(new SettingsWindow(app.Services) { Height = 1000 });
+        var services = new SettingsWindow(app.Services) { Height = 1000 };
+        services.ShowAi();
+        services.Ai.KeyBox.Password = "不是密钥";
+        services.Ai.AddressBox.Text = "http://api.example.com";
+        await services.Ai.CheckAsync(); // both fields complain, and nothing is sent
+        await WithWindow(services);
         foreach (var custom in new[] { false, true })
         {
             var model = new AddColumnModel(app.Services.Accounts, Texts.Get);
@@ -92,6 +102,29 @@ internal static class Surfaces
         await manager.ShowNumberAsync(2, window);
         await check("empty workspace", window);
         await manager.ShowNumberAsync(1, window);
+
+        async Task WithAssistant()
+        {
+            using var service = new FakeAiService
+            {
+                Answer = r => AssistantRuleTests.Asked(r).Instructions.Contains("b.omnideck.test") ? (503, "", null) : AssistantTests.Answer(r),
+            };
+            deck.Views[0].ShowMessage(null);
+            window.Assistant.Toggle();
+            var assistant = window.Assistant.Panel;
+            await assistant.Ask.SummarizeAsync();
+            await check("assistant without a service", window);
+            AssistantTests.SetUp(app.Services, service, "openai");
+            window.UpdateLayout();
+            foreach (var row in assistant.Ask.Rows) row.IsChecked = true;
+            assistant.Ask.QuestionBox.Text = "明天会下雨吗？";
+            await assistant.Ask.SummarizeAsync();
+            Assert.AreEqual((true, true), (assistant.Ask.Answers[0].HasText, assistant.Ask.Answers[1].IsProblem));
+            await check("answers", window);
+            await window.Assistant.TranslateAsync("Had I known it would rain.", null);
+            await check("translation", window);
+            window.Assistant.Toggle();
+        }
 
         async Task WithWindow(Window dialog)
         {

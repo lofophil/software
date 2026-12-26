@@ -3,6 +3,7 @@
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
     <s:String x:Key="Favorite.SavePage">收藏当前网页</s:String>
     <s:String x:Key="Favorite.IsSaved">已收藏，点击修改</s:String>
+    <s:String x:Key="Favorite.CannotSave">登录页不能收藏，因为网址中可能有登录信息</s:String>
     <s:String x:Key="Favorite.SaveLink">收藏这条链接</s:String>
     <s:String x:Key="Favorite.SaveText">收藏选中的文字</s:String>
 

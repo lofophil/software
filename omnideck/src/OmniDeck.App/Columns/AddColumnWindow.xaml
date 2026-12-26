@@ -11,7 +11,7 @@
                  AutomationProperties.Name="{DynamicResource Add.Page}">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <UniformGrid Columns="3" />
+                    <UniformGrid Columns="4" />
                 </ItemsPanelTemplate>
             </ListBox.ItemsPanel>
             <ListBox.ItemContainerStyle>
@@ -20,12 +20,12 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
-                                <Border x:Name="Card" Height="42" Margin="4" CornerRadius="4" BorderThickness="1" Padding="12,0"
+                                <Border x:Name="Card" Height="36" Margin="4" CornerRadius="4" BorderThickness="1" Padding="9,0"
                                         Background="{DynamicResource ControlFillColorDefaultBrush}"
                                         BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
                                     <StackPanel Orientation="Horizontal">
                                         <c:SiteTile Site="{Binding Site}" />
-                                        <TextBlock x:Name="Label" Text="{Binding Name}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="Label" Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -35,7 +35,7 @@
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                         <Setter TargetName="Card" Property="BorderThickness" Value="2" />
-                                        <Setter TargetName="Card" Property="Padding" Value="11,0" />
+                                        <Setter TargetName="Card" Property="Padding" Value="8,0" />
                                         <Setter TargetName="Label" Property="FontWeight" Value="Bold" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
@@ -87,6 +87,8 @@
         </Grid>
         <TextBlock Style="{StaticResource ErrorText}" Text="{Binding NameError}" MinHeight="18" Margin="150,2,0,0"
                    AutomationProperties.LiveSetting="Polite" />
+        <CheckBox x:Name="SignInBox" Margin="150,0,0,10" Content="{DynamicResource Add.SignInFirst}" IsChecked="{Binding SignInFirst}"
+                  Visibility="{Binding CanSignInFirst, Converter={StaticResource ShowWhenTrue}}" />
 
         <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="14,10" Margin="0,4,0,20">
             <TextBlock Text="{DynamicResource Add.Hint}" FontSize="12" LineHeight="21" TextWrapping="Wrap" />

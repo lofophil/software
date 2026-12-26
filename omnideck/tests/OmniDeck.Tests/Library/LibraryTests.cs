@@ -2,8 +2,10 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Web.WebView2.Core;
 using OmniDeck.App.Columns;
 using OmniDeck.App.Library;
+using OmniDeck.App.Settings;
 using OmniDeck.App.Shell;
 using OmniDeck.App.Themes;
 using OmniDeck.App.Workspaces;
@@ -26,7 +28,7 @@ public sealed class LibraryTests
     {
         var folder = TestApp.NewFolder();
         TestApp.Seed(folder, columns.Length > 0 ? columns : TwoColumns);
-        var app = await TestApp.StartAsync(folder);
+        var app = await TestApp.StartAsync(folder, ServePlatforms);
         try
         {
             await test(app, FavoriteService.Of(app.Services));
@@ -36,6 +38,19 @@ public sealed class LibraryTests
             await app.CloseAsync();
         }
     });
+
+    /// <summary>Answers the platforms' addresses used here inside the test. Nothing reaches the internet.</summary>
+    private static void ServePlatforms(AppServices services) => services.Web.PageCreated += core =>
+    {
+        foreach (var host in new[] { "www.youtube.com", "youtu.be", "accounts.google.com" })
+            core.AddWebResourceRequestedFilter($"https://{host}/*", CoreWebView2WebResourceContext.All);
+        core.WebResourceRequested += (_, e) =>
+        {
+            if (new Uri(e.Request.Uri).Host.EndsWith("omnideck.test")) return;
+            e.Response = core.Environment.CreateWebResourceResponse(
+                new MemoryStream("<!doctype html><meta charset=utf-8><title>本机替代页</title><p id=words>本机替代页"u8.ToArray()), 200, "OK", "Content-Type: text/html; charset=utf-8");
+        };
+    };
 
     private static FavoriteButton Star(ColumnView view) => Ui.Find<FavoriteButton>(view).Single();
 
@@ -92,6 +107,32 @@ public sealed class LibraryTests
         await app.Js(view, "history.pushState(null, '', '/post/1')");
         await Ui.Until(() => !Star(view).IsSaved, "empty star after an address change inside the page");
     });
+
+    [TestMethod]
+    public Task SignInPages_CannotBeSaved() => With(async (app, favorites) =>
+    {
+        var view = app.Deck.Views[0];
+        view.SignIn();
+        await Ui.Until(() => view.CurrentUrl.StartsWith("https://accounts.google.com/"), "sign-in page");
+        await Ui.Until(() => !Star(view).IsEnabled, "star switched off");
+        Assert.AreEqual("登录页不能收藏，因为网址中可能有登录信息", Star(view).ToolTip);
+        app.Window.UpdateLayout();
+        Shots.Save(app.Window, "star-sign-in-page");
+        await Ui.Until(async () => await app.Js(view, "!!window.words") == "true", "sign-in page on screen");
+        await app.Js(view, "getSelection().selectAllChildren(words)");
+        Assert.DoesNotContain("收藏选中的文字", await Choose(app, view, "words", null));
+        app.Window.Favorites.SaveCurrentPage(); // Ctrl+D
+        favorites.SaveText(view, "文字");
+        Assert.AreEqual(0, favorites.Store.Count());
+        Assert.IsFalse(favorites.Popup.IsOpen);
+
+        view.GoBack();
+        await Ui.Until(() => Star(view).IsEnabled, "star on again");
+        Assert.AreEqual("收藏当前网页", Star(view).ToolTip);
+        Ui.Click(Star(view));
+        var saved = favorites.Store.All().Single();
+        Assert.AreEqual(("https://www.youtube.com/", "youtube"), (saved.Url, saved.Site));
+    }, ("youtube", "主号", "https://www.youtube.com/"));
 
     [TestMethod]
     public Task Popup_NextFavoriteDoesNotTakeOverWhatWasTyped() => With((app, favorites) =>
@@ -156,7 +197,7 @@ public sealed class LibraryTests
     {
         var view = app.Deck.Views[0];
         var labels = await Choose(app, view, "blank", null);
-        CollectionAssert.AreEqual(new[] { "收藏这条链接", "在新栏目打开", "" }, labels[..3]);
+        CollectionAssert.AreEqual(new[] { "收藏这条链接", "在新栏目打开", "翻译并讲解这一段", "" }, labels[..4]);
         await Task.Delay(200);
         Assert.AreEqual(0, favorites.Store.Count(), "opening the menu saves nothing");
 
@@ -180,7 +221,8 @@ public sealed class LibraryTests
         await app.Js(view, "host.textContent = '地点在中心广场，名额 60 人'; getSelection().selectAllChildren(host)");
         var labels = await Choose(app, view, "host", "收藏选中的文字");
         Assert.AreEqual("收藏选中的文字", labels[0]);
-        Assert.AreEqual("", labels[1], "a separator follows");
+        Assert.AreEqual("翻译并讲解选中的文字", labels[1]);
+        Assert.AreEqual("", labels[2], "a separator follows");
         await Ui.Until(() => favorites.Store.Count() == 1, "saved text");
         var saved = favorites.Store.All().Single();
         Assert.AreEqual((TestApp.A, "测试网页", "地点在中心广场，名额 60 人"), (saved.Url, saved.Title, saved.Text));
@@ -193,10 +235,10 @@ public sealed class LibraryTests
         var view = app.Deck.Views[0];
         await app.Js(view, "getSelection().selectAllChildren(blank)");
         var labels = await Choose(app, view, "blank", null);
-        CollectionAssert.AreEqual(new[] { "收藏这条链接", "在新栏目打开", "收藏选中的文字", "" }, labels[..4]);
+        CollectionAssert.AreEqual(new[] { "收藏这条链接", "在新栏目打开", "收藏选中的文字", "翻译并讲解选中的文字", "" }, labels[..5]);
         await app.Js(view, "getSelection().removeAllRanges(); blank.href = 'http://b.omnideck.test/old.html'");
         labels = await Choose(app, view, "blank", null);
-        CollectionAssert.AreEqual(new[] { "收藏这条链接", "" }, labels[..2], "http cannot become a column, but can be saved");
+        CollectionAssert.AreEqual(new[] { "收藏这条链接", "翻译并讲解这一段", "" }, labels[..3], "http cannot become a column, but can be saved");
         await app.Js(view, "blank.href = 'https://name:secret@example.com/'");
         Assert.DoesNotContain("收藏这条链接", await Choose(app, view, "blank", null), "no passwords in favourites");
     });
@@ -400,6 +442,69 @@ public sealed class LibraryTests
         Assert.HasCount(5, app.Deck.Views);
     });
 
+    /// <summary>A short link seen on another site belongs to its platform, and opens with the account of that platform.</summary>
+    [TestMethod]
+    public Task Panel_OpensAShortLinkWithThePlatformsAccount() => With(async (app, favorites) =>
+    {
+        var (custom, youTube) = (app.Deck.Views[0], app.Deck.Views[1]);
+        favorites.SaveLink(custom, new Uri("https://youtu.be/1"), "一段视频");
+        favorites.Popup.IsOpen = false;
+        Assert.AreEqual("youtube", favorites.Store.All().Single().Site);
+        Ui.Click(InRow(OpenPanel(app), "一段视频", "OpenButton"));
+        await Ui.Until(() => app.Deck.Views.Count == 3 && app.Deck.Current!.Web is not null, "new column");
+        Assert.AreEqual(youTube.Account, app.Deck.Current!.Account);
+        Assert.HasCount(1, app.Services.Accounts.ForSite("youtube"));
+    }, (SiteA, "甲", TestApp.A), ("youtube", "工作号", "https://www.youtube.com/"));
+
+    [TestMethod]
+    public Task Platforms_AreNamedInTheLanguageOfTheApp() => With((app, favorites) =>
+    {
+        Add(favorites, "https://user.qzone.qq.com/1", "空间日志");
+        Add(favorites, "https://mp.weixin.qq.com/s/1", "一篇文章");
+        Add(favorites, "https://weibo.com/1/a", "一条微博");
+        Add(favorites, TestApp.A, "其他网站");
+        var panel = OpenPanel(app);
+        Shots.Save(app.Window, "library-platforms");
+        var file = Path.Combine(TestApp.NewFolder(), "a.csv");
+
+        string Tiles()
+        {
+            panel.UpdateLayout();
+            return string.Join(",", Ui.Find<SiteTile>(panel).Select(t => t.ToolTip));
+        }
+        string Exported()
+        {
+            Assert.AreEqual(4, favorites.Export(file));
+            return string.Join(",", CsvReader.Read(file).Skip(1).Select(r => r[5]));
+        }
+
+        Assert.AreEqual("a.omnideck.test,微博,微信,QQ 空间", Exported());
+        Assert.AreEqual("a.omnideck.test,微博,微信,QQ 空间", Tiles());
+        try
+        {
+            Preferences.Of(app.Services).SetLanguage("en-US");
+            Assert.AreEqual("a.omnideck.test,Weibo,WeChat,Qzone", Exported());
+            Assert.AreEqual("a.omnideck.test,Weibo,WeChat,Qzone", Tiles(), "an open panel follows at once");
+        }
+        finally
+        {
+            Preferences.Of(app.Services).SetLanguage("zh-CN");
+        }
+        return Task.CompletedTask;
+    });
+
+    /// <summary>Making the list again would lose the keyboard focus and the place in the list.</summary>
+    [TestMethod]
+    public Task Panel_KeepsItsRowsWhenOnlyAccountsChange() => With((app, favorites) =>
+    {
+        AddSamples(favorites);
+        var panel = OpenPanel(app);
+        var rows = panel.List.ItemsSource;
+        app.Services.RaiseAccountsChanged();
+        Assert.AreSame(rows, panel.List.ItemsSource);
+        return Task.CompletedTask;
+    });
+
     [TestMethod]
     public Task Panel_ExportsCsvAndReportsABlockedFile() => With(async (app, favorites) =>
     {
@@ -424,7 +529,7 @@ public sealed class LibraryTests
         var rows = CsvReader.Read(file);
         CollectionAssert.AreEqual(new[] { "标题", "网址", "标签", "备注", "文字", "网站", "账号", "收藏时间" }, rows[0]);
         CollectionAssert.AreEqual(new[] { "'=危险", TestApp.A, "", "", "", SiteA, "甲" }, rows[1][..7]);
-        CollectionAssert.AreEqual(new[] { "示例用户甲：天气预报更新", "https://x.com/sample/status/1", "天气 周末", "出门前再看一次", "", "x", "" }, rows[2][..7]);
+        CollectionAssert.AreEqual(new[] { "示例用户甲：天气预报更新", "https://x.com/sample/status/1", "天气 周末", "出门前再看一次", "", "X", "" }, rows[2][..7]);
 
         var before = File.ReadAllBytes(file);
         using (File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read)) Ui.Click(panel.ExportButton);
