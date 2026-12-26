@@ -41,6 +41,7 @@ internal partial class Program
         // These run a dispatcher. An Application object would start the real program on it, so they come first.
         if (args.Length > 0 && args[0] == "all") return Suite.All();
         if (args.Length > 0 && args[0] == "feed") return FeedProbe.Run(args.Length > 1 ? args[1] : "init");
+        if (args.Length > 1 && args[0] == "live") return LiveProbe.Run(args[1], args.Length > 2 ? int.Parse(args[2]) : 20);
         if (args.Length > 2 && args[0] == "latency") return AppCheck.Latency(int.Parse(args[1]), args[2] == "coded", args.Length > 3 ? int.Parse(args[3]) : 220);
         if (args.Length > 0 && args[0] is "app" or "blank") return ProbeSupervisor.Run(args);
         if (args.Length > 1 && args[0] == "stall") return ProbeSupervisor.Stall(args[1], args[2..]);
@@ -74,6 +75,9 @@ internal partial class Program
         Group("rejoin baselines", RejoinBaselines);
         Group("rejoin evidence", RejoinEvidence);
         Group("slow page", SlowState);
+        Group("page address", PageAddress);
+        Group("silent channel", SilentChannel);
+        Group("stopped network", StoppedNetwork);
         Group("paint receipts", () => PaintReceipts().GetAwaiter().GetResult());
         Group("receipt ranges", () => ReceiptRanges().GetAwaiter().GetResult());
         Group("last row", () => LastRowArrival().GetAwaiter().GetResult());

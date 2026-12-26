@@ -48,6 +48,8 @@ def page(lang):
     feed.addEventListener('error',()=>{if(!lost)lost=setTimeout(()=>{if(!quiet)console.log('"disconnected"')},%s)});
     feed.onmessage=e=>{const x=JSON.parse(e.data);
       if('quiet' in x)quiet=x.quiet;
+      // like the real page: its display settings go into its own address as soon as it runs
+      if(x.config&&!location.search.includes('bg='))history.replaceState(null,'',location.pathname+location.search+'&lines=0&bg=true&color=51.5,0,100&size=1&width=true&font=ar-one-sans&green=false');
       if(x.config)console.log('Loaded room configuration',x.config);
       if(x.join)console.log('Joined group TEST01_'+lang);
       if(x.lost)console.log('"disconnected"');
@@ -73,6 +75,7 @@ class Handler(BaseHTTPRequestHandler):
                 if args.history:send(dict(text='History 09999.'))
                 time.sleep(args.join)
                 if not args.no_join:send(dict(join=True))
+                if args.mute:time.sleep(args.duration);return     # connected, but no words ever
                 fault=False
                 for ms,tag,value,final in script(args.case,zh,args.seed,args.duration):
                     now=(time.monotonic()-start)*1000
@@ -102,7 +105,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('case',choices=['S1','S2','S3','S4','S5'])
     for name,value in dict(port=28266,duration=7500,seed=42,join=0,timeout=5,at=15,length=12).items():
         p.add_argument('--'+name,type=int,default=value)
-    for name in ['history','no-join','silent','reject','selftest']:p.add_argument('--'+name,action='store_true')
+    for name in ['history','no-join','silent','reject','mute','selftest']:p.add_argument('--'+name,action='store_true')
     p.add_argument('--config',choices=['log','api','both'],default='both')
     p.add_argument('--source',choices=['en-US','en-GB'],default='en-US')
     p.add_argument('--disconnect',choices=['both','en','tr'],default='tr')

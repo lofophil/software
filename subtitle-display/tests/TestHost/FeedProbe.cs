@@ -56,7 +56,7 @@ internal sealed class Track
 /// <summary>The production CaptionFeed in a real WebView2, against the loopback caption service.</summary>
 internal static class FeedProbe
 {
-    public static readonly string[] Names = { "init", "translation", "english", "both", "empty", "rejoin", "rejoin-idle", "rejoin-parts", "tidy", "join8", "join15", "render-crash", "browser-crash" };
+    public static readonly string[] Names = { "init", "translation", "english", "both", "empty", "rejoin", "rejoin-idle", "rejoin-parts", "tidy", "hang-short", "hang-12", "hang-24", "hang-quiet", "reconnect", "toggle", "join8", "join15", "render-crash", "browser-crash" };
     static bool ok = true;
     static void Check(bool value, string name) { Console.WriteLine((value ? "PASS " : "FAIL ") + name); ok &= value; }
 
@@ -154,6 +154,54 @@ internal static class FeedProbe
             long back = await Pump.Until(() => mock.Joins(false) > joinsEn && mock.Joins(true) > joinsTr, 12000);
             Check(back is >= 0 and <= 7000 && mock.Loads(false) == 1 && mock.Loads(true) == 1, $"{name}: joined again {back} ms after the service returned, page not reloaded");
             if (name != "rejoin") await Task.Delay(800);
+        }
+        if (name.StartsWith("hang"))
+        {
+            // The network stands still: no connection is closed and the page reports nothing. Too short to be noticed (4 s),
+            // noticed (12 s), and long enough for the pages to be opened again (24 s). "quiet": nobody spoke meanwhile.
+            int length = name == "hang-24" ? 24000 : name == "hang-short" ? 4000 : 12000;
+            var stood = Stopwatch.StartNew(); long noticed = -1;
+            mock.Hold();
+            var during = Array.Empty<int>();
+            async Task Talk() => during = await Speak(length / 400);
+            var speech = name == "hang-quiet" ? Task.Delay(length) : Talk();
+            while (!speech.IsCompleted) { if (noticed < 0 && !feed.English.Joined && !feed.Translation.Joined) noticed = stood.ElapsedMilliseconds; await Task.Delay(50); }
+            await speech;
+            if (length > 10000) Check(noticed is >= 0 and <= 10000, $"{name}: no longer shown as connected after {noticed} ms");
+            else Check(noticed < 0, $"{name}: a short pause is no loss");
+            mock.Release();
+            long back = await Pump.Until(() => feed.Healthy, 30000);
+            Check(back >= 0, $"{name}: healthy again {back} ms after the network went on, page loads={mock.Loads(false)}/{mock.Loads(true)}");
+            if (length > 10000) outage = during;
+            await Task.Delay(1500);
+        }
+        if (name == "toggle")
+        {
+            // "Read directly" switched off and on again, twice, the second time without waiting for anything.
+            for (int round = 0; round < 2; round++)
+            {
+                feed.Stop();
+                Check(!feed.Started && !feed.English.Joined && !feed.Translation.Joined, "toggle: off");
+                if (round == 0) await Task.Delay(1000);
+                _ = feed.StartAsync("TEST01", "zh-Hans");
+                if (round == 1) { feed.Stop(); _ = feed.StartAsync("TEST01", "zh-Hans"); }
+                long back = await Pump.Until(() => feed.Healthy, 15000);
+                Check(back >= 0, $"toggle: joined {back} ms after it was switched on again");
+                await Task.Delay(700);
+                var again = await Speak(3); await Task.Delay(300);
+                Check(Shown(0, again) && Shown(1, again), "toggle: both languages shown again");
+            }
+        }
+        if (name == "reconnect")
+        {
+            // The page loses its connection for 3 s and reports it, connects again by itself and says only "connected".
+            mock.Blink(false, true); mock.Blink(true, true);
+            long noticed = await Pump.Until(() => !feed.English.Joined && !feed.Translation.Joined, 1000);
+            await Task.Delay(3000);
+            mock.Blink(false, false); mock.Blink(true, false);
+            long back = await Pump.Until(() => feed.Healthy, 3000);
+            Check(noticed >= 0 && back is >= 0 and <= 500, $"reconnect: loss noticed after {noticed} ms, joined again {back} ms after the page was");
+            Check(mock.Loads(false) == 1 && mock.Loads(true) == 1, "reconnect: page not reloaded");
         }
         if (name.EndsWith("-crash"))
         {

@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..\..").Path
 if(!$X86){$X86=(Get-Content "$root\build\latest-x86.txt" -Encoding UTF8).Trim()}
 $tests="$root\tests\bin\Release\net8.0-windows\Tests.exe"
-$runs=foreach($program in "$root\tools\SubtitleDisplay-Portable-1.3.0-x64.zip","$X86\SubtitleDisplay.exe"){
+$runs=foreach($program in "$root\tools\SubtitleDisplay-Portable-1.3.1-x64.zip","$X86\SubtitleDisplay.exe"){
     Start-Process -FilePath $tests -ArgumentList 'app',"`"$program`"",$Seconds -NoNewWindow -PassThru
 }
 $runs | Wait-Process

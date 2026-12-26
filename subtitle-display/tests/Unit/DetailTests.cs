@@ -65,7 +65,7 @@ internal partial class Program
 
     static void TrayText()
     {
-        string[] sources = { "NoRuntime", "Slow", "Failed", "Assumed", "Unconfirmed", "Fallback", "AllLost", "EnLost", "TrLost", "Live", "Joining", "NoRoom" };
+        string[] sources = { "NoRuntime", "Silent", "Slow", "Failed", "Assumed", "Unconfirmed", "Fallback", "AllLost", "EnLost", "TrLost", "Live", "Joining", "NoRoom" };
         string[] states = { "Os_Code", "Os_LanAddress", "Os_Fail", "Os_LanFw", "Os_LanPublic", "Os_LanAdapter", "Os_Port", "Os_NewUrl", "Os_Lost", "Os_Other", "Os_On", "Os_Wait" };
         foreach (string language in new[] { "en", "zh" })
         {

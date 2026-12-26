@@ -238,18 +238,29 @@ namespace SubtitleDisplay
             var room = RoomUrl.Resolve(_s, _candidate, Typing(_roomDraft, RoomBox.IsKeyboardFocusWithin, RoomBox.Text));
             if (room != _s.RoomCode) { _s.RoomCode = room; RoomBox.Text = room; _roomDraft = false; }
         }
-        void RetryFeed(object sender, RoutedEventArgs e) { _connecting = Clock.Now; _feed.Retry(); }
+        void RetryFeed(object sender, RoutedEventArgs e) 
+        {
+            _connecting = Clock.Now; _feed.Retry();
+            // connected but silent: only opening the page again can help
+            if (_sources.English.Silent) _feed.English.Reopen(_connecting, true);
+            if (_sources.Translation.Silent) _feed.Translation.Reopen(_connecting, true);
+        }
         void StartFeed()
         {
             _connecting = Clock.Now;
             if (!_begun || !_s.UseCaptionFeed || !_feed.RuntimeAvailable || !RoomUrl.Valid(_s.RoomCode)) { _feed.Stop(); return; }
             _ = _feed.StartAsync(_s.RoomCode, _s.TranslationLang);
         }
+        readonly SourceSelector _sources = new();
         SourceChoice Choice(ReaderStatus st)
         {
             bool valid = _s.UseCaptionFeed && _feed.Started && _feed.Room == _s.RoomCode;
-            return SourceChoice.Decide(_s.DisplayModeValue, valid && _feed.English.Joined, valid && _feed.Translation.Joined,
-                st.Connected && RoomUrl.Parse(st.Url) == _s.RoomCode && (_s.DisplayModeValue == DisplayMode.Translation ? st.Translation.Found : st.Transcript.Found));
+            double now = Clock.Now;
+            var choice = _sources.Look(_s.DisplayModeValue, valid && _feed.English.Joined, valid && _feed.Translation.Joined, _feed.English.Delivered, _feed.Translation.Delivered,
+                st.Connected && RoomUrl.Parse(st.Url) == _s.RoomCode, st.Transcript.Found ? st.Transcript.Text : null, st.Translation.Found ? st.Translation.Text : null, now);
+            if (valid && _sources.English.Silent) _feed.English.Reopen(now);
+            if (valid && _sources.Translation.Silent) _feed.Translation.Reopen(now);
+            return choice;
         }
         static string LangLabel(string code)
         {
@@ -367,7 +378,7 @@ namespace SubtitleDisplay
             {
                 case nameof(AppSettings.RoomCode):
                 case nameof(AppSettings.UseCaptionFeed):
-                    _enTime.Reset(); _trTime.Reset();
+                    _enTime.Reset(); _trTime.Reset(); _sources.Reset();
                     _forceRender = true;
                     StartFeed();
                     _ = _s.Save();
@@ -375,7 +386,7 @@ namespace SubtitleDisplay
                     return;
                 case nameof(AppSettings.TranslationLang):
                     if (_loadingLangs) return;
-                    _trTime.Reset();
+                    _trTime.Reset(); _sources.Translation.Reset();
                     _feed.SetTranslationLanguage(_s.TranslationLang);
                     _saveTimer.Stop(); _saveTimer.Start();
                     return;
@@ -486,7 +497,7 @@ namespace SubtitleDisplay
             bool Has(ChannelState state) => required.Any(p => p.State == state);
             bool lost = Has(ChannelState.Lost) || Has(ChannelState.Failed) || _feed.InitializationFailures > 0;
             string state = !RoomUrl.Valid(_s.RoomCode) ? "NoRoom" : choice.Browser ? "Fallback" : !_feed.RuntimeAvailable ? "NoRuntime" :
-                choice.Healthy ? Has(ChannelState.Assumed) ? "Assumed" : "Live" : choice.English ? "TrLost" : choice.Translation ? "EnLost" :
+                choice.Healthy ? _sources.Silent ? "Silent" : Has(ChannelState.Assumed) ? "Assumed" : "Live" : choice.English ? "TrLost" : choice.Translation ? "EnLost" :
                 Has(ChannelState.Unconfirmed) ? "Unconfirmed" : Has(ChannelState.Slow) ? "Slow" :
                 required.Any(p => p.Attempts >= 3) || (!lost || required.All(p => p.Duration == null)) && Clock.Now - _connecting > 60000 ? "Failed" :
                 lost ? "AllLost" : "Joining";
@@ -497,7 +508,7 @@ namespace SubtitleDisplay
             {
                 "Live" => Loc.Format("Src_Feed", _s.RoomCode),
                 "Joining" => Loc.Get("Msg_FeedJoining"),
-                "Fallback" => Loc.Format("Sf_Fallback", st.Browser),
+                "Fallback" => Loc.Format(_sources.Silent ? "Sf_SilentFallback" : "Sf_Fallback", st.Browser),
                 "NoRuntime" => Loc.Get("Src_NoRuntime"),
                 "Slow" => Loc.Format("Sf_Slow", (int)(required.Max(p => p.Waited(Clock.Now)) / 1000)),
                 "TrLost" => Loc.Format("Sf_TrLost", 1 + tr.Attempts),
@@ -505,9 +516,10 @@ namespace SubtitleDisplay
                 "AllLost" => Loc.Format("Sf_AllLost", 1 + Math.Max(_feed.InitializationFailures, Math.Max(tr.Attempts, en.Attempts))),
                 _ => Loc.Get("Sf_" + state)
             };
-            string Channel(JoinPolicy p, bool used) => !used || !_s.UseCaptionFeed || _s.RoomCode.Length == 0 ? Loc.Get("St_NotUsed") :
+            string Channel(FeedChannel feed, JoinPolicy p, bool used, bool silent) => !used || !_s.UseCaptionFeed || _s.RoomCode.Length == 0 ? Loc.Get("St_NotUsed") :
                 Loc.Get(p.State switch
                 {
+                    ChannelState.Joined when silent => "Ss_Silent",
                     ChannelState.Joined => "Ss_Live",
                     ChannelState.Assumed => "Ss_Assumed",
                     ChannelState.Unconfirmed => "Ss_Unconfirmed",
@@ -516,9 +528,11 @@ namespace SubtitleDisplay
                     ChannelState.Failed => "Ss_Failed",
                     _ => "Ss_Joining"
                 }) +
+                (p.Live && !silent ? " · " + (double.IsFinite(feed.Delivered) ? Loc.Format("St_WordsAt", Math.Max(0, (int)((Clock.Now - feed.Delivered) / 1000))) : Loc.Get("St_NoWords")) : "") +
                 (p.Duration is double ms ? " · " + Loc.Format("St_JoinTime", ms / 1000) : "");
-            EnState.Text = _feed.English.Language + "   " + Channel(en, useEn); TrState.Text = _s.TranslationLang + "   " + Channel(tr, useTr);
-            RetryButton.IsEnabled = !choice.Healthy && _s.RoomCode != "";
+            EnState.Text = _feed.English.Language + "   " + Channel(_feed.English, en, useEn, _sources.English.Silent);
+            TrState.Text = _s.TranslationLang + "   " + Channel(_feed.Translation, tr, useTr, _sources.Translation.Silent);
+            RetryButton.IsEnabled = (!choice.Healthy || _sources.Silent) && _s.RoomCode != "";
             RoomHint.Text = Loc.Get(_badRoom ? "St_RoomBad" : _s.RoomSource == RoomSource.Auto ? "St_RoomAuto" : "St_RoomManual");
             bool diff = _candidate != null && _candidate != _s.RoomCode;
             RoomDiff.Text = diff ? Loc.Format("St_RoomDiff", _candidate!) : "";

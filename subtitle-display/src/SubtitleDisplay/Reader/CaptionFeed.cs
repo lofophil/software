@@ -33,6 +33,12 @@ namespace SubtitleDisplay.Reader
         internal int InitializationFailures => _attempt;
         internal Func<Task>? BeforeInitialize { get; init; }
         internal bool Alive => !_disposed;
+        readonly System.Net.Http.HttpClient _http = new(new System.Net.Http.SocketsHttpHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false, ConnectTimeout = TimeSpan.FromMilliseconds(LinkCheck.Limit), PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+        }) { Timeout = TimeSpan.FromMilliseconds(LinkCheck.Limit) };
+        readonly LinkCheck _link = new();
+        internal bool SiteAnswers => _link.Known && !_link.Down;
 
         public event EventHandler? Changed;
         public event EventHandler? LanguagesChanged;
@@ -98,7 +104,37 @@ namespace SubtitleDisplay.Reader
             if (_disposed || _room == "") return;
             if (!_ready) { if (Clock.Now >= _retry) _ = Ensure(); return; }
             foreach (var c in new[] { _en, _tr }) c.Watchdog(_env!, _host!.Handle);
+            Ask();
             Tidy();
+        }
+
+        // When the network stops without closing anything, the page goes on saying "connected". So the site is asked for the
+        // headers of its start page now and then, and only while no words arrive. Nothing is sent but the request itself.
+        async void Ask()
+        {
+            if (!Uri.TryCreate(UrlFor(_en.Language), UriKind.Absolute, out var page) || page.IsFile) return;
+            double begun = Clock.Now;
+            if (!_link.Begin(begun, Math.Max(_en.Received, _tr.Received))) return;
+            bool answered = false;
+            try
+            {
+                using var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Head, new Uri(page, "/"));
+                using var response = await _http.SendAsync(request, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+                answered = true;      // any status will do: the site is there
+            }
+            catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or ObjectDisposedException) { }
+            if (_disposed) return;
+            bool before = _link.Down;
+            _link.End(Clock.Now, answered, Math.Max(_en.Received, _tr.Received));
+            if (before == _link.Down)
+            {
+                // Asked again at once instead of on the next tick: the user should know within 10 s.
+                if (!answered && !_link.Down) { await Task.Delay((int)LinkCheck.Again + 20); if (_ready && !_disposed) Ask(); }
+                return;
+            }
+            Log.Event(LogCode.Channel, _link.Down ? 1 : 0);
+            _en.Link(!_link.Down); _tr.Link(!_link.Down);
+            RaiseChanged();
         }
 
         // Every new caption replaces text nodes, but the page allocates so little otherwise that the browser hardly ever
@@ -127,7 +163,7 @@ namespace SubtitleDisplay.Reader
             if (!RuntimeAvailable || _disposed || !RoomUrl.Valid(room)) return Task.CompletedTask;
             if (room != _room)
             {
-                _room = room; _configLogged = false;
+                _room = room; _configLogged = false; _link.Reset();
                 SourceLanguages = TargetLanguages = Array.Empty<string>();
                 _en.Language = DefaultSource; _en.Clear(); _tr.Clear();
             }
@@ -214,7 +250,30 @@ namespace SubtitleDisplay.Reader
             _en.Dispose();
             _tr.Dispose();
             _host?.Dispose();
+            _http.Dispose();
         }
+
+        // Structure of the page for the diagnosis: never any text.
+        internal const string Structure = @"
+(() => {
+  const name = e => e.tagName.toLowerCase() + [...e.classList].filter(c => /^[\w:.\/\[\]-]{1,40}$/.test(c)).slice(0, 8).map(c => '.' + c).join('');
+  const found = new Map(); let shadows = 0, frames = 0;
+  const walk = root => root.querySelectorAll('*').forEach(e => {
+    if (e.shadowRoot) { shadows++; walk(e.shadowRoot); }
+    if (e.tagName === 'IFRAME') frames++;
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName)) return;
+    const own = [...e.childNodes].filter(n => n.nodeType === 3).reduce((n, t) => n + t.data.trim().length, 0);
+    if (!own) return;
+    const key = name(e.parentElement || e) + ' > ' + name(e), x = found.get(key) || { n: 0, chars: 0 };
+    x.n++; x.chars += own; found.set(key, x);
+  });
+  walk(document);
+  return {
+    path: location.pathname.split('/').map((p, i) => i === 2 ? '*' : p).join('/'), query: [...new URLSearchParams(location.search).keys()],
+    ready: document.readyState, visible: document.visibilityState, captions: document.querySelectorAll('p.transcript-text').length,
+    shadows, frames, text: [...found].slice(0, 30).map(([at, x]) => ({ at, n: x.n, chars: x.chars }))
+  };
+})()";
 
         // Injected into the caption page (our own embedded browser only).
         internal const string Script = @"
@@ -222,11 +281,13 @@ namespace SubtitleDisplay.Reader
   if (window !== window.top) return;
   const post = (o) => { try { window.chrome.webview.postMessage(JSON.stringify(o)); } catch (e) {} };
   const log = console.log.bind(console);
+  let lost = false;
   console.log = function (...a) {
     try {
       const s = typeof a[0] === 'string' ? a[0] : '';
-      if (s.indexOf('Joined group') >= 0) { answered = false; post({ type: 'status', state: 'joined' }); }
-      else if (s.indexOf('""disconnected""') >= 0 || s.indexOf('""stopped""') >= 0) post({ type: 'status', state: 'disconnected' });
+      // After a loss the page connects again by itself and says only that. By then it has joined its groups again.
+      if (s.indexOf('Joined group') >= 0 || lost && s.indexOf('[EVENT] ""connected""') >= 0) { lost = answered = false; post({ type: 'status', state: 'joined' }); }
+      else if (s.indexOf('""disconnected""') >= 0 || s.indexOf('""stopped""') >= 0) { lost = true; post({ type: 'status', state: 'disconnected' }); }
       else if (s.indexOf('Loaded room configuration') >= 0 && a[1])
         post({ type: 'config', source: a[1].source_languages || [], target: a[1].target_languages || [] });
     } catch (e) {}
@@ -272,6 +333,8 @@ namespace SubtitleDisplay.Reader
         double restored;
         ulong navigation;
         public double Received { get; private set; }
+        /// <summary>When this page last brought words. Negative infinity: never since it was chosen.</summary>
+        public double Delivered { get; private set; } = double.NegativeInfinity;
         string _loadedUrl = "";
         public string Language { get; set; }
         public bool Joined => Policy.Live;
@@ -346,9 +409,23 @@ namespace SubtitleDisplay.Reader
             }
             catch (Exception) { Log.Event(LogCode.Runtime); return false; }   // the page closed meanwhile, or does not offer it: reading goes on
         }
+        /// <summary>
+        /// What the page is made of, to find out why nothing can be read. Tags, class names, counts and lengths only:
+        /// no text, and the room code in the address is replaced.
+        /// </summary>
+        internal async Task<string> Describe()
+        {
+            try
+            {
+                if (_web == null || _loadedUrl == "") return "{\"page\":\"none\"}";
+                return await _web.ExecuteScriptAsync(CaptionFeed.Structure).WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            catch (Exception e) { Log.Event(LogCode.Runtime); return "{\"page\":\"" + e.GetType().Name + "\"}"; }
+        }
         public void Clear()
         {
             _loadedUrl = ""; Generation++; Policy = new(); RawText = ""; Snapshot = PanelSnapshot.Empty;
+            Delivered = double.NegativeInfinity; EndBurst();
             try { _web?.Stop(); } catch { }
         }
         public void Restored()
@@ -356,13 +433,48 @@ namespace SubtitleDisplay.Reader
             if (Joined) restored = Clock.Now + 5000;
             else Policy.Wake(Clock.Now);
         }
+
+        // What was said while the network stood still arrives all at once when it goes on. It is out of date by then, so the
+        // first words afterwards are held back until it is clear whether more come right behind them.
+        const double BurstGap = 150, BurstLimit = 1500;
+        bool _interrupted;
+        int _burst;
+        void EndBurst() { _interrupted = false; _burst = 0; }
+        /// <summary>The network stands still although the page has not noticed, or it goes on.</summary>
+        internal void Link(bool up)
+        {
+            double now = Clock.Now;
+            if (!up) { if (Policy.Unreachable(now)) { _interrupted = true; _burst = 0; } }
+            else if (Policy.Cut) { if (_burst == 0) Policy.Reachable(now); }      // with a burst under way, its end decides
+            else if (!Joined) Policy.Wake(now, true);                             // a page that got no answer is opened anew
+        }
+        void Publish(Appended added) => Snapshot = new PanelSnapshot(true, Generation.ToString(), RawText, Language, added);
+        async void Burst(Appended added)
+        {
+            long id = Generation; double begun = Received;
+            do await Task.Delay(30); while (id == Generation && _burst > 0 && Clock.Now - Received < BurstGap && Clock.Now - begun < BurstLimit);
+            if (id != Generation || _burst == 0 || !_owner.Alive) return;
+            bool backlog = _burst > 1;
+            EndBurst();
+            if (backlog)
+            {
+                // History, like the text a page shows when it joins. A new generation makes it the baseline.
+                double now = Received = Clock.Now;
+                if (!Policy.Reachable(now)) Policy.CaughtUp(now);
+                Generation++; Publish(default);
+            }
+            else { Policy.Reachable(Received - 1000); Publish(added); }           // one update may be new: the usual rules after a join
+            _owner.RaiseChanged();
+        }
+        /// <summary>Connected, but the browser shows speech that never came here: opened again, at most once a minute.</summary>
+        internal void Reopen(double now, bool always = false) { if (Joined && (always || now - Policy.StartedAt >= 60000)) Navigate(true); }
         internal void Navigate(bool force)
         {
             if (_web == null || _owner.Room == "") return;
             string url = _owner.UrlFor(Language);
             if (!force && _loadedUrl == url) return;
-            if (url != _loadedUrl) Policy = new();
-            _loadedUrl = url; Generation++; navigation = 0; restored = 0;
+            if (url != _loadedUrl) { Policy = new(); Delivered = double.NegativeInfinity; }
+            _loadedUrl = url; Generation++; navigation = 0; restored = 0; EndBurst();
             RawText = ""; Snapshot = PanelSnapshot.Empty;
             Policy.Navigate(Clock.Now);
             Listen(true);
@@ -389,7 +501,8 @@ namespace SubtitleDisplay.Reader
         }
         void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
-            if (_web == null || _loadedUrl == "" || e.Source != _loadedUrl || !_owner.Alive || navigation == 0) return;
+            // Not a plain comparison: soon after opening, the page adds its display settings to its own address.
+            if (_web == null || _loadedUrl == "" || !PageUrl.Same(_loadedUrl, e.Source) || !_owner.Alive || navigation == 0) return;
             double arrival = Clock.Now;
             string json;
             try { json = e.TryGetWebMessageAsString(); } catch { return; }
@@ -402,19 +515,23 @@ namespace SubtitleDisplay.Reader
                     case "text":
                         RawText = root.GetProperty("text").GetString() ?? "";
                         Received = arrival; restored = 0;
+                        if (RawText.Length > 0) Delivered = arrival;
+                        Appended fresh = root.TryGetProperty("added", out var added) && root.TryGetProperty("tail", out var tail) ? new(added.GetInt32(), tail.GetInt32()) : default;
+                        if (_interrupted && Joined && arrival - Policy.JoinedAt > 10000) EndBurst();      // nothing was left to come
+                        if (_interrupted) { if (_burst++ == 0) Burst(fresh); break; }
                         Policy.Text(Received, RawText.Length != 0);
-                        Snapshot = new PanelSnapshot(true, Generation.ToString(), RawText, Language,
-                            root.TryGetProperty("added", out var added) && root.TryGetProperty("tail", out var tail) ? new(added.GetInt32(), tail.GetInt32()) : default);
+                        Publish(fresh);
                         _owner.RaiseChanged();
                         break;
                     case "status":
                         string state = root.GetProperty("state").GetString() ?? "";
                         if (state == "joined")
                         {
-                            restored = 0; if (Policy.Joined(Clock.Now)) Generation++;
+                            restored = 0;
+                            if (Policy.Joined(Clock.Now)) { Generation++; if (_burst > 0) Publish(default); EndBurst(); }
                             (_owner.English == this ? _owner.Translation : _owner.English).Policy.Wake(Clock.Now);
                         }
-                        else if (state == "disconnected") { Policy.Lost(Clock.Now); Generation++; }
+                        else if (state == "disconnected") { Policy.Lost(Clock.Now); Generation++; EndBurst(); }
                         _owner.RaiseChanged();
                         break;
                     case "config":

@@ -1,6 +1,26 @@
 # Changelog / 更新记录
 
-## 1.3.0 · December 2026
+## 1.3.1 · December 2026 / 2026 年 12 月
+
+**English**
+
+- Fixed: direct reading could leave both languages blank after a change in Sunflower's caption page address. Tested with simulated captions; in a real session both languages connected, but live speech is untested.
+- If you turned off **Read Sunflower's live captions directly** in 1.3.0, turn it on again after upgrading.
+- The Sunflower tab shows when English and translated text last arrived, separately.
+- When neither feed delivers text, the app can switch to a visible session tab in Chrome or Edge and show **Backup source**. If only translation stops, English continues and the app stays on direct reading.
+- Fixed for longer stalls: when the network stops responding for more than about 9 seconds, the status no longer stays green and the sentences missed are not replayed. Shorter stalls, or a stall of the caption channel alone, can still leave it green and replay earlier lines.
+
+**中文**
+
+- 修正：Sunflower 字幕页地址变化后，直接读取时英文和翻译都不显示。模拟字幕测试通过；在真实会场两种语言都能连接，真实讲话未测试，尚未在真机上确认。
+- 在 1.3.0 中取消过“直接读取 Sunflower 实时字幕”的，升级后请重新勾选。
+- “Sunflower”分别显示上次收到英文和译文的时间。
+- 两路都收不到文字时，可自动改读 Chrome 或 Edge 中可见的会场页，并显示“备用读取”。只有翻译停住时，英文会继续显示，软件仍用直接读取。
+- 修正较长的网络停顿：网络停住超过约 9 秒时，状态不再一直是绿色，恢复后不补播错过的句子。更短的停顿，或只有字幕通道停住时，状态可能仍为绿色，恢复后可能补播。
+
+## 1.3.0 · 24 December 2026 / 2026 年 12 月 24 日
+
+[1.3.0 downloads / 旧版下载](https://github.com/lofophil/software/releases/tag/subtitle-display-v1.3.0)
 
 **English**
 

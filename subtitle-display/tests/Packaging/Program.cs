@@ -4,9 +4,9 @@ using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 
 // Read-only. Never execute a setup program, extract a zip or rely on the apphost hash alone.
-const string zip = "SubtitleDisplay-Portable-1.3.0-x64.zip";
-const string setup64 = "SubtitleDisplay-Setup-1.3.0.exe";
-const string setup86 = "SubtitleDisplay-Setup-1.3.0-x86.exe";
+const string zip = "SubtitleDisplay-Portable-1.3.1-x64.zip";
+const string setup64 = "SubtitleDisplay-Setup-1.3.1.exe";
+const string setup86 = "SubtitleDisplay-Setup-1.3.1-x86.exe";
 const string bootstrap = "buildtools/downloads/MicrosoftEdgeWebview2Setup.exe";
 const string stage = "build/setup";
 
@@ -57,14 +57,14 @@ static void VerifyCandidate(string arch, Machine machine, string dir, string reb
         using var reader = new PEReader(File.OpenRead(path));
         string? version = FileVersionInfo.GetVersionInfo(path).FileVersion;
         var cpu = reader.PEHeaders.CoffHeader.Machine;
-        if (version != "1.3.0.0" || cpu != machine) throw new InvalidDataException($"{path}: {version} {cpu}");
+        if (version != "1.3.1.0" || cpu != machine) throw new InvalidDataException($"{path}: {version} {cpu}");
         Console.WriteLine($"PASS {arch} {file} version={version} machine=0x{(int)cpu:X4} SHA256={files[file]}");
     }
     if (!string.IsNullOrEmpty(rebuilt)) Same($"republish {arch}", files, Inventory(rebuilt));
     VerifyManifest(arch, dir, files);
     string output = Path.GetFullPath(Path.Combine("tools", setup));
     var info = FileVersionInfo.GetVersionInfo(output);
-    if (info.FileVersion?.Trim() != "1.3.0" || string.IsNullOrWhiteSpace(info.FileDescription) ||
+    if (info.FileVersion?.Trim() != "1.3.1" || string.IsNullOrWhiteSpace(info.FileDescription) ||
         info.FileDescription.Contains("(32-bit)") != (arch == "x86") ||
         Hash(output) != Hash(Path.Combine(stage, setup)))
         throw new InvalidDataException($"Installer metadata or staged copy differs: {setup}");

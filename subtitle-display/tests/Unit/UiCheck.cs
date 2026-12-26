@@ -15,7 +15,7 @@ internal static class UiCheck
         panel.UpdateLayout();
         var label = w.AppVersion;
         var p = label.TranslatePoint(new Point(), panel);
-        return label.Text == "1.3.0" && label.Visibility == Visibility.Visible &&
+        return label.Text == "1.3.1" && label.Visibility == Visibility.Visible &&
                label.ActualWidth > 0 && label.ActualHeight > 0 && p.X >= 0 && p.Y >= 0 &&
                p.X + label.ActualWidth <= size.Width + 0.5 && p.Y + label.ActualHeight <= size.Height + 0.5;
     }

@@ -4,7 +4,7 @@
 
 #define AppName "字幕显示器"
 #define AppNameEn "Subtitle Display"
-#define AppVersion "1.3.0"
+#define AppVersion "1.3.1"
 #define AppExe "SubtitleDisplay.exe"
 
 #ifndef Arch

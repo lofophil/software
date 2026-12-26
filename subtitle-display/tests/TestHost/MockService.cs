@@ -19,6 +19,11 @@ internal sealed class MockService : IAsyncDisposable
     readonly Lane english = new(), chinese = new();
     WebApplication app = null!;
     int joinDelay;
+    volatile TaskCompletionSource? held;
+    /// <summary>Nothing is answered any more and nothing is closed. Everything goes on, all at once, after Release.</summary>
+    public void Hold() => held = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public void Release() { var h = held; held = null; h?.SetResult(); }
+    async Task Wait(CancellationToken stop) { if (held is { } h) await h.Task.WaitAsync(stop); }
     /// <summary>The page shows each sentence in a paragraph of its own and keeps the old ones.</summary>
     public bool Paragraphs { get; init; }
     public string Url { get; private set; } = "";
@@ -28,11 +33,18 @@ internal sealed class MockService : IAsyncDisposable
         <!doctype html><meta charset="utf-8"><title>Sunflower AI</title><div id="host"></div>
         <script>
         const feed=new EventSource('/events'+location.search), host=document.getElementById('host');
+        // The real page (seen 2026-12-25) writes its display settings into its own address soon after it has opened. Here the
+        // English page does so before it joins and the translation just after, as it happened there.
+        const settings=()=>{if(!location.search.includes('bg='))history.replaceState(null,'',location.pathname+location.search+'&lines=0&bg=black&color=white&size=3&width=full&font=sans&green=0');};
+        const early=location.search.includes('lang=en');
         feed.onmessage=e=>{
           const x=JSON.parse(e.data);
-          if(x.config)console.log('Loaded room configuration',{source_languages:['en-US'],target_languages:['zh-Hans','ko']});
-          if(x.join)console.log('Joined group TEST01');
-          if(x.lost){feed.close();console.log('"disconnected"');}
+          if(x.config){console.log('Loaded room configuration',{source_languages:['en-US'],target_languages:['zh-Hans','ko']});if(early)settings();}
+          if(x.join){console.log('Joined group TEST01');settings();}
+          if(x.lost){feed.close();console.log('❌ [EVENT] "disconnected" - Setting status to "disconnected".');}
+          // Its connection library joins the group again before it reports this, and "Joined group" is not repeated.
+          if(x.gone)console.log('❌ [EVENT] "disconnected" - Setting status to "disconnected".');
+          if(x.back)console.log('✅ [EVENT] "connected" - Setting status to "connected" with userId: x');
           if(x.parts){                       // one paragraph a sentence, and the ones that stay are not touched
             const ps=[...host.children];
             while(ps.length&&!x.parts.includes(ps[0].textContent))ps.shift().remove();
@@ -85,10 +97,13 @@ internal sealed class MockService : IAsyncDisposable
     public void Drop(bool cn) { lock (sync) { var lane = Of(cn); lane.Down = true; foreach (var page in lane.Pages) page.Writer.TryComplete(); } }
     /// <summary>The page comes back with nothing on it, as after a new session.</summary>
     public void Clear(bool cn) { lock (sync) Of(cn).Text.Clear(); }
+    /// <summary>The page loses its connection, or gets it back, and stays open.</summary>
+    public void Blink(bool cn, bool gone) { lock (sync) Send(Of(cn), gone ? "{\"gone\":true}" : "{\"back\":true}"); }
     public void Restore(bool cn) { lock (sync) Of(cn).Down = false; }
 
     async Task Serve(HttpContext c)
     {
+        await Wait(c.RequestAborted);
         bool cn = c.Request.Query["lang"].ToString().StartsWith("zh", StringComparison.Ordinal);
         var lane = Of(cn);
         if (c.Request.Path == "/caption")
@@ -106,6 +121,7 @@ internal sealed class MockService : IAsyncDisposable
         var stop = c.RequestAborted;
         async Task Write(string json)
         {
+            await Wait(stop);
             await c.Response.WriteAsync("data: " + json + "\n\n", stop);
             await c.Response.Body.FlushAsync(stop);
         }

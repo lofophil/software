@@ -34,13 +34,13 @@ $iscc = Join-Path $root 'buildtools\InnoSetup\ISCC.exe'
 if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
 if($Arch -eq 'x64'){
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zip=Join-Path $root 'tools\SubtitleDisplay-Portable-1.3.0-x64.zip'
+    $zip=Join-Path $root 'tools\SubtitleDisplay-Portable-1.3.1-x64.zip'
     $tmpZip=$publishDir+'.zip'
     [IO.Compression.ZipFile]::CreateFromDirectory($publishDir,$tmpZip)
     Copy-Item -LiteralPath $tmpZip -Destination $zip -Force
 }
 $publishDir | Set-Content -LiteralPath "$root\build\latest-$Arch.txt" -Encoding UTF8
-$files=Get-ChildItem "$root\tools" -File | Where-Object Name -Match '1\.3\.0.*\.(zip|exe)$' | Sort-Object Name
+$files=Get-ChildItem "$root\tools" -File | Where-Object Name -Match '1\.3\.1.*\.(zip|exe)$' | Sort-Object Name
 $files | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash+'  '+$_.Name } | Set-Content -LiteralPath "$root\tools\SHA256SUMS" -Encoding ascii
 $files | Select-Object Name,Length
 } finally { Pop-Location }
