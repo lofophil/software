@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/OmniDeck;component/Workspaces/Strings.zh-CN.xaml" />
+        <ResourceDictionary Source="/OmniDeck;component/Library/Strings.zh-CN.xaml" />
+        <ResourceDictionary Source="/OmniDeck;component/Localization/Strings.zh-CN.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <s:String x:Key="Default.Workspace">我的平台</s:String>
+    <s:String x:Key="Default.Account">主号</s:String>
+    <s:String x:Key="Default.NewAccount">账号 {0}</s:String>
+
+    <s:String x:Key="Start.DataUnavailable" xml:space="preserve">无法使用数据文件夹，OmniDeck 不能启动。请检查磁盘空间和写入权限，或把程序移到可以写入的文件夹。&#10;&#10;{0}</s:String>
+    <s:String x:Key="Start.DataTooNew" xml:space="preserve">数据由更新版本的 OmniDeck 保存，请使用新版本打开。&#10;&#10;{0}</s:String>
+    <s:String x:Key="Start.Restored">数据库损坏或丢失，已恢复最近的备份。损坏的文件不会删除，改名保留在数据文件夹中。</s:String>
+    <s:String x:Key="Start.Recreated">数据库损坏或丢失，而且没有可用的备份，已新建一个。损坏的文件不会删除，改名保留在数据文件夹中。</s:String>
+    <s:String x:Key="Error.Unexpected">刚才的操作出错了，详细情况已写入日志。</s:String>
+
+    <s:String x:Key="Common.Cancel">取消</s:String>
+    <s:String x:Key="Common.Close">关闭</s:String>
+    <s:String x:Key="Window.Minimize">最小化</s:String>
+    <s:String x:Key="Window.Maximize">最大化或还原窗口</s:String>
+
+    <s:String x:Key="Runtime.Title">缺少网页组件 WebView2</s:String>
+    <s:String x:Key="Runtime.Body">OmniDeck 用微软的 WebView2 显示网页，这台电脑上没有找到它。请从微软网站下载并安装，然后重新打开 OmniDeck。</s:String>
+    <s:String x:Key="Runtime.Download">打开微软下载页</s:String>
+
+    <s:String x:Key="Column.Back">后退</s:String>
+    <s:String x:Key="Column.Forward">前进</s:String>
+    <s:String x:Key="Column.Refresh">刷新</s:String>
+    <s:String x:Key="Column.Mute">静音</s:String>
+    <s:String x:Key="Column.Unmute">播放声音</s:String>
+    <s:String x:Key="Column.Maximize">最大化栏目 (Ctrl+Shift+M)</s:String>
+    <s:String x:Key="Column.Restore">还原栏目 (Ctrl+Shift+M)</s:String>
+    <s:String x:Key="Column.More">更多</s:String>
+    <s:String x:Key="Column.Zoom">缩放</s:String>
+    <s:String x:Key="Column.ZoomIn">放大</s:String>
+    <s:String x:Key="Column.ZoomOut">缩小</s:String>
+    <s:String x:Key="Column.ZoomReset">恢复 100%</s:String>
+    <s:String x:Key="Column.CopyLink">复制链接</s:String>
+    <s:String x:Key="Column.OpenExternal">在外部浏览器打开</s:String>
+    <s:String x:Key="Column.SoundOn">不是当前栏目时也播放声音</s:String>
+    <s:String x:Key="Column.Close">关闭栏目</s:String>
+    <s:String x:Key="Column.OpenFailed">打不开这个网页</s:String>
+    <s:String x:Key="Column.OpenFailedHint">网页组件没有启动，请重新加载。</s:String>
+    <s:String x:Key="Column.Reload">重新加载</s:String>
+    <s:String x:Key="Page.OpenInNewColumn">在新栏目打开</s:String>
+
+    <s:String x:Key="Deck.Empty">这里还没有栏目</s:String>
+
+    <s:String x:Key="Add.Title">新增栏目</s:String>
+    <s:String x:Key="Add.Page">网页</s:String>
+    <s:String x:Key="Add.Custom">自定义网址</s:String>
+    <s:String x:Key="Add.Url">网址</s:String>
+    <s:String x:Key="Add.Account">账号</s:String>
+    <s:String x:Key="Add.UseExisting">使用已有账号</s:String>
+    <s:String x:Key="Add.NoAccount">没有可用的账号</s:String>
+    <s:String x:Key="Add.UseNew">新建账号，名称</s:String>
+    <s:String x:Key="Add.Hint" xml:space="preserve">请用平台自己的账号和密码登录。“用 Google 登录”可能被 Google 拒绝。&#10;每个账号的登录数据分开保存，互不影响。</s:String>
+    <s:String x:Key="Add.Confirm">新增</s:String>
+    <s:String x:Key="Add.UrlNotHttps">只能使用以 https:// 开头的网址。</s:String>
+    <s:String x:Key="Add.UrlHasUserName">网址中不能带用户名或密码。</s:String>
+    <s:String x:Key="Add.UrlInvalid">这不是完整的网址，例如 https://www.example.com。</s:String>
+    <s:String x:Key="Add.NameEmpty">请输入账号名称。</s:String>
+    <s:String x:Key="Add.NameUsed">这个网站已有同名账号。</s:String>
+
+    <s:String x:Key="Accounts.Title">账号</s:String>
+    <s:String x:Key="Accounts.InUse">{0} 个栏目在用</s:String>
+    <s:String x:Key="Accounts.Clear">清除登录数据</s:String>
+    <s:String x:Key="Clear.Title">清除“{0}”的登录数据？</s:String>
+    <s:String x:Key="Clear.Body">这个账号会在本机退出登录，Cookie、缓存和网页存储全部删除，无法恢复。</s:String>
+    <s:String x:Key="Clear.Keep">栏目会保留，其他账号不受影响。</s:String>
+    <s:String x:Key="Clear.Confirm">全部清除</s:String>
+    <s:String x:Key="Clear.Pending">账号已退出登录。部分旧文件仍被占用，会在下次启动时删除。</s:String>
+</ResourceDictionary>

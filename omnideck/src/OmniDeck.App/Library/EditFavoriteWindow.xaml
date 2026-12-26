@@ -1,0 +1,22 @@
+<shell:DialogWindow x:Class="OmniDeck.App.Library.EditFavoriteWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:OmniDeck.App.Shell"
+                    Width="480" Title="{DynamicResource Favorite.EditTitle}" FocusManager.FocusedElement="{Binding ElementName=TagsBox}">
+    <StackPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Favorite.Title}" />
+        <TextBox x:Name="TitleBox" TextChanged="OnTitleChanged" AutomationProperties.Name="{DynamicResource Favorite.Title}" />
+        <TextBlock x:Name="UrlText" FontSize="12" Margin="0,6,0,12" TextTrimming="CharacterEllipsis"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Favorite.Tags}" />
+        <TextBox x:Name="TagsBox" AutomationProperties.Name="{DynamicResource Favorite.Tags}" />
+        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,6" Text="{DynamicResource Favorite.Note}" />
+        <TextBox x:Name="NoteBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="200" VerticalContentAlignment="Top"
+                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Favorite.Note}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button MinWidth="84" Margin="0,0,8,0" Content="{DynamicResource Common.Cancel}" IsCancel="True" />
+            <Button x:Name="ConfirmButton" MinWidth="84" Style="{DynamicResource AccentButtonStyle}" IsDefault="True"
+                    Content="{DynamicResource Favorite.Save}" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</shell:DialogWindow>

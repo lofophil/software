@@ -1,0 +1,50 @@
+<UserControl x:Class="OmniDeck.App.Workspaces.WorkspaceRail"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:OmniDeck.App.Shell"
+             xmlns:w="clr-namespace:OmniDeck.App.Workspaces"
+             Focusable="False">
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel>
+            <s:EntryList x:Name="Items" Focusable="False" AutomationProperties.Name="{DynamicResource Workspace.List}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type w:RailItem}">
+                        <Button Style="{StaticResource IconButton}" Width="60" Height="62" Margin="0,0,0,6" HorizontalContentAlignment="Stretch"
+                                Click="OnOpen" ContextMenuOpening="OnMenu" ToolTip="{Binding ToolTip}" AutomationProperties.Name="{Binding Name}">
+                            <Button.ContextMenu>
+                                <ContextMenu />
+                            </Button.ContextMenu>
+                            <Grid Width="60" Height="62">
+                                <Border x:Name="Tint" CornerRadius="6" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="0.12" Visibility="Hidden" />
+                                <Rectangle x:Name="Mark" Width="3" Height="26" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Left"
+                                           Fill="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <Border x:Name="Tile" Width="32" Height="32" CornerRadius="8" Background="{DynamicResource ControlStrokeColorDefaultBrush}">
+                                        <TextBlock x:Name="Letter" Text="{Binding Letter}" FontSize="14" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Name}" FontSize="12" Margin="2,4,2,0" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <Setter TargetName="Tint" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter TargetName="Letter" Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </s:EntryList>
+            <Button x:Name="NewButton" Style="{StaticResource IconButton}" Width="60" Height="46" Click="OnNew"
+                    ToolTip="{DynamicResource Workspace.NewTitle}" AutomationProperties.Name="{DynamicResource Workspace.NewTitle}">
+                <StackPanel>
+                    <ContentPresenter Content="{StaticResource Icon.Add}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Workspace.New}" FontSize="12" Margin="0,4,0,0" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

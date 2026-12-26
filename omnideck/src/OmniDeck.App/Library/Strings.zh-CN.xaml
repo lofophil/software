@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Favorite.SavePage">收藏当前网页</s:String>
+    <s:String x:Key="Favorite.IsSaved">已收藏，点击修改</s:String>
+    <s:String x:Key="Favorite.SaveLink">收藏这条链接</s:String>
+    <s:String x:Key="Favorite.SaveText">收藏选中的文字</s:String>
+
+    <s:String x:Key="Favorite.Saved">已收藏</s:String>
+    <s:String x:Key="Favorite.Title">标题</s:String>
+    <s:String x:Key="Favorite.Tags">标签（用空格分开）</s:String>
+    <s:String x:Key="Favorite.Note">备注</s:String>
+    <s:String x:Key="Favorite.Remove">取消收藏</s:String>
+    <s:String x:Key="Favorite.Done">完成</s:String>
+    <s:String x:Key="Favorite.EditTitle">编辑收藏</s:String>
+    <s:String x:Key="Favorite.Save">保存</s:String>
+
+    <s:String x:Key="Library.Title">收藏</s:String>
+    <s:String x:Key="Library.All">全部</s:String>
+    <s:String x:Key="Library.Trash">回收站</s:String>
+    <s:String x:Key="Library.Search">搜索标题、备注、标签和文字</s:String>
+    <s:String x:Key="Library.Export">导出 CSV</s:String>
+    <s:String x:Key="Library.NoteLabel">备注：</s:String>
+    <s:String x:Key="Library.Open">在新栏目打开</s:String>
+    <s:String x:Key="Library.OpenExternal">在外部浏览器打开</s:String>
+    <s:String x:Key="Library.Edit">编辑</s:String>
+    <s:String x:Key="Library.Delete">删除</s:String>
+    <s:String x:Key="Library.Restore">恢复</s:String>
+    <s:String x:Key="Library.DeleteForever">永久删除</s:String>
+    <s:String x:Key="Library.EmptyTrash">清空</s:String>
+    <s:String x:Key="Library.TrashHint">恢复后回到“全部”。永久删除后找不回来。</s:String>
+    <s:String x:Key="Library.NoFavorites">还没有收藏。点击栏目上方的星形按钮，或在网页中右键点击链接或选中的文字。</s:String>
+    <s:String x:Key="Library.NoMatch">没有找到符合的收藏。</s:String>
+    <s:String x:Key="Library.TrashIsEmpty">回收站是空的。</s:String>
+
+    <s:String x:Key="Library.DeleteTitle">永久删除这条收藏？</s:String>
+    <s:String x:Key="Library.EmptyTitle">清空回收站？</s:String>
+    <s:String x:Key="Library.DeleteBody">“{0}”会被永久删除，无法恢复。</s:String>
+    <s:String x:Key="Library.EmptyBody">回收站中的 {0} 条收藏会被永久删除，无法恢复。</s:String>
+
+    <s:String x:Key="Library.CsvName">OmniDeck 收藏</s:String>
+    <s:String x:Key="Library.CsvType">CSV 文件</s:String>
+    <s:String x:Key="Library.Exported">已导出 {0} 条收藏到 {1}。</s:String>
+    <s:String x:Key="Library.ExportFailed">不能写入 {0}。它可能正被其他程序打开，或没有写入权限。请关闭它，或另选位置。原有文件没有改动。</s:String>
+    <s:String x:Key="Csv.Url">网址</s:String>
+    <s:String x:Key="Csv.Tags">标签</s:String>
+    <s:String x:Key="Csv.Text">文字</s:String>
+    <s:String x:Key="Csv.Site">网站</s:String>
+    <s:String x:Key="Csv.Account">账号</s:String>
+    <s:String x:Key="Csv.Time">收藏时间</s:String>
+</ResourceDictionary>

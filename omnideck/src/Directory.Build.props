@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Line numbers for the log are inside the program files, without the folder it was built in -->
+    <DebugType>embedded</DebugType>
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
+  </PropertyGroup>
+</Project>

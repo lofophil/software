@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Settings.Title">设置</s:String>
+    <s:String x:Key="Settings.WindowTitle">设置 — OmniDeck</s:String>
+
+    <s:String x:Key="Settings.General">常规</s:String>
+    <s:String x:Key="Settings.Language">语言</s:String>
+    <s:String x:Key="Settings.LanguageHint">网页右键菜单的语言在重开软件后改变。</s:String>
+    <s:String x:Key="Settings.Theme">主题</s:String>
+    <s:String x:Key="Settings.Light">浅色</s:String>
+    <s:String x:Key="Settings.Dark">深色</s:String>
+    <s:String x:Key="Settings.Tray">关闭窗口时留在托盘</s:String>
+
+    <s:String x:Key="Settings.Shortcuts">快捷键</s:String>
+    <s:String x:Key="Settings.KeyWorkspace">切换到第 1–9 个工作空间</s:String>
+    <s:String x:Key="Settings.KeyMaximize">最大化或还原当前栏目</s:String>
+    <s:String x:Key="Settings.KeySave">收藏当前页</s:String>
+
+    <s:String x:Key="Settings.Privacy">隐私和数据</s:String>
+    <s:String x:Key="Settings.PrivacyPasswords">OmniDeck 不收集密码，也不上传任何数据。密码自动保存已关闭。</s:String>
+    <s:String x:Key="Settings.PrivacySmartScreen">恶意网站检查（SmartScreen）已开启，部分网址会发给微软检查。</s:String>
+    <s:String x:Key="Settings.PrivacyDiagnostics">网页组件 WebView2 会向微软发送必要的诊断数据，崩溃报告不发送。</s:String>
+    <s:String x:Key="Settings.DataPlace">数据位置</s:String>
+    <s:String x:Key="Settings.PlaceInstalled">本地应用数据文件夹 \ OmniDeck</s:String>
+    <s:String x:Key="Settings.PlacePortable">便携版：程序旁边的 Data 文件夹</s:String>
+    <s:String x:Key="Settings.PlaceChosen">由环境变量 OMNIDECK_DATA_DIR 指定</s:String>
+    <s:String x:Key="Settings.OpenFolder">打开文件夹</s:String>
+    <s:String x:Key="Settings.Version">版本</s:String>
+    <s:String x:Key="Settings.Licenses">第三方许可</s:String>
+
+    <s:String x:Key="Tray.Open">打开 OmniDeck</s:String>
+    <s:String x:Key="Tray.Exit">退出</s:String>
+</ResourceDictionary>

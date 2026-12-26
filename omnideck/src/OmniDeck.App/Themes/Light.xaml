@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Replaces colours of the light Windows theme, see ThemeSwitch.
+         Its own secondary text is black at 62 %. WPF draws translucent text much paler than that on screen (3.1 : 1), so this one is opaque. -->
+    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#555555" />
+    <SolidColorBrush x:Key="TextControlButtonForeground" Color="#555555" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#555555" />
+</ResourceDictionary>

@@ -1,0 +1,100 @@
+<shell:DialogWindow x:Class="OmniDeck.App.Columns.AddColumnWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:OmniDeck.App.Shell"
+                    xmlns:c="clr-namespace:OmniDeck.App.Columns"
+                    Title="{DynamicResource Add.Title}" Width="600">
+    <StackPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Add.Page}" />
+        <ListBox x:Name="Sites" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" Margin="-4,0" Padding="0"
+                 BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 AutomationProperties.Name="{DynamicResource Add.Page}">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Card" Height="42" Margin="4" CornerRadius="4" BorderThickness="1" Padding="12,0"
+                                        Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:SiteTile Site="{Binding Site}" />
+                                        <TextBlock x:Name="Label" Text="{Binding Name}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Card" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                        <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                        <Setter TargetName="Card" Property="Padding" Value="11,0" />
+                                        <Setter TargetName="Label" Property="FontWeight" Value="Bold" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Add.Url}" Margin="0,16,0,6" />
+        <TextBox x:Name="UrlBox" Text="{Binding UrlText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsCustom}"
+                 AutomationProperties.Name="{DynamicResource Add.Url}" />
+        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding UrlError}" MinHeight="18" Margin="0,4,0,0"
+                   AutomationProperties.LiveSetting="Polite" />
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Add.Account}" Margin="0,8,0,6" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="250" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42" />
+                <RowDefinition Height="42" />
+            </Grid.RowDefinitions>
+            <RadioButton GroupName="Account" Content="{DynamicResource Add.UseExisting}" VerticalAlignment="Center"
+                         IsChecked="{Binding UseExisting}" IsEnabled="{Binding HasAccounts}" />
+            <ComboBox x:Name="AccountBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding SiteAccounts}" DisplayMemberPath="Name"
+                      SelectedItem="{Binding SelectedAccount}" IsEnabled="{Binding UseExisting}"
+                      AutomationProperties.Name="{DynamicResource Add.UseExisting}" />
+            <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{DynamicResource Add.NoAccount}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasAccounts}" Value="False">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <RadioButton Grid.Row="1" GroupName="Account" Content="{DynamicResource Add.UseNew}" VerticalAlignment="Center" IsChecked="{Binding UseNew}" />
+            <TextBox x:Name="NameBox" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" MaxLength="40"
+                     Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UseNew}"
+                     AutomationProperties.Name="{DynamicResource Add.UseNew}" />
+        </Grid>
+        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding NameError}" MinHeight="18" Margin="150,2,0,0"
+                   AutomationProperties.LiveSetting="Polite" />
+
+        <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="14,10" Margin="0,4,0,20">
+            <TextBlock Text="{DynamicResource Add.Hint}" FontSize="12" LineHeight="21" TextWrapping="Wrap" />
+        </Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button MinWidth="84" Margin="0,0,8,0" Content="{DynamicResource Common.Cancel}" IsCancel="True" />
+            <Button x:Name="ConfirmButton" MinWidth="84" Style="{DynamicResource AccentButtonStyle}" Content="{DynamicResource Add.Confirm}"
+                    IsDefault="True" IsEnabled="{Binding CanAdd}" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</shell:DialogWindow>

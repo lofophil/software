@@ -1,0 +1,21 @@
+<UserControl x:Class="OmniDeck.App.Columns.DeckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <DockPanel>
+        <ScrollBar x:Name="Scroller" DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="8,2,8,4" SmallChange="1" LargeChange="1"
+                   ValueChanged="OnScrollerChanged" />
+        <Grid Margin="0,8,0,4">
+            <!-- Pages stay in this one panel for life; only their position and visibility change -->
+            <Canvas x:Name="Strip" Background="Transparent">
+                <Rectangle x:Name="DropMarker" Panel.ZIndex="1" Width="4" RadiusX="2" RadiusY="2" Visibility="Collapsed"
+                           Fill="{DynamicResource AccentFillColorDefaultBrush}" />
+            </Canvas>
+            <StackPanel x:Name="EmptyPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Deck.Empty}" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,16" />
+                <Button Style="{DynamicResource AccentButtonStyle}" Padding="16,6" HorizontalAlignment="Center"
+                        Content="{DynamicResource Add.Title}" Click="OnAdd" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

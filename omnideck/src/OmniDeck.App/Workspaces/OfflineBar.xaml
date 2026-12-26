@@ -1,0 +1,19 @@
+<UserControl x:Class="OmniDeck.App.Workspaces.OfflineBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" Visibility="Collapsed">
+    <!-- An opaque base: the warning colour of the dark theme is translucent -->
+    <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <Border Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" MinHeight="36" Padding="15,0,10,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{StaticResource Icon.Close}" Click="OnClose"
+                        ToolTip="{DynamicResource Common.Close}" AutomationProperties.Name="{DynamicResource Common.Close}" />
+                <Path Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" Data="M8 2.2L14.5 13.5h-13zM8 6.5v3.5M8 11.6v.6"
+                      StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Stroke="{DynamicResource SystemFillColorCautionBrush}" />
+                <TextBlock Text="{DynamicResource Notice.Offline}" VerticalAlignment="Center" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+    </Border>
+</UserControl>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>测试网页</title>
+<style>body { font: 16px sans-serif; margin: 16px } a, button { display: block; margin: 12px 0; font-size: 16px }</style>
+<h1 id="host"></h1>
+<p id="state"></p>
+<input id="text" placeholder="输入文字">
+<a id="next" href="next.html">下一页</a>
+<a id="blank" href="https://b.omnideck.test/next.html" target="_blank">新窗口链接</a>
+<button id="popup" onclick="openLogin()">弹出登录窗口</button>
+<script>
+  sessionStorage.loads = (+sessionStorage.loads || 0) + 1;
+  host.textContent = location.host;
+
+  function openDb() {
+    return new Promise((ok, fail) => {
+      const r = indexedDB.open('login', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('s');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => fail(r.error);
+    });
+  }
+  // Leaves a login in the three places real sites use.
+  async function login(name) {
+    document.cookie = 'session=' + name + ';max-age=31536000;path=/;secure';
+    localStorage.user = name;
+    const t = (await openDb()).transaction('s', 'readwrite');
+    t.objectStore('s').put(name, 'user');
+    await new Promise(ok => t.oncomplete = ok);
+    await show();
+  }
+  async function show() {
+    const r = (await openDb()).transaction('s').objectStore('s').get('user');
+    const fromDb = await new Promise(ok => r.onsuccess = () => ok(r.result || ''));
+    const cookie = (document.cookie.match(/session=([^;]*)/) || [])[1] || '';
+    window.who = [cookie, localStorage.user || '', fromDb].join('|');
+    state.textContent = cookie ? '已登录：' + cookie : '未登录';
+  }
+  function openLogin() { window.popup = window.open('login.html', 'login', 'width=420,height=460'); }
+  show();
+</script>
+</html>

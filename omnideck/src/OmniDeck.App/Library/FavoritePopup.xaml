@@ -1,0 +1,36 @@
+<Popup x:Class="OmniDeck.App.Library.FavoritePopup"
+       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PreviewKeyDown="OnKey">
+    <Grid Width="346" TextElement.FontFamily="Microsoft YaHei UI, Segoe UI" TextElement.FontSize="13"
+          TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+        <!-- The shadow has an element of its own, because an effect also blurs the text inside it -->
+        <Border Margin="8,2,8,10" CornerRadius="8" Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.2" />
+            </Border.Effect>
+        </Border>
+        <Border Margin="8,2,8,10" Padding="16,14" CornerRadius="8" BorderThickness="1"
+                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}">
+            <StackPanel>
+                <DockPanel>
+                    <Path Width="16" Height="16" Margin="0,0,8,0" Data="{StaticResource Icon.Star}" StrokeThickness="1.3" StrokeLineJoin="Round"
+                          Stroke="{DynamicResource AccentFillColorDefaultBrush}" Fill="{DynamicResource AccentFillColorDefaultBrush}" />
+                    <TextBlock Text="{DynamicResource Favorite.Saved}" FontSize="15" FontWeight="Bold" />
+                </DockPanel>
+                <TextBlock x:Name="TitleText" FontSize="12" Margin="0,6,0,10" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Style="{StaticResource FieldLabel}" FontSize="12" Text="{DynamicResource Favorite.Tags}" />
+                <TextBox x:Name="TagsBox" AutomationProperties.Name="{DynamicResource Favorite.Tags}" />
+                <TextBlock Style="{StaticResource FieldLabel}" FontSize="12" Margin="0,10,0,6" Text="{DynamicResource Favorite.Note}" />
+                <TextBox x:Name="NoteBox" TextWrapping="Wrap" MaxHeight="90" VerticalScrollBarVisibility="Auto"
+                         AutomationProperties.Name="{DynamicResource Favorite.Note}" />
+                <DockPanel Margin="0,16,0,0" LastChildFill="False">
+                    <Button x:Name="RemoveButton" MinWidth="84" Content="{DynamicResource Favorite.Remove}" Click="OnRemove" />
+                    <Button x:Name="DoneButton" DockPanel.Dock="Right" MinWidth="84" Style="{DynamicResource AccentButtonStyle}"
+                            Content="{DynamicResource Favorite.Done}" Click="OnDone" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Popup>

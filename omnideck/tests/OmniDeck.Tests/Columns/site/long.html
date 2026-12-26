@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>长时间运行</title>
+<style>body { font: 16px sans-serif; margin: 16px } img { width: 100%; display: block; margin: 8px 0 }</style>
+<p>计数 <b id="count">0</b></p>
+<div id="feed"></div>
+<script>
+  // Like a feed: every second a new post, every tenth with a new picture. Old posts go away.
+  let ticks = 0;
+  const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 360 });
+  setInterval(() => {
+    count.textContent = ++ticks;
+    const post = document.createElement('p');
+    post.textContent = '第 ' + ticks + ' 条 ' + new Date().toLocaleTimeString();
+    if (ticks % 10 === 0) {
+      const g = canvas.getContext('2d');
+      for (let i = 0; i < 40; i++) {
+        g.fillStyle = `hsl(${Math.random() * 360} 60% 60%)`;
+        g.fillRect(Math.random() * 640, Math.random() * 360, 120, 80);
+      }
+      const picture = new Image();
+      picture.src = 'p' + ticks / 10 % 40 + '.jpg?' + ticks;
+      post.append(picture);
+    }
+    feed.prepend(post);
+    while (feed.children.length > 100) feed.lastChild.remove();
+  }, 1000);
+</script>
+</html>

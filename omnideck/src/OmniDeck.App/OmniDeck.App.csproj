@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>OmniDeck</AssemblyName>
+    <RootNamespace>OmniDeck.App</RootNamespace>
+    <StartupObject>OmniDeck.App.Shell.Program</StartupObject>
+    <ApplicationManifest>Shell\app.manifest</ApplicationManifest>
+    <ApplicationIcon>Themes\OmniDeck.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the icon in the notification area; its names would clash with those of WPF -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- WPF0001: Application.ThemeMode is still marked experimental -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="Themes\OmniDeck.ico" />
+    <None Update="Settings\THIRD-PARTY-NOTICES.txt" TargetPath="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <ProjectReference Include="..\OmniDeck.Core\OmniDeck.Core.csproj" />
+    <InternalsVisibleTo Include="OmniDeck.Tests" />
+  </ItemGroup>
+
+  <!-- With this file next to the program its data stays there too. The installer leaves it out. -->
+  <ItemGroup Condition="'$(PortableMarker)' == 'true'">
+    <None Include="..\..\installer\portable.txt" Link="portable.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- A self-contained copy also passes on .NET itself, so it carries the notices of exactly that .NET version.
+       The web server part of .NET is resolved too but not published. -->
+  <Target Name="AddRuntimeNotices" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <RuntimeNotice Include="%(ResolvedRuntimePack.PackageDirectory)\LICENSE*;%(ResolvedRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES*"
+                     Framework="%(ResolvedRuntimePack.FrameworkName)" Condition="'%(ResolvedRuntimePack.FrameworkName)' != 'Microsoft.AspNetCore.App'" />
+      <ResolvedFileToPublish Include="@(RuntimeNotice)" RelativePath="licenses\%(RuntimeNotice.Framework)-%(Filename).txt"
+                             CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

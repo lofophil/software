@@ -1,0 +1,15 @@
+<shell:DialogWindow x:Class="OmniDeck.App.Library.DeleteForeverWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:OmniDeck.App.Shell"
+                    Width="480">
+    <StackPanel>
+        <TextBlock x:Name="BodyText" TextWrapping="Wrap" LineHeight="24" MaxHeight="120" TextTrimming="CharacterEllipsis" Margin="0,0,0,20" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <!-- Cancel is the default: Enter must not delete anything -->
+            <Button MinWidth="84" Margin="0,0,8,0" Content="{DynamicResource Common.Cancel}" IsCancel="True" IsDefault="True" />
+            <Button x:Name="ConfirmButton" MinWidth="84" Style="{StaticResource DangerButton}"
+                    Content="{DynamicResource Library.DeleteForever}" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</shell:DialogWindow>

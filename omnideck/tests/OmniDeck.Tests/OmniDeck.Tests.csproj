@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- Own entry point: the test exe doubles as the restart-test host (Columns/TestHost.cs) -->
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <StartupObject>OmniDeck.Tests.Columns.TestHost</StartupObject>
+    <!-- Same scaling behaviour as the real program -->
+    <ApplicationManifest>..\..\src\OmniDeck.App\Shell\app.manifest</ApplicationManifest>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <ProjectReference Include="..\..\src\OmniDeck.App\OmniDeck.App.csproj" />
+    <ProjectReference Include="..\..\src\OmniDeck.Core\OmniDeck.Core.csproj" />
+    <None Update="Columns\site\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

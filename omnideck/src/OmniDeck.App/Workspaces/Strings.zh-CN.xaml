@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Layout.Columns">多列</s:String>
+    <s:String x:Key="Layout.Main">主次</s:String>
+    <s:String x:Key="Layout.Grid">四宫格</s:String>
+
+    <s:String x:Key="Workspace.List">工作空间</s:String>
+    <s:String x:Key="Workspace.New">新建</s:String>
+    <s:String x:Key="Workspace.NewTitle">新建工作空间</s:String>
+    <s:String x:Key="Workspace.Create">创建</s:String>
+    <s:String x:Key="Workspace.RenameTitle">重命名工作空间</s:String>
+    <s:String x:Key="Workspace.Rename">重命名</s:String>
+    <s:String x:Key="Workspace.Name">名称</s:String>
+    <s:String x:Key="Workspace.NameUsed">已有同名的工作空间。</s:String>
+    <s:String x:Key="Workspace.NameTooLong">名称最多 {0} 个字符。</s:String>
+    <s:String x:Key="Workspace.Delete">删除</s:String>
+    <s:String x:Key="Workspace.DeleteTitle">删除工作空间“{0}”？</s:String>
+    <s:String x:Key="Workspace.DeleteBody">其中的栏目和布局会一起删除，无法恢复。账号的登录数据和收藏会保留。</s:String>
+    <s:String x:Key="Workspace.OpenInWindow">在新窗口打开</s:String>
+    <s:String x:Key="Workspace.CloseAll">关闭所有窗口</s:String>
+    <s:String x:Key="Workspace.Elsewhere">{0}（已在另一个窗口打开）</s:String>
+
+    <s:String x:Key="Column.KeepAlive">不自动暂停</s:String>
+
+    <s:String x:Key="Failure.Stopped">这个网页停止运行了</s:String>
+    <s:String x:Key="Failure.StoppedHint">其他栏目不受影响。</s:String>
+    <s:String x:Key="Failure.BrowserHint">网页组件多次停止运行，请重新加载。</s:String>
+    <s:String x:Key="Failure.CannotOpen">打不开这个网页</s:String>
+    <s:String x:Key="Failure.Offline">网络已断开，联网后请重新加载。</s:String>
+    <s:String x:Key="Failure.NoServer">找不到服务器，请检查网络。</s:String>
+    <s:String x:Key="Failure.Timeout">服务器没有响应，请稍后重新加载。</s:String>
+    <s:String x:Key="Failure.Certificate">网站的安全证书有问题，为保护账号没有打开。</s:String>
+    <s:String x:Key="Failure.Other">无法连接到这个网站，请稍后重新加载。</s:String>
+
+    <s:String x:Key="Notice.Offline">网络已断开。已打开的内容仍可查看，联网后请重新加载栏目。</s:String>
+</ResourceDictionary>

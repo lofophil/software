@@ -1,0 +1,40 @@
+# 测试
+
+在 `OmniDeck` 文件夹中运行。测试只用本机测试页（`*.omnideck.test`）和临时数据文件夹，不碰正式数据。
+
+| 目的 | 命令 |
+| --- | --- |
+| 全部自动测试 | `dotnet test OmniDeck.sln -c Release --filter TestCategory!=Input` |
+| 真实鼠标和键盘测试 | `dotnet test OmniDeck.sln -c Release --filter TestCategory=Input` |
+
+- 全部自动测试约需 5 分钟。编译后可以加 `--no-build` 按文件夹分组，几组同时运行，例如 `--filter "TestCategory!=Input&FullyQualifiedName~Tests.Library."`。
+- 鼠标键盘测试会移动鼠标并输入文字，运行时不要操作电脑。桌面锁定或其他程序占着前台时会跳过。被跳过的可以按名称单独再运行。其中一项需要中文输入法处于中文状态，否则跳过。
+- 按住按钮的测试（`HoldInputTests`）用真实鼠标按住 5、100、700 毫秒，每个按钮各 10 次，其中一半同时按着方向键，约需 3 分钟：`--filter "TestCategory=Input&FullyQualifiedName~HoldInputTests"`。加 `--logger "console;verbosity=detailed"` 可以看到每个按钮的有效次数。
+- 远程桌面的键盘有时会卡住一个方向键，电脑会一直收到这个键。这时网页会自己滚动，焦点会自己移动。在远程端按一下该键就会恢复。
+- 文字颜色的测试（`DrawnTextTests`）抓取窗口实际显示的画面，窗口被遮住也可以，但需要登录后的桌面。加 `--logger "console;verbosity=detailed"` 可以看到每段文字的对比度。
+- 打开五个平台公开首页的测试（`TestCategory=Live`）默认跳过，环境变量 `OMNIDECK_LIVE=1` 时才运行。它不登录。
+- 环境变量 `OMNIDECK_SHOTS` 指定一个文件夹时，测试把界面截图保存在那里。
+
+## 测试版（手动检查用）
+
+`OmniDeck.Tests.exe` 可以用测试页打开完整的软件。编译后它在 `tests/OmniDeck.Tests/bin/Release/net10.0-windows`。
+
+    OmniDeck.Tests.exe --host <数据文件夹> open [测试页文件夹]
+
+- 新的数据文件夹先有两列测试页。之后与正式软件相同，数据保存在所给的文件夹。
+- `https://a.omnideck.test/` 到 `https://f.omnideck.test/` 是六个互不相同的网站，内容都来自测试页文件夹。不写时用 `OmniDeck.Tests/Columns/site`。
+- `https://missing.omnideck.test/` 总是返回 404 和网站自己的网页。
+
+## 长时间运行
+
+    OmniDeck.Tests.exe --host <空文件夹> long 120
+
+五列网页运行 120 分钟，内存记录在 `memory.csv`。最后一行是结论，退出码 0 表示通过。
+
+`memory.csv` 中 `private_mb` 是总和，后面按进程分列：`app_mb` 主进程，`browser_mb` 浏览器进程，`gpu_mb` GPU 进程，`helpers_mb` 网络、存储等辅助进程，`web1_mb` 到 `web5_mb` 是第 1 到 5 列的网页进程。
+
+测试网页 `long.html` 每秒增加一条内容，每 10 秒增加一张图片，只保留最新的 100 条。图片是同一文件夹中的 `p0.jpg` 到 `p39.jpg`（用脚本画的色块），每次的网址都不同。结束前会核对每一列的图片都已加载，否则判为 FAIL。
+
+图片不要改回 `data:` 网址。旧网页这样做时，WebView2 的网页进程会保留每个网址的全部内容，约 480 张（80 分钟）后才不再增加。因此 OmniDeck 和不含 OmniDeck 代码、只有五个 WebView2 的对照程序都是 108.3%（上限 110%），测到的是 `data:` 网址，不是软件。
+
+正式软件也可以用别的数据文件夹启动：先把环境变量 `OMNIDECK_DATA_DIR` 设为该文件夹。

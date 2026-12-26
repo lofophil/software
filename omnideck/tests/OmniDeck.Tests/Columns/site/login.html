@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>登录</title>
+<h1>登录窗口</h1>
+<script>
+  function finish(name) {
+    document.cookie = 'session=' + name + ';max-age=31536000;path=/;secure';
+    window.close();
+  }
+</script>
+</html>

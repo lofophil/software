@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Layout.Columns">Columns</s:String>
+    <s:String x:Key="Layout.Main">Main</s:String>
+    <s:String x:Key="Layout.Grid">Grid</s:String>
+
+    <s:String x:Key="Workspace.List">Workspaces</s:String>
+    <s:String x:Key="Workspace.New">New</s:String>
+    <s:String x:Key="Workspace.NewTitle">New workspace</s:String>
+    <s:String x:Key="Workspace.Create">Create</s:String>
+    <s:String x:Key="Workspace.RenameTitle">Rename workspace</s:String>
+    <s:String x:Key="Workspace.Rename">Rename</s:String>
+    <s:String x:Key="Workspace.Name">Name</s:String>
+    <s:String x:Key="Workspace.NameUsed">There is already a workspace with this name.</s:String>
+    <s:String x:Key="Workspace.NameTooLong">A name can have up to {0} characters.</s:String>
+    <s:String x:Key="Workspace.Delete">Delete</s:String>
+    <s:String x:Key="Workspace.DeleteTitle">Delete workspace “{0}”?</s:String>
+    <s:String x:Key="Workspace.DeleteBody">Its columns and layout are deleted too and cannot be recovered. Account logins and favorites are kept.</s:String>
+    <s:String x:Key="Workspace.OpenInWindow">Open in new window</s:String>
+    <s:String x:Key="Workspace.CloseAll">Close all windows</s:String>
+    <s:String x:Key="Workspace.Elsewhere">{0} (open in another window)</s:String>
+
+    <s:String x:Key="Column.KeepAlive">Do not pause automatically</s:String>
+
+    <s:String x:Key="Failure.Stopped">This page has stopped</s:String>
+    <s:String x:Key="Failure.StoppedHint">Other columns are not affected.</s:String>
+    <s:String x:Key="Failure.BrowserHint">The web component stopped repeatedly. Please reload.</s:String>
+    <s:String x:Key="Failure.CannotOpen">This page could not be opened</s:String>
+    <s:String x:Key="Failure.Offline">There is no network connection. Reload when you are online again.</s:String>
+    <s:String x:Key="Failure.NoServer">The server was not found. Check the network connection.</s:String>
+    <s:String x:Key="Failure.Timeout">The server did not answer. Reload in a moment.</s:String>
+    <s:String x:Key="Failure.Certificate">The site's security certificate has a problem. The page was not opened, to protect your account.</s:String>
+    <s:String x:Key="Failure.Other">The site could not be reached. Reload in a moment.</s:String>
+
+    <s:String x:Key="Notice.Offline">You are offline. Pages already open can still be read. Reload the columns when you are online again.</s:String>
+</ResourceDictionary>

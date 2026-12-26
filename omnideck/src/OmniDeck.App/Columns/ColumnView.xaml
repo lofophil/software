@@ -1,0 +1,40 @@
+<UserControl x:Class="OmniDeck.App.Columns.ColumnView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:OmniDeck.App.Columns">
+    <Border x:Name="Frame" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}">
+        <DockPanel>
+            <Rectangle x:Name="Accent" DockPanel.Dock="Top" Height="3" Fill="Transparent" />
+            <Border x:Name="Header" DockPanel.Dock="Top" Height="33" Padding="8,0,4,0" Background="Transparent" Cursor="SizeAll"
+                    BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Cursor="Arrow">
+                        <Button x:Name="BackButton" Style="{StaticResource IconButton}" Content="{StaticResource Icon.Back}" IsEnabled="False" Click="OnBack"
+                                ToolTip="{DynamicResource Column.Back}" AutomationProperties.Name="{DynamicResource Column.Back}" />
+                        <Button x:Name="ForwardButton" Style="{StaticResource IconButton}" Content="{StaticResource Icon.Forward}" IsEnabled="False" Click="OnForward"
+                                ToolTip="{DynamicResource Column.Forward}" AutomationProperties.Name="{DynamicResource Column.Forward}" />
+                        <Button x:Name="RefreshButton" Style="{StaticResource IconButton}" Content="{StaticResource Icon.Refresh}" Click="OnRefresh"
+                                ToolTip="{DynamicResource Column.Refresh}" AutomationProperties.Name="{DynamicResource Column.Refresh}" />
+                        <Button x:Name="SoundButton" Style="{StaticResource IconButton}" Click="OnSound" />
+                        <!-- The favourite button goes here -->
+                        <StackPanel x:Name="HeaderExtras" Orientation="Horizontal" />
+                        <Button x:Name="MaximizeButton" Style="{StaticResource IconButton}" Click="OnMaximize" />
+                        <Button x:Name="MoreButton" Style="{StaticResource IconButton}" Click="OnMore"
+                                ToolTip="{DynamicResource Column.More}" AutomationProperties.Name="{DynamicResource Column.More}">
+                            <Path Width="16" Height="16" Data="{StaticResource Icon.More}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stroke="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </Button>
+                    </StackPanel>
+                    <c:SiteTile x:Name="Tile" DockPanel.Dock="Left" Margin="0,0,6,0" />
+                    <TextBlock x:Name="TitleText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+            <Grid>
+                <Grid x:Name="PageHost" Visibility="Hidden" />
+                <!-- Shown instead of the page, never on top of it -->
+                <ContentControl x:Name="MessageHost" Focusable="False" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

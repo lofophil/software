@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>自动弹窗，带大小</title>
+<h1>没有点击就打开一个有大小的窗口的网页</h1>
+<script>
+  setTimeout(() => {
+    const active = navigator.userActivation.hasBeenActive;
+    window.open('https://b.omnideck.test/next.html', 'ad', 'width=420,height=460');
+    window.open('', 'empty', 'width=420,height=460');
+    document.title = '已尝试弹窗 ' + active;
+  }, 200);
+</script>
+</html>

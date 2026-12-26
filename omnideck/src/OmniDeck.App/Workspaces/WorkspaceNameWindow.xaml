@@ -1,0 +1,15 @@
+<shell:DialogWindow x:Class="OmniDeck.App.Workspaces.WorkspaceNameWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:OmniDeck.App.Shell"
+                    Width="400" FocusManager.FocusedElement="{Binding ElementName=NameBox}">
+    <StackPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Workspace.Name}" />
+        <TextBox x:Name="NameBox" TextChanged="OnNameChanged" AutomationProperties.Name="{DynamicResource Workspace.Name}" />
+        <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorText}" MinHeight="18" Margin="0,6,0,10" AutomationProperties.LiveSetting="Polite" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button MinWidth="84" Margin="0,0,8,0" Content="{DynamicResource Common.Cancel}" IsCancel="True" />
+            <Button x:Name="ConfirmButton" MinWidth="84" Style="{DynamicResource AccentButtonStyle}" IsDefault="True" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</shell:DialogWindow>

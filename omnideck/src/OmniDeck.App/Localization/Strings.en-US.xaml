@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="Settings.Title">Settings</s:String>
+    <s:String x:Key="Settings.WindowTitle">Settings — OmniDeck</s:String>
+
+    <s:String x:Key="Settings.General">General</s:String>
+    <s:String x:Key="Settings.Language">Language</s:String>
+    <s:String x:Key="Settings.LanguageHint">Web page menus change language after a restart.</s:String>
+    <s:String x:Key="Settings.Theme">Theme</s:String>
+    <s:String x:Key="Settings.Light">Light</s:String>
+    <s:String x:Key="Settings.Dark">Dark</s:String>
+    <s:String x:Key="Settings.Tray">Keep in tray when closed</s:String>
+
+    <s:String x:Key="Settings.Shortcuts">Shortcuts</s:String>
+    <s:String x:Key="Settings.KeyWorkspace">Switch to workspace 1–9</s:String>
+    <s:String x:Key="Settings.KeyMaximize">Maximize or restore column</s:String>
+    <s:String x:Key="Settings.KeySave">Save current page</s:String>
+
+    <s:String x:Key="Settings.Privacy">Privacy and data</s:String>
+    <s:String x:Key="Settings.PrivacyPasswords">OmniDeck does not collect passwords or upload any data. Password saving is off.</s:String>
+    <s:String x:Key="Settings.PrivacySmartScreen">Malicious site check (SmartScreen) is on. Some addresses are sent to Microsoft.</s:String>
+    <s:String x:Key="Settings.PrivacyDiagnostics">WebView2 sends required diagnostic data to Microsoft. Crash reports are not sent.</s:String>
+    <s:String x:Key="Settings.DataPlace">Data location</s:String>
+    <s:String x:Key="Settings.PlaceInstalled">Local app data folder \ OmniDeck</s:String>
+    <s:String x:Key="Settings.PlacePortable">Portable: the Data folder next to the program</s:String>
+    <s:String x:Key="Settings.PlaceChosen">Set by the variable OMNIDECK_DATA_DIR</s:String>
+    <s:String x:Key="Settings.OpenFolder">Open folder</s:String>
+    <s:String x:Key="Settings.Version">Version</s:String>
+    <s:String x:Key="Settings.Licenses">Third-party licenses</s:String>
+
+    <s:String x:Key="Tray.Open">Open OmniDeck</s:String>
+    <s:String x:Key="Tray.Exit">Exit</s:String>
+</ResourceDictionary>
