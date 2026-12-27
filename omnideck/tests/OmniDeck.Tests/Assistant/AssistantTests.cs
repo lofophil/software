@@ -27,8 +27,10 @@ public sealed class AssistantTests
     private const string Sentence = "Had I known it would rain, I would have stayed at home.";
     private const string Explained = "【译文】\n要是早知道会下雨，我就待在家里了。\n【句子结构】\n主句：I would have stayed at home。\n从句：Had I known it would rain。\n【语法讲解】\n与过去事实相反的虚拟语气，省略 if 后 had 提前。\n【词语和表达】\nstay at home：待在家里。";
 
-    private sealed record Place(TestApp App, FakeAiService Service)
+    internal sealed record Place(TestApp App, FakeAiService Service)
     {
+        /// <summary>Without those for the diagrams, see Trends/TrendsTests.cs.</summary>
+        public AiRequest[] Requests => [.. Service.Requests.Where(r => !AssistantRuleTests.IsMap(r))];
         public AssistantPanel Panel => App.Window.Assistant.Panel;
         public AskPage Ask => Panel.Ask;
         public TranslatePage Translate => Panel.Translate;
@@ -40,11 +42,13 @@ public sealed class AssistantTests
         var (instructions, _) = AssistantRuleTests.Asked(request);
         if (instructions.Contains("【语法讲解】")) return AssistantRuleTests.Reply(Explained);
         if (instructions.Contains("Give only")) return AssistantRuleTests.Reply("只有译文");
+        if (AssistantRuleTests.IsWords(request)) return AssistantRuleTests.Reply("""{"chinese":"天气 下雨","international":"weather rain"}""");
+        if (AssistantRuleTests.IsMap(request)) return AssistantRuleTests.Reply(Trends.TrendRuleTests.Map);
         if (instructions.StartsWith("You compare")) return AssistantRuleTests.Reply("两个平台都说会下雨。");
         return AssistantRuleTests.Reply("总结：" + instructions.Split('"')[1]);
     }
 
-    private static Task With(Func<Place, Task> test, bool hasService = true, params (string Site, string Account, string Url)[] columns) =>
+    internal static Task With(Func<Place, Task> test, bool hasService = true, params (string Site, string Account, string Url)[] columns) =>
         WithWorkspaces(test, hasService, ("测试", columns.Length > 0 ? columns : [("a.omnideck.test", "甲", Post), ("x", "主号", "https://x.com/home"), ("weibo", "主号", "https://weibo.com/home")]));
 
     /// <summary>Starts with the first workspace on screen. The others have never been opened.</summary>
@@ -145,7 +149,7 @@ public sealed class AssistantTests
 
     private static Task Translated(Place place) => Ui.Until(() => place.Translate.After.IsVisible, "translation");
 
-    private static string Sent(Place place, int request = 0) => AssistantRuleTests.Asked(place.Service.Requests[request]).Text;
+    private static string Sent(Place place, int request = 0) => AssistantRuleTests.Asked(place.Requests[request]).Text;
 
     // ---- Translating ----
 
@@ -164,7 +168,7 @@ public sealed class AssistantTests
         CollectionAssert.AreEqual(new[] { "中文译文", "句子结构", "语法讲解", "词语和表达" }, place.Translate.Answers.Select(a => a.Title).ToArray());
         Assert.AreEqual("要是早知道会下雨，我就待在家里了。", place.Translate.Answers[0].Text);
         Assert.AreEqual($"<material>\n{Sentence}\n</material>", Sent(place));
-        Assert.HasCount(1, place.Service.Requests);
+        Assert.HasCount(1, place.Requests);
         await Picture(app, "assistant-translate");
 
         Ui.Click(place.Translate.CopyButton);
@@ -202,7 +206,7 @@ public sealed class AssistantTests
         await RightClick(place.App, place.App.Deck.Views[0], element, "翻译并讲解这一段");
         await Ui.Until(() => place.Translate.StatusText.IsVisible, "message");
         Assert.StartsWith("点击的位置没有找到", place.Translate.StatusText.Text);
-        Assert.IsEmpty(place.Service.Requests);
+        Assert.IsEmpty(place.Requests);
     });
 
     [TestMethod]
@@ -225,7 +229,7 @@ public sealed class AssistantTests
         var gate = new TaskCompletionSource();
         place.Service.Gate = gate.Task;
         var first = place.App.Window.Assistant.TranslateAsync("First text", null);
-        await Ui.Until(() => place.Service.Requests.Length == 1, "first request");
+        await Ui.Until(() => place.Requests.Length == 1, "first request");
         var second = place.App.Window.Assistant.TranslateAsync("Second text", null);
         await first.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.IsTrue(place.Translate.StopButton.IsVisible, "the second one still runs");
@@ -249,20 +253,20 @@ public sealed class AssistantTests
         ask.QuestionBox.Text = "明天会下雨吗？";
         ask.WordsBox.Text = "天气 雨";
         Ui.Click(ask.SearchButton);
-        Assert.AreEqual("已在 2 个栏目中打开搜索页。现在就可以点“总结”，会等网页载入后再读取。", ask.StatusText.Text);
+        Assert.AreEqual("已按关键词原样搜索。\r\n已在 2 个栏目中打开搜索页。现在就可以点“只总结”，会等网页载入后再读取。", ask.StatusText.Text);
         var (x, weibo) = (app.Deck.Views[1], app.Deck.Views[2]);
         await Ui.Until(() => x.CurrentUrl.StartsWith("https://x.com/search?q=") && weibo.CurrentUrl.StartsWith("https://s.weibo.com/weibo?q="), "search pages");
         foreach (var view in new[] { x, weibo }) await app.Ready(view);
         Assert.AreEqual("https://x.com/home", x.Column.HomeUrl);
         Assert.AreEqual(Post, app.Deck.Views[0].CurrentUrl);
-        Assert.IsEmpty(place.Service.Requests, "searching sends nothing");
+        Assert.IsEmpty(place.Requests, "searching sends nothing");
 
         ask.Rows[0].IsChecked = true;
         await ask.SummarizeAsync();
         CollectionAssert.AreEqual(new[] { "综合结论", "a.omnideck.test · 甲", "X · 主号", "微博 · 主号" }, ask.Answers.Select(a => a.Title).ToArray());
         CollectionAssert.AreEqual(new[] { "两个平台都说会下雨。", "总结：a.omnideck.test · 甲", "总结：X · 主号", "总结：微博 · 主号" }, ask.Answers.Select(a => a.Text).ToArray());
-        Assert.HasCount(4, place.Service.Requests);
-        var sent = place.Service.Requests.Select(r => AssistantRuleTests.Asked(r).Text).ToList();
+        Assert.HasCount(4, place.Requests);
+        var sent = place.Requests.Select(r => AssistantRuleTests.Asked(r).Text).ToList();
         Assert.IsTrue(sent.All(t => t.StartsWith("Question: 明天会下雨吗？")));
         StringAssert.Contains(sent.Single(t => t.Contains("Page x.com/search")), "找：?q=天气 雨");
         var post = sent.Single(t => t.Contains(Sentence));
@@ -275,6 +279,254 @@ public sealed class AssistantTests
         StringAssert.StartsWith(app.System.Copied.Single(), "明天会下雨吗？\r\n\r\n综合结论\r\n两个平台");
         Assert.IsFalse(File.Exists(app.Services.Log.CurrentFile), "nothing went wrong, and nothing is written down");
     });
+
+    /// <summary>Search words alone are enough: they are searched for as they are, and are the topic of the summary.</summary>
+    [TestMethod]
+    public Task WordsAlone_AreSearchedAndSummarised() => With(async place =>
+    {
+        place.App.Window.Assistant.Show();
+        place.App.Window.UpdateLayout();
+        place.Ask.WordsBox.Text = "天气 雨";
+        await place.Ask.SearchAsync();
+        await place.Ask.SummarizeAsync();
+        Assert.AreEqual(Visibility.Visible, place.Ask.After.Visibility, place.Ask.StatusText.Text);
+        CollectionAssert.AreEqual(new[] { "综合结论", "X · 主号", "微博 · 主号" }, place.Ask.Answers.Select(a => a.Title).ToArray());
+        Assert.IsTrue(place.Requests.All(r => AssistantRuleTests.Asked(r).Text.StartsWith("Question: 天气 雨\n")));
+        StringAssert.Contains(Sent(place), "找：?q=天气 雨");
+    });
+
+    // ---- From a sentence to keywords ----
+
+    private static void Open(Place place)
+    {
+        place.App.Window.Assistant.Show();
+        place.App.Window.UpdateLayout();
+    }
+
+    private static AiRequest[] ForWords(Place place) => [.. place.Requests.Where(AssistantRuleTests.IsWords)];
+
+    private static Task Shows(Place place, string x, string weibo) => Ui.Until(() =>
+        place.App.Deck.Views[1].CurrentUrl == "https://x.com/search?q=" + Uri.EscapeDataString(x) && place.App.Deck.Views[2].CurrentUrl == "https://s.weibo.com/weibo?q=" + Uri.EscapeDataString(weibo),
+        $"search pages for {x} and {weibo}");
+
+    /// <summary>The words a platform is searched for follow its language, stay visible, and can be changed.</summary>
+    [TestMethod]
+    public Task Sentence_BecomesKeywordsForEachPlatform() => With(async place =>
+    {
+        Open(place);
+        var ask = place.Ask;
+        Assert.IsFalse(ask.OtherWordsBox.IsVisible);
+        ask.QuestionBox.Text = "明天会下雨吗？";
+        await ask.SearchAsync();
+        await Shows(place, "weather rain", "天气 下雨");
+        Assert.AreEqual("明天会下雨吗？", AssistantRuleTests.Asked(place.Requests.Single()).Text, "only the question is sent, and nothing of the pages");
+        Assert.AreEqual(("天气 下雨", "weather rain"), (ask.WordsBox.Text, ask.OtherWordsBox.Text));
+        place.App.Window.UpdateLayout();
+        Assert.IsTrue(ask.OtherWordsBox.IsVisible);
+        Assert.StartsWith("已把问题转成关键词，可以在上面修改。\r\n已在 2 个栏目中打开搜索页。", ask.StatusText.Text);
+        Assert.IsFalse(ask.MakeWordsButton.IsVisible);
+        await Picture(place.App, "assistant-words");
+
+        ask.OtherWordsBox.Text = "storm";
+        await ask.SearchAsync();
+        await Shows(place, "storm", "天气 下雨");
+        Assert.StartsWith("已在 2 个栏目中打开搜索页。", ask.StatusText.Text);
+        Assert.IsFalse(ask.MakeWordsButton.IsVisible);
+        Assert.HasCount(1, ForWords(place), "changed words are used as they are");
+
+        ask.QuestionBox.Text = "后天会下雪吗？";
+        Assert.AreEqual(("", false), (ask.WordsBox.Text, ask.OtherWords.Visibility == Visibility.Visible), "words of the question before do not stay");
+        await ask.SearchAsync();
+        Assert.HasCount(2, ForWords(place));
+
+        ask.QuestionBox.Text = "";
+        ask.WordsBox.Text = "自己的词";
+        ask.QuestionBox.Text = "另一个问题是什么？";
+        Assert.AreEqual("自己的词", ask.WordsBox.Text, "words of the user stay");
+        await ask.SearchAsync();
+        await Shows(place, "自己的词", "自己的词");
+        Assert.HasCount(2, ForWords(place));
+    });
+
+    [TestMethod]
+    public Task Keywords_AreSearchedAsTheyAreAndSentToNobody() => With(async place =>
+    {
+        Open(place);
+        place.Ask.QuestionBox.Text = "台风 停课";
+        await place.Ask.SearchAsync();
+        await Shows(place, "台风 停课", "台风 停课");
+        Assert.IsEmpty(place.Requests);
+        Assert.StartsWith("已按关键词原样搜索。\r\n已在 2 个栏目中打开搜索页。", place.Ask.StatusText.Text);
+        Assert.IsTrue(place.Ask.MakeWordsButton.IsVisible);
+        await Picture(place.App, "assistant-as-typed");
+        place.Ask.QuestionBox.Text = "台风";
+        Assert.IsFalse(place.Ask.MakeWordsButton.IsVisible, "it belonged to the text before");
+        foreach (var row in place.Ask.Rows) row.IsChecked = false;
+        await place.Ask.SearchAsync();
+        Assert.StartsWith("勾选的栏目都不能搜索", place.Ask.StatusText.Text);
+        Assert.IsFalse(place.Ask.MakeWordsButton.IsVisible, "nothing was searched");
+    });
+
+    /// <summary>The program can take a sentence for keywords. One click puts that right and repeats what was done.</summary>
+    [TestMethod]
+    [DataRow("股市 大跌 原因", "", false)]
+    [DataRow("", "股市 大跌 原因", false)]
+    [DataRow("股市 大跌 原因", "", true)]
+    public Task AsTyped_CanStillBeTurnedIntoKeywords(string question, string typed, bool summarises) => With(async place =>
+    {
+        Open(place);
+        var ask = place.Ask;
+        var text = question + typed;
+        (ask.QuestionBox.Text, ask.WordsBox.Text) = (question, typed);
+        await (summarises ? ask.GoAsync() : ask.SearchAsync());
+        await Shows(place, text, text);
+        Assert.IsEmpty(ForWords(place));
+        Assert.StartsWith("已按关键词原样搜索。", ask.StatusText.Text);
+
+        var before = place.Requests.Length;
+        Ui.Click(ask.MakeWordsButton);
+        await Shows(place, "weather rain", "天气 下雨");
+        await Ui.Until(() => ask.GoButton.IsEnabled, "end", 40);
+        Assert.AreEqual(text, AssistantRuleTests.Asked(ForWords(place).Single()).Text);
+        Assert.HasCount(before + (summarises ? 4 : 1), place.Requests);
+        Assert.AreEqual((question, "天气 下雨", "weather rain"), (ask.QuestionBox.Text, ask.WordsBox.Text, ask.OtherWordsBox.Text));
+        Assert.StartsWith(summarises ? "已总结 2 个栏目。" : "已把问题转成关键词", ask.StatusText.Text);
+        Assert.IsFalse(ask.MakeWordsButton.IsVisible);
+    });
+
+    /// <summary>When the AI cannot help, the user's own words are searched again and not lost.</summary>
+    [TestMethod]
+    public Task AsTyped_StaysWhenNoServiceIsReady() => With(async place =>
+    {
+        Open(place);
+        (place.Ask.QuestionBox.Text, place.Ask.WordsBox.Text) = ("明天会下雨吗？", "天气 雨");
+        await place.Ask.SearchAsync();
+        Ui.Click(place.Ask.MakeWordsButton);
+        await Shows(place, "天气 雨", "天气 雨");
+        Assert.StartsWith("没有可用的 AI 接口，不能把问题转成关键词", place.Ask.StatusText.Text);
+        Assert.AreEqual("天气 雨", place.Ask.WordsBox.Text);
+        Assert.IsTrue(place.Ask.MakeWordsButton.IsVisible);
+        Assert.IsEmpty(place.Requests);
+    }, hasService: false);
+
+    /// <summary>One click is enough, from the sentence to the diagrams.</summary>
+    [TestMethod]
+    [DataRow("明天会下雨吗？", "", "weather rain", "天气 下雨", 4)]
+    [DataRow("天气 雨", "", "天气 雨", "天气 雨", 3)]
+    [DataRow("", "天气 雨", "天气 雨", "天气 雨", 3)]
+    public Task Go_SearchesAndSummarises(string question, string typed, string x, string weibo, int requests) => With(async place =>
+    {
+        Open(place);
+        var ask = place.Ask;
+        (ask.QuestionBox.Text, ask.WordsBox.Text) = (question, typed);
+        Ui.Click(ask.GoButton);
+        await Ui.Until(() => ask.After.IsVisible && ask.GoButton.IsEnabled, "summary", 40);
+        await Shows(place, x, weibo);
+        Assert.HasCount(requests, place.Requests);
+        var pages = place.Requests.Select(r => AssistantRuleTests.Asked(r).Text).Where(t => t.Contains("<material>")).ToList();
+        Assert.IsTrue(pages.All(t => t.StartsWith($"Question: {(question.Length > 0 ? question : typed)}\n")));
+        Assert.ContainsSingle(t => t.Contains("找：?q=" + x) && t.Contains("Posts of x.com"), pages);
+        Assert.ContainsSingle(t => t.Contains("找：?q=" + weibo) && t.Contains("Posts of s.weibo.com"), pages);
+        Assert.AreEqual((requests == 3 ? "已按关键词原样搜索。\r\n" : "") + "已总结 2 个栏目。", ask.StatusText.Text);
+        Assert.AreEqual(requests == 3, ask.MakeWordsButton.IsVisible);
+        Assert.IsTrue(ask.TrendsButton.IsVisible);
+        await Picture(place.App, "assistant-go");
+    });
+
+    /// <summary>Whatever goes wrong with the words, the platforms are searched, and the user knows with what.</summary>
+    [TestMethod]
+    [DataRow("fails", "对方的服务出错或太忙")]
+    [DataRow("other form", "")]
+    [DataRow("slow", "")]
+    [DataRow("no service", "")]
+    public Task Sentence_IsSearchedItselfWithoutKeywords(string how, string reason) => With(async place =>
+    {
+        const string question = "明天会下雨吗？";
+        var (limit, gate) = (AskPage.WordsLimit, new TaskCompletionSource());
+        try
+        {
+            place.Service.Answer = r => !AssistantRuleTests.IsWords(r) ? Answer(r) : how == "fails" ? (503, "", null) : AssistantRuleTests.Reply("天气，下雨");
+            if (how == "slow")
+            {
+                AskPage.WordsLimit = TimeSpan.FromMilliseconds(300);
+                place.Service.Gate = gate.Task;
+            }
+            Open(place);
+            place.Ask.QuestionBox.Text = question;
+            await place.Ask.SearchAsync();
+            await Shows(place, question, question);
+            StringAssert.Contains(place.Ask.StatusText.Text, "直接用原文搜索。");
+            StringAssert.Contains(place.Ask.StatusText.Text, reason);
+            StringAssert.Contains(place.Ask.StatusText.Text, "已在 2 个栏目中打开搜索页。");
+            Assert.AreEqual("", place.Ask.WordsBox.Text);
+            gate.SetResult();
+            await place.Ask.GoAsync();
+            if (how == "no service")
+            {
+                Assert.EndsWith("还没有可用的 AI 接口，请先设置密钥和模型。", place.Ask.StatusText.Text);
+                Assert.IsEmpty(place.Requests);
+                return;
+            }
+            Assert.EndsWith("已总结 2 个栏目。", place.Ask.StatusText.Text);
+            if (how != "slow") Assert.StartsWith("没能把问题转成关键词", place.Ask.StatusText.Text, "still said at the end");
+            Assert.DoesNotContain("下雨", File.ReadAllText(place.App.Services.Log.CurrentFile));
+        }
+        finally
+        {
+            AskPage.WordsLimit = limit;
+        }
+    }, hasService: how != "no service");
+
+    [TestMethod]
+    public Task Stop_WhileKeywordsAreMadeSearchesNothing() => With(async place =>
+    {
+        var gate = new TaskCompletionSource();
+        place.Service.Gate = gate.Task;
+        Open(place);
+        place.Ask.QuestionBox.Text = "明天会下雨吗？";
+        var run = place.Ask.GoAsync();
+        await Ui.Until(() => place.Requests.Length == 1, "request");
+        Assert.AreEqual("正在把问题转成关键词…", place.Ask.StatusText.Text);
+        Assert.IsFalse(place.Ask.GoButton.IsEnabled || place.Ask.SearchButton.IsEnabled);
+        Ui.Click(place.Ask.StopButton);
+        await run.WaitAsync(TimeSpan.FromSeconds(5));
+        gate.SetResult();
+        Assert.AreEqual("已停止。", place.Ask.StatusText.Text);
+        Assert.IsTrue(place.Ask.GoButton.IsEnabled);
+        Assert.AreEqual("https://x.com/home", place.App.Deck.Views[1].CurrentUrl);
+    });
+
+    /// <summary>Some platforms ask visitors to sign in at the address of the search. That must not count as an answer.</summary>
+    [TestMethod]
+    public Task PagesThatOnlyAskToSignIn_AreLeftOut() => With(async place =>
+    {
+        Open(place);
+        await place.App.Ready(place.App.Deck.Views[1]);
+        await place.App.Ready(place.App.Deck.Views[2]);
+        await place.App.Js(place.App.Deck.Views[1], "document.body.textContent = 'Not Found'");
+        await place.App.Js(place.App.Deck.Views[2], "document.body.innerHTML = '<p>请登录</p><input type=password value=geheim>'");
+        place.Ask.QuestionBox.Text = "天气";
+        await place.Ask.SummarizeAsync();
+        Assert.IsTrue(place.Ask.Answers.All(a => a.State.StartsWith("正在显示登录页")));
+        Assert.StartsWith("已总结 0 个栏目，另有 2 个没有总结", place.Ask.StatusText.Text);
+        Assert.IsEmpty(place.Requests);
+    });
+
+    /// <summary>With many columns the buttons used to be below the edge of the window.</summary>
+    [TestMethod]
+    [DataRow("zh-CN")]
+    [DataRow("en-US")]
+    public Task Buttons_StayInSight(string language) => With(place =>
+    {
+        Preferences.Of(place.App.Services).SetLanguage(language);
+        Open(place);
+        (place.App.Window.Width, place.App.Window.Height) = (1000, 520);
+        place.App.Window.UpdateLayout();
+        Assert.IsGreaterThan(100, place.Ask.Scroll.ScrollableHeight);
+        foreach (var button in new[] { place.Ask.GoButton, place.Ask.SearchButton, place.Ask.SummarizeButton })
+            Assert.IsTrue(new Rect(place.Ask.RenderSize).Contains(button.TransformToAncestor(place.Ask).TransformBounds(new Rect(button.RenderSize))), button.Name);
+        return Picture(place.App, "assistant-many-" + language);
+    }, true, [.. Enumerable.Range(1, 12).Select(i => ("x", "主号", "https://x.com/" + i))]);
 
     private static readonly (string, (string, string, string)[]) First = ("我的平台", [("x", "主号", "https://x.com/home"), ("wechat", "主号", "https://wx.qq.com/")]);
 
@@ -292,17 +544,17 @@ public sealed class AssistantTests
         await Picture(app, "assistant-ask-sources");
 
         ask.QuestionBox.Text = "天气";
-        ask.Search();
-        Assert.StartsWith("已在 2 个栏目中打开搜索页。", ask.StatusText.Text);
+        await ask.SearchAsync();
+        Assert.StartsWith("已按关键词原样搜索。\r\n已在 2 个栏目中打开搜索页。", ask.StatusText.Text);
         var other = app.Window.Decks.All.Single(d => d != app.Deck);
         await ask.SummarizeAsync(); // at once, without waiting for the search pages
         CollectionAssert.AreEqual(new[] { "综合结论", "X · 主号（我的平台）", "微博 · 主号（检索）" }, ask.Answers.Select(a => a.Title).ToArray());
         Assert.IsTrue(ask.Answers.All(a => a.HasText));
-        var weibo = AssistantRuleTests.Asked(place.Service.Requests.Single(r => r.Body.Contains("Page s.weibo.com"))).Text;
+        var weibo = AssistantRuleTests.Asked(place.Requests.Single(r => r.Body.Contains("Page s.weibo.com"))).Text;
         StringAssert.Contains(weibo, "找：?q=天气");
         StringAssert.Contains(weibo, "Posts of s.weibo.com", "posts that are loaded only when they are drawn");
         CollectionAssert.AreEqual(new[] { true, false, false }, other.Views.Select(v => v.Web is not null).ToArray(), "what was not chosen stays closed");
-        Assert.DoesNotContain(r => r.Body.Contains("wx.qq.com"), place.Service.Requests);
+        Assert.DoesNotContain(r => r.Body.Contains("wx.qq.com"), place.Requests);
 
         // Now everything. What cannot be read is named.
         Ui.Click(ask.AllBox);
@@ -313,7 +565,7 @@ public sealed class AssistantTests
         Assert.AreEqual(("nowhere.invalid · 甲（检索）", true), (missing.Title, missing.IsProblem));
         Assert.StartsWith("网页打不开", missing.State);
         Assert.AreEqual("已总结 4 个栏目，另有 1 个没有总结：nowhere.invalid · 甲（检索）。原因见下面对应的栏目。", ask.StatusText.Text);
-        Assert.DoesNotContain(r => r.Body.Contains("检索"), place.Service.Requests, "names of workspaces are not sent");
+        Assert.DoesNotContain(r => r.Body.Contains("检索"), place.Requests, "names of workspaces are not sent");
         await Picture(app, "assistant-ask-all");
         Ui.Click(ask.CopyButton);
         StringAssert.Contains(app.System.Copied.Single(), "nowhere.invalid · 甲（检索）\r\n网页打不开");
@@ -345,7 +597,7 @@ public sealed class AssistantTests
             foreach (var row in ask.Rows) row.IsChecked = row.Title.StartsWith("X");
             ask.QuestionBox.Text = "天气";
 
-            ask.Search();
+            await ask.SearchAsync();
             Assert.IsFalse(x.IsPaused);
             Assert.AreEqual((Visibility.Visible, DeckView.OutOfSight), (deck.Visibility, deck.Margin.Left), "drawn, but outside the window");
             Assert.IsTrue(deck.InBackground && x.Web!.CoreWebView2.IsMuted);
@@ -373,7 +625,7 @@ public sealed class AssistantTests
         app.Window.UpdateLayout();
         foreach (var row in ask.Rows) row.IsChecked = row.Workspace == "检索";
         ask.QuestionBox.Text = "天气";
-        ask.Search();
+        await ask.SearchAsync();
         await ask.SummarizeAsync();
         StringAssert.Contains(Sent(place), "Posts of s.weibo.com");
         Assert.StartsWith("https://s.weibo.com/", second.Deck.Views.Single().CurrentUrl);
@@ -393,7 +645,7 @@ public sealed class AssistantTests
         Assert.AreEqual(Visibility.Hidden, last.Visibility);
         foreach (var row in ask.Rows) row.IsChecked = row.ColumnId == last.Column.Id;
         ask.QuestionBox.Text = "天气";
-        ask.Search();
+        await ask.SearchAsync();
         await ask.SummarizeAsync();
         StringAssert.Contains(Sent(place), "Posts of s.weibo.com");
         await Ui.Until(() => last.Visibility == Visibility.Hidden, "hidden again");
@@ -429,7 +681,7 @@ public sealed class AssistantTests
         await ask.SummarizeAsync();
         Assert.StartsWith("正在显示登录页", ask.Answers.Single().State);
         Assert.IsTrue(ask.Answers.Single().IsProblem);
-        Assert.IsEmpty(place.Service.Requests);
+        Assert.IsEmpty(place.Requests);
         Assert.IsFalse(ask.After.IsVisible);
 
         // The choice stays while the list is made again.
@@ -463,14 +715,14 @@ public sealed class AssistantTests
         place.App.Window.UpdateLayout();
         place.Ask.QuestionBox.Text = "问题";
         var run = place.Ask.SummarizeAsync();
-        await Ui.Until(() => place.Service.Requests.Length == 2, "requests");
+        await Ui.Until(() => place.Requests.Length == 2, "requests");
         Assert.IsFalse(place.Ask.SummarizeButton.IsEnabled);
         Ui.Click(place.Ask.StopButton);
         await run.WaitAsync(TimeSpan.FromSeconds(5));
         gate.SetResult();
         Assert.IsTrue(place.Ask.Answers.All(a => a.State == "已停止。"));
         Assert.IsTrue(place.Ask.SummarizeButton.IsEnabled && !place.Ask.StopButton.IsVisible);
-        Assert.HasCount(2, place.Service.Requests);
+        Assert.HasCount(2, place.Requests);
     });
 
     [TestMethod]
@@ -485,14 +737,14 @@ public sealed class AssistantTests
             await ask.SummarizeAsync();
             Assert.AreEqual(text, ask.StatusText.Text);
         }
-        await Expect("请先输入问题。");
-        ask.Search();
-        Assert.AreEqual("请先输入问题。", ask.StatusText.Text);
+        await Expect("请先输入问题或关键词。");
+        await ask.SearchAsync();
+        Assert.AreEqual("请先输入问题或关键词。", ask.StatusText.Text);
         ask.QuestionBox.Text = "问题";
         await Expect("还没有可用的 AI 接口，请先设置密钥和模型。");
         foreach (var row in ask.Rows) row.IsChecked = false;
         await Expect("请至少勾选一个栏目。");
-        ask.Search();
+        await ask.SearchAsync();
         Assert.StartsWith("勾选的栏目都不能搜索", ask.StatusText.Text);
         ask.Rows[0].IsChecked = true;
         await Expect("还没有可用的 AI 接口，请先设置密钥和模型。");
@@ -508,9 +760,9 @@ public sealed class AssistantTests
         Assert.AreEqual(("", Visibility.Collapsed), (ask.StatusText.Text, ask.StatusText.Visibility), "the message goes away by itself");
         Assert.AreEqual(("", Visibility.Collapsed), (place.Translate.StatusText.Text, place.Translate.StatusText.Visibility));
         ask.QuestionBox.Text = "";
-        await Expect("请先输入问题。");
+        await Expect("请先输入问题或关键词。");
         SetUp(place.App.Services, place.Service, "openai");
-        Assert.AreEqual("请先输入问题。", ask.StatusText.Text, "other messages stay");
+        Assert.AreEqual("请先输入问题或关键词。", ask.StatusText.Text, "other messages stay");
         await place.Translate.TranslateAsync(explain: true);
         Assert.HasCount(4, place.Translate.Answers);
     }, hasService: false);
@@ -554,7 +806,7 @@ public sealed class AssistantTests
         place.Ask.QuestionBox.Text = "Rain?";
         await place.Ask.SummarizeAsync();
         Assert.AreEqual("Overall answer", place.Ask.Answers[0].Title);
-        StringAssert.Contains(AssistantRuleTests.Asked(place.Service.Requests[^1]).Instructions, "Answer in English");
+        StringAssert.Contains(AssistantRuleTests.Asked(place.Requests[^1]).Instructions, "Answer in English");
         await Picture(app, "assistant-ask-dark");
     });
 
@@ -581,7 +833,7 @@ public sealed class AssistantTests
         place.App.Window.UpdateLayout();
         place.Ask.QuestionBox.Text = "问题";
         var run = place.Ask.SummarizeAsync();
-        await Ui.Until(() => place.Service.Requests.Length > 0, "request");
+        await Ui.Until(() => place.Requests.Length > 0, "request");
         place.App.Window.Close();
         await run.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.IsFalse(File.Exists(place.App.Services.Log.CurrentFile));

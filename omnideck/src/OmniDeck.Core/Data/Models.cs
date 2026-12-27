@@ -11,7 +11,14 @@ public sealed record Account(long Id, string Site, string Name, string Profile)
 
 public sealed record Workspace(
     long Id, string Name, int Sort, string Layout, double MainRatio,
-    long? ActiveColumnId, long? MaximizedColumnId, int ScrollIndex);
+    long? ActiveColumnId, long? MaximizedColumnId, int ScrollIndex)
+{
+    /// <summary>Share of the upper page where two stand one above the other.</summary>
+    public double RowRatio { get; init; } = 0.5;
+
+    /// <summary>Share of the left half of the "grid" layout.</summary>
+    public double GridRatio { get; init; } = 0.5;
+}
 
 public sealed record DeckColumn(
     long Id, long WorkspaceId, long AccountId, string HomeUrl, int Sort,

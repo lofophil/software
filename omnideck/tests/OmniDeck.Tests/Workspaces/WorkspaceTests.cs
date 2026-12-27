@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
 using OmniDeck.App.Columns;
 using OmniDeck.App.Shell;
@@ -12,7 +13,9 @@ using OmniDeck.App.Workspaces;
 using OmniDeck.Core.Accounts;
 using OmniDeck.Core.Data;
 using OmniDeck.Core.Workspaces;
+using OmniDeck.Tests.Assistant;
 using OmniDeck.Tests.Columns;
+using OmniDeck.Tests.Settings;
 using LayoutKind = OmniDeck.Core.Workspaces.LayoutKind;
 
 namespace OmniDeck.Tests.Workspaces;
@@ -28,8 +31,13 @@ internal static class Native
         return new PixelRect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
     }
 
+    /// <summary>What Windows says, whatever the window itself believes.</summary>
+    public static bool IsShown(Window window) => IsWindowVisible(new WindowInteropHelper(window).Handle);
+
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+
     [StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct Edges { public int Left, Top, Right, Bottom; }
+    private struct Edges{ public int Left, Top, Right, Bottom; }
 
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint flags);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Edges rect);
@@ -137,6 +145,35 @@ public sealed class WorkspaceTests
         deck.SetLayout(LayoutKind.Columns);
         Assert.IsNull(deck.Maximized, "choosing a layout ends the maximised state");
         return Task.CompletedTask;
+    });
+
+    /// <summary>The lines between the pages belong to their workspace. They stay where they are when it goes to the background or to another window.</summary>
+    [TestMethod]
+    public Task Split_StaysWithItsWorkspace() => With([.. ThreeColumns, (SiteB, "乙", TestApp.B)], async (app, manager, second) =>
+    {
+        var (first, deck) = (app.Deck.WorkspaceId, app.Deck);
+        deck.SetLayout(LayoutKind.Grid);
+        deck.SetSplit(new DeckSplit(0.7, 0.4));
+
+        await manager.ShowAsync(second, app.Window);
+        await app.Ready(app.Deck.Views[0]);
+        Assert.AreEqual((0.5, 0.5), (app.Deck.Split.Rows, app.Deck.Split.Columns));
+        app.Deck.SetLayout(LayoutKind.Grid);
+        app.Deck.SetSplit(new DeckSplit(0.2, 0.8));
+        await Ui.Until(() => deck.Views.All(v => v.IsPaused), "paused");
+        app.Window.Height += 60; // also changes the size of the workspace in the background
+        app.Window.UpdateLayout();
+        await Task.Delay(300);
+        Assert.IsTrue(deck.Views.All(v => v.IsPaused));
+
+        var window = await manager.OpenInNewWindowAsync(first, app.Window);
+        window.UpdateLayout();
+        Assert.AreSame(deck, window.Deck);
+        Assert.AreEqual(0.7, deck.Views[0].Height / (deck.Views[0].Height + deck.Views[1].Height), 0.01);
+        Assert.AreEqual(0.4, deck.Views[0].Width / (deck.Views[0].Width + deck.Views[2].Width), 0.01);
+        await Ui.Until(() => deck.Views.All(v => !v.IsPaused), "running again");
+        foreach (var view in deck.Views) Assert.AreEqual(1, await app.Loads(view));
+        CollectionAssert.AreEqual(new[] { (0.7, 0.4), (0.2, 0.8) }, manager.Store.All().ConvertAll(w => (w.RowRatio, w.GridRatio)));
     });
 
     // ---- AC5: workspaces ----
@@ -316,6 +353,9 @@ public sealed class WorkspaceTests
         var (deck, other) = (app.Deck, manager.Windows[1]);
         Assert.AreEqual(LayoutKind.Main, deck.Layout);
         Assert.AreEqual(0.6, deck.MainRatio);
+        Assert.AreEqual((0.7, 0.4), (deck.Split.Rows, deck.Split.Columns));
+        Assert.AreEqual(0.7, deck.Views[1].Height / (deck.Views[1].Height + deck.Views[2].Height), 0.01);
+        Assert.AreEqual((0.3, 0.6), (other.Deck.Split.Rows, other.Deck.Split.Columns));
         CollectionAssert.AreEqual(new[] { "b.omnideck.test 甲 400 1", "a.omnideck.test 甲 520 1", "a.omnideck.test 乙 400 0.8" },
             deck.Views.Select(v => FormattableString.Invariant($"{v.Account.Site} {v.Account.Name} {v.Column.Width} {v.Column.Zoom}")).ToArray());
         Assert.AreEqual(0.8, deck.Views[2].Web!.ZoomFactor, 0.001);
@@ -397,6 +437,100 @@ public sealed class WorkspaceTests
         }
         Assert.AreEqual(new PixelRect(300, 200, 900, 600), Native.Bounds(app.Window));
         await app.CloseAsync();
+    });
+
+    /// <summary>A side panel in a window of its own can be lost with its screen just like a main window.</summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public Task Restore_PanelWindowComesBackWhenItsScreenIsGone(bool maximized) => With(ThreeColumns, async (app, manager, _) =>
+    {
+        var dock = app.Window.Assistant;
+        dock.Show();
+        dock.Move(toOwnWindow: true);
+        var own = dock.OwnWindow!;
+        var screens = WindowPlacer.Screens();
+        var elsewhere = new ScreenArea(new PixelRect(300, 200, 900, 600), true);
+        Native.Move(own, new PixelRect(0, 0, 1000, 700));
+        if (maximized) own.WindowState = WindowState.Maximized;
+        try
+        {
+            WindowPlacer.Screens = () => [elsewhere];
+            manager.CheckScreens();
+            if (maximized) own.WindowState = WindowState.Normal;
+            await Ui.Until(() => Native.Bounds(own) == new PixelRect(300, 200, 900, 600), "back in view", 5);
+
+            // One that can still be reached stays where the user has put it.
+            Native.Move(own, new PixelRect(700, 500, 900, 600));
+            manager.CheckScreens();
+            Assert.AreEqual(new PixelRect(700, 500, 900, 600), Native.Bounds(own));
+        }
+        finally
+        {
+            WindowPlacer.Screens = () => screens;
+        }
+        Assert.IsTrue(dock.IsDetached);
+    });
+
+    /// <summary>The further windows of the last session open behind the first one. Later they are windows like any other, also after the notification area.</summary>
+    [TestMethod]
+    public Task Restore_SecondWindowCanBeHiddenAndShownWhileMaximised() => Ui.Run(async () =>
+    {
+        var folder = Seed(ThreeColumns);
+        using (var db = Database.Open(new DataPaths(folder).Database))
+        {
+            var store = new WorkspaceStore(db);
+            store.AddWindow(store.All()[0].Id, new PixelRect(30, 20, 1200, 720), false);
+            store.AddWindow(store.All()[1].Id, new PixelRect(80, 60, 1000, 700), true);
+        }
+        var (app, manager) = await Reopen(folder);
+        var window = manager.Windows[1];
+        Assert.AreEqual(WindowState.Maximized, window.WindowState);
+        window.Hide();
+        window.BringForward();
+        Assert.IsTrue(Native.IsShown(window));
+        Assert.AreEqual(WindowState.Maximized, window.WindowState);
+        await CloseAsync(app);
+    });
+
+    /// <summary>While only the icon in the notification area is left, a change of the screens must not bring the windows up.</summary>
+    [TestMethod]
+    [DataRow(WindowState.Normal)]
+    [DataRow(WindowState.Maximized)]
+    public Task Restore_HiddenWindowsStayHiddenAndComeBackInView(WindowState state) => With(ThreeColumns, async (app, manager, _) =>
+    {
+        var dock = app.Window.Assistant;
+        dock.Show();
+        dock.Move(toOwnWindow: true);
+        Window[] both = [app.Window, dock.OwnWindow!];
+        foreach (var window in both)
+        {
+            Native.Move(window, new PixelRect(0, 0, 1000, 700));
+            window.WindowState = state;
+            window.ShowActivated = true; // as in the program; WPF refuses to show a maximised window without
+        }
+        var screens = WindowPlacer.Screens();
+        app.Window.Hide(); // takes the panel along
+        try
+        {
+            WindowPlacer.Screens = () => [new ScreenArea(new PixelRect(300, 200, 900, 600), true)];
+            manager.CheckScreens();
+            await Task.Delay(200);
+            Assert.IsFalse(both.Any(Native.IsShown));
+            app.Window.Show();
+            Assert.IsTrue(both.All(Native.IsShown));
+            foreach (var window in both)
+            {
+                await Ui.Until(() => window.WindowState == state, "state", 5);
+                await Task.Delay(200);
+                window.WindowState = WindowState.Normal;
+                await Ui.Until(() => Native.Bounds(window) == new PixelRect(300, 200, 900, 600), $"{window.GetType().Name} back in view", 5);
+            }
+        }
+        finally
+        {
+            WindowPlacer.Screens = () => screens;
+        }
     });
 
     // ---- AC7: failures ----
@@ -547,6 +681,46 @@ public sealed class WorkspaceTests
         Assert.AreEqual(Texts.Get(hint), ((TextBlock)Message(view).FindName("HintText")).Text);
     });
 
+    /// <summary>Pages can be dragged down to a small height. Without its button a failed column could not be brought back there.</summary>
+    [TestMethod]
+    [DataRow("zh-CN")]
+    [DataRow("en-US")]
+    public Task Failure_ButtonsStayInTheLowestColumn(string language) => With([.. ThreeColumns, (SiteB, "乙", TestApp.B)], (app, _, _) =>
+    {
+        try
+        {
+            Texts.Apply(language);
+            var (deck, view, reloads) = (app.Deck, app.Deck.Views[0], 0);
+            deck.SetLayout(LayoutKind.Grid);
+            foreach (var hint in new[] { "Failure.NoServer", "Failure.Certificate" /* the longest */ })
+            {
+                view.ShowMessage(new FailureView("Failure.CannotOpen", hint, () => reloads++, () => { }));
+                foreach (var columns in new[] { 0.5, 0 })
+                    foreach (var rows in new[] { 0.5, 0.4, 0.3, 0 })
+                    {
+                        deck.SetSplit(new DeckSplit(rows, columns));
+                        app.Window.UpdateLayout();
+                        Shots.Save(app.Window, $"failure-{language}-{hint}-{view.Width:0}x{view.Height:0}");
+                        var (name, message) = ($"{hint} {view.Width:0}×{view.Height:0}", Message(view));
+                        foreach (var part in new[] { "ReloadButton", "ExternalButton", "TitleText" }.Select(n => (FrameworkElement)message.FindName(n)))
+                            foreach (var corner in new[] { new Point(2, 2), new Point(part.ActualWidth - 2, part.ActualHeight - 2) })
+                            {
+                                var at = part.TranslatePoint(corner, view);
+                                Assert.IsTrue(at.X > 0 && at.Y > 36 && at.X < view.ActualWidth && at.Y < view.ActualHeight, $"{name}: {part.Name} at {at}");
+                            }
+                    }
+            }
+            Assert.AreEqual((DeckColumn.MinWidth, DeckSplit.MinHeight), (Math.Round(view.Width), Math.Round(view.Height)));
+            Ui.Click((Button)Message(view).FindName("ReloadButton"));
+            Assert.AreEqual(1, reloads);
+        }
+        finally
+        {
+            Texts.Apply("zh-CN");
+        }
+        return Task.CompletedTask;
+    });
+
     [TestMethod]
     public Task LoadError_NotShownForADownload() => With([(SiteA, "甲", TestApp.A)], async (app, _, _) =>
     {
@@ -614,7 +788,15 @@ public sealed class WorkspaceTests
                     return;
                 }
                 // The browser also opens connections in reserve, which never ask for anything.
-                if (await stream.ReadAsync(new byte[4096]) == 0) return;
+                var asked = new byte[4096];
+                if (await stream.ReadAsync(asked) == 0) return;
+                if (asked.AsSpan().StartsWith("GET /before "u8))
+                {
+                    await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 34\r\nConnection: close\r\n\r\n<!doctype html><p>The page before."u8.ToArray());
+                    client.Close();
+                    return;
+                }
+                if (asked.AsSpan().StartsWith("GET /favicon.ico "u8)) return;
                 if (kind == Kind.StopsHalfway)
                     await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 100000\r\nCache-Control: no-store\r\n\r\n<!doctype html><p>slow"u8.ToArray());
                 if (kind == Kind.SendsAFile)
@@ -793,6 +975,154 @@ public sealed class WorkspaceTests
         await Ui.Until(async () => await app.Js(view, "answers.join()") == "\"done\"", "answer");
         Assert.StartsWith("jia|", await app.Who(view));
         Assert.AreEqual(1, await app.Loads(view));
+    });
+
+    // ---- A wide side panel ----
+
+    private sealed class WideDock(MainWindow window, Border panel) : SideDock<Border>(window, panel, 900, "Icon.Zoom", "Add.Title");
+
+    /// <summary>A diagram needs a wide panel, which leaves little room for the columns. They come back exactly as they were.</summary>
+    [TestMethod]
+    [DataRow(LayoutKind.Main)]
+    [DataRow(LayoutKind.Grid)]
+    public Task WidePanel_StackedLayoutsMakeRoomAndComeBack(LayoutKind kind) => With([.. ThreeColumns, .. ThreeColumns], async (app, manager, _) =>
+    {
+        var (window, deck) = (app.Window, app.Deck);
+        var dock = new WideDock(window, new Border());
+        window.Width = 1400;
+        deck.SetLayout(kind);
+        deck.SetMainRatio(0.6);
+        deck.SetSplit(new DeckSplit(0.7, 0.4));
+        deck.SetCurrent(deck.Views[4]);
+        window.UpdateLayout();
+        deck.ScrollTo(1);
+        foreach (var view in deck.Views) await app.Js(view, "text.value='草稿'");
+        Rect PlaceOf(FrameworkElement e) => e.TransformToAncestor(window).TransformBounds(new Rect(e.RenderSize));
+        Rect[] Places() => [.. deck.Views.Select(v => v.IsVisible ? PlaceOf(v) : Rect.Empty)];
+        window.UpdateLayout();
+        var (places, saved) = (Places(), manager.Store.All()[0]);
+
+        for (var i = 0; i < 3; i++)
+        {
+            dock.Show();
+            window.UpdateLayout();
+            Assert.AreEqual(900, dock.Panel.ActualWidth, 1);
+            var shown = Places().Where(r => !r.IsEmpty).ToList();
+            Assert.IsGreaterThan(1, shown.Count);
+            if (i == 0) Console.WriteLine($"{kind}: {string.Join(", ", shown.Select(r => $"{r.Width:0}×{r.Height:0}"))}");
+            foreach (var place in shown)
+            {
+                Assert.IsGreaterThanOrEqualTo(PlaceOf(dock.Panel).Right, place.Left, "a page would cover the panel");
+                Assert.IsLessThanOrEqualTo(window.ActualWidth, place.Right);
+            }
+            dock.Show(false);
+            window.UpdateLayout();
+            CollectionAssert.AreEqual(places, Places());
+        }
+        Assert.AreEqual(saved, manager.Store.All()[0], "layout, ratio, scrolling and current column");
+        foreach (var view in deck.Views)
+        {
+            Assert.AreEqual(1, await app.Loads(view));
+            Assert.AreEqual("\"草稿\"", await app.Js(view, "text.value"));
+        }
+    });
+
+    /// <summary>The panel changes the size of every workspace of the window, also of those nobody sees. That must not wake their pages.</summary>
+    [TestMethod]
+    public Task WidePanel_StaysOpenWhileSwitchingAndWakesNoPausedPage() => With(ThreeColumns, async (app, manager, second) =>
+    {
+        var (window, deck) = (app.Window, app.Deck);
+        var dock = new WideDock(window, new Border());
+        window.Width = 1400;
+        await manager.ShowAsync(second, window);
+        await Ui.Until(() => deck.Views.All(v => v.IsPaused), "paused");
+        for (var i = 0; i < 3; i++)
+        {
+            dock.Toggle();
+            window.UpdateLayout();
+            await Task.Delay(300);
+            Assert.IsTrue(deck.Views.All(v => v.IsPaused));
+        }
+        Assert.IsTrue(dock.IsOpen);
+
+        await manager.ShowNumberAsync(1, window);
+        Assert.IsTrue(dock.IsOpen);
+        window.UpdateLayout();
+        Assert.IsGreaterThanOrEqualTo(dock.Panel.TranslatePoint(new Point(dock.Panel.ActualWidth, 0), window).X, deck.TranslatePoint(new Point(), window).X);
+        await Ui.Until(() => !deck.Views[0].IsPaused, "running again");
+        foreach (var view in deck.Views) Assert.AreEqual(1, await app.Loads(view));
+    });
+
+    // ---- Reading a page for the assistant ----
+
+    /// <summary>
+    /// While a new page does not answer, the browser goes on showing the page before. Its words must not be summarised as if they
+    /// were the new page. This relies on the browser, which answers no script until the new page begins, so the first case takes
+    /// over 20 seconds. A page of which a part has arrived is read as far as it has come.
+    /// </summary>
+    [TestMethod]
+    [DataRow(BadServer.Kind.Silent, false)]
+    [DataRow(BadServer.Kind.StopsHalfway, true)]
+    public Task Reading_NeverTakesThePageBeforeForTheNewOne(BadServer.Kind kind, bool isRead) => With([(SiteA, "甲", TestApp.A)], async (app, _, _) =>
+    {
+        var limit = ColumnView.ArriveLimit;
+        using var service = new FakeAiService { Answer = AssistantTests.Answer };
+        using var slow = new BadServer(kind);
+        try
+        {
+            ColumnView.ArriveLimit = TimeSpan.FromSeconds(2);
+            AssistantTests.SetUp(app.Services, service, "openai");
+            var (view, ask) = (app.Deck.Views[0], app.Window.Assistant.Panel.Ask);
+            app.Window.Assistant.Show();
+            app.Window.UpdateLayout();
+            foreach (var row in ask.Rows) row.IsChecked = row.ColumnId == view.Column.Id;
+            ask.QuestionBox.Text = "问题";
+
+            view.Visit(slow.Address + "before"); // the same site, as when a platform opens its search page
+            await Ui.Until(async () => await app.Js(view, "document.body.innerText") == "\"The page before.\"", "page before");
+            view.Visit(slow.Address);
+            await Ui.Until(() => slow.Requests > 0, "request to the slow server");
+            await ask.SummarizeAsync();
+            var answer = ask.Answers.Single();
+            Assert.AreEqual((isRead, !isRead), (answer.HasText, answer.IsProblem), answer.State);
+            if (isRead) Assert.Contains("\nslow\n", AssistantRuleTests.Asked(service.Requests.Single(r => !AssistantRuleTests.IsMap(r))).Text);
+            else Assert.IsEmpty(service.Requests, "nothing is sent");
+
+            view.Visit(TestApp.B); // the next page is read as usual
+            await ask.SummarizeAsync();
+            Assert.IsTrue(ask.Answers.Single().HasText);
+        }
+        finally
+        {
+            ColumnView.ArriveLimit = limit;
+        }
+    });
+
+    /// <summary>With the assistant in a window of its own, the main window may be minimised meanwhile. Its pages must still load and be read.</summary>
+    [TestMethod]
+    public Task Reading_WorksWhileTheMainWindowIsMinimised() => AssistantTests.With(async place =>
+    {
+        var (app, ask) = (place.App, place.Ask);
+        app.Window.Assistant.Show();
+        app.Window.Assistant.Move(toOwnWindow: true);
+        app.Window.Assistant.OwnWindow!.UpdateLayout();
+        var x = app.Deck.Views[1];
+        foreach (var row in ask.Rows) row.IsChecked = row.ColumnId == x.Column.Id;
+        ask.QuestionBox.Text = "天气";
+        app.Window.WindowState = WindowState.Minimized;
+        Assert.IsTrue(app.Window.Assistant.OwnWindow.IsVisible);
+        await Ui.Until(() => x.IsPaused, "paused");
+
+        await ask.SearchAsync();
+        await ask.SummarizeAsync();
+        var sent = AssistantRuleTests.Asked(place.Requests.Single()).Text;
+        Assert.Contains("Page x.com/search", sent);
+        Assert.Contains("Posts of x.com", sent, "posts that are loaded only when they are drawn");
+        await Ui.Until(() => x.IsPaused, "paused again", 20);
+        Assert.AreEqual(WindowState.Minimized, app.Window.WindowState);
+        app.Window.WindowState = WindowState.Normal;
+        await Ui.Until(() => !x.IsPaused, "running again");
+        Assert.AreEqual(Visibility.Visible, x.Visibility);
     });
 
     // ---- All platforms in one workspace ----

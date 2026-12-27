@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using OmniDeck.App.Columns;
 using OmniDeck.App.Workspaces;
 using OmniDeck.Core.Workspaces;
 using OmniDeck.Tests.Columns;
@@ -28,12 +29,14 @@ internal static class CrashHost
         deck.Move(deck.Views[2], 0);
         deck.SetLayout(LayoutKind.Main);
         deck.SetMainRatio(0.6);
+        deck.SetSplit(new DeckSplit(0.7, 0.4));
         deck.SetCurrent(deck.Views[1]);
 
         var second = manager.Store.Create("影像");
         var window = await manager.OpenInNewWindowAsync(second, app.Window);
         await window.Deck.AddAsync(deck.Views[0].Account, new Uri(TestApp.B));
         window.Deck.SetLayout(LayoutKind.Grid);
+        window.Deck.SetSplit(new DeckSplit(0.3, 0.6));
 
         Native.Move(app.Window, FirstBounds);
         Native.Move(window, SecondBounds);

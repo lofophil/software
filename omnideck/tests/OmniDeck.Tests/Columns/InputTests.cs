@@ -14,6 +14,17 @@ namespace OmniDeck.Tests.Columns;
 [TestCategory("Input")]
 public sealed class InputTests
 {
+    /// <summary>With OMNIDECK_IDLE_SECONDS set, nothing here takes the mouse away from somebody who has used it within that time.</summary>
+    [ClassInitialize]
+    public static void NobodyIsWorking(TestContext _)
+    {
+        if (!int.TryParse(Environment.GetEnvironmentVariable("OMNIDECK_IDLE_SECONDS"), out var wanted)) return;
+        var last = new LastInput { Size = Marshal.SizeOf<LastInput>() };
+        Assert.IsTrue(GetLastInputInfo(ref last));
+        var idle = unchecked((uint)Environment.TickCount - last.Time) / 1000;
+        if (idle < wanted) Assert.Inconclusive($"Somebody used the computer {idle} s ago.");
+    }
+
     private static Task With(Func<TestApp, Task> test) => Ui.Run(async () =>
     {
         var folder = TestApp.NewFolder();
@@ -91,6 +102,56 @@ public sealed class InputTests
         await Drag(app, edge, new Point(edge.X + 120 * scale, edge.Y));
         Assert.AreEqual(520, a.Width, 2);
         Assert.AreEqual(a.Width, app.Services.Columns.Column(a.Column.Id)!.Width, 0.01);
+    });
+
+    /// <summary>In "main" and "grid" the line between upper and lower pages moves up and down, in "grid" the middle one also left and right.</summary>
+    [TestMethod]
+    [DataRow(OmniDeck.Core.Workspaces.LayoutKind.Main)]
+    [DataRow(OmniDeck.Core.Workspaces.LayoutKind.Grid)]
+    public Task DragLine_ChangesHeightsAndSavesThem(OmniDeck.Core.Workspaces.LayoutKind layout) => With(async app =>
+    {
+        var deck = app.Deck;
+        deck.SetLayout(layout);
+        app.Window.UpdateLayout();
+        var scale = System.Windows.Media.VisualTreeHelper.GetDpi(app.Window).DpiScaleX;
+        var isGrid = layout == OmniDeck.Core.Workspaces.LayoutKind.Grid;
+        var (upper, lower) = isGrid ? (deck.Views[0], deck.Views[1]) : (deck.Views[1], deck.Views[2]);
+        foreach (var by in new[] { 150, -220 })
+        {
+            var (high, low) = (upper.Height, lower.Height);
+            var line = upper.PointToScreen(new Point(200, upper.ActualHeight + 4));
+            await Drag(app, line, new Point(line.X, line.Y + by * scale));
+            Assert.AreEqual((high + by, low - by), (Math.Round(upper.Height), Math.Round(lower.Height)));
+        }
+        if (isGrid)
+        {
+            var width = upper.Width;
+            var line = upper.PointToScreen(new Point(upper.ActualWidth + 4, 60));
+            await Drag(app, line, new Point(line.X + 100 * scale, line.Y));
+            Assert.AreEqual(width + 100, upper.Width, 2);
+        }
+        var saved = app.Services.Columns.Workspace(deck.WorkspaceId)!;
+        Assert.AreEqual((deck.Split.Rows, deck.Split.Columns), (saved.RowRatio, saved.GridRatio));
+        Assert.AreNotEqual(0.5, saved.RowRatio);
+        foreach (var view in deck.Views) Assert.AreEqual(1, await app.Loads(view));
+    });
+
+    [TestMethod]
+    public Task DragPanelEdge_FollowsTheMouse() => With(async app =>
+    {
+        var (dock, panel) = (app.Window.Assistant, app.Window.Assistant.Panel);
+        app.Window.Width = 1400;
+        dock.Show();
+        app.Window.UpdateLayout();
+        var scale = System.Windows.Media.VisualTreeHelper.GetDpi(app.Window).DpiScaleX;
+        foreach (var by in new[] { 240, -160 })
+        {
+            var width = panel.ActualWidth;
+            var edge = dock.Grip.PointToScreen(new Point(4, 300));
+            await Drag(app, edge, new Point(edge.X + by * scale, edge.Y));
+            Assert.AreEqual(width + by, panel.ActualWidth, 2);
+        }
+        Assert.AreEqual(panel.ActualWidth.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture), app.Services.Db.GetSetting("panel_width.Assistant.Short"));
     });
 
     [TestMethod]
@@ -188,6 +249,10 @@ public sealed class InputTests
     [StructLayout(LayoutKind.Sequential)]
     private struct Int2 { public int X, Y; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LastInput { public int Size; public uint Time; }
+
+    [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LastInput info);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out Int2 at);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint process);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);

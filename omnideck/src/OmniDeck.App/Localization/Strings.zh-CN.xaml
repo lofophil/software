@@ -20,7 +20,7 @@
 
     <s:String x:Key="Settings.Privacy">隐私和数据</s:String>
     <s:String x:Key="Settings.PrivacyPasswords">OmniDeck 不收集平台密码，密码自动保存已关闭。除下面写明的情况外，不上传任何数据。</s:String>
-    <s:String x:Key="Settings.PrivacyAi">AI 接口默认没有设置。设置后，只在你点击总结、翻译或检查时，把问题、所勾选栏目（包括后台工作空间）中的文字或所选的句子发给你选的公司。密钥加密保存在本机。</s:String>
+    <s:String x:Key="Settings.PrivacyAi">AI 接口默认没有设置。设置后，只在你操作时把内容发给你选的公司：用句子提问并搜索时发送问题，用来转成关键词；总结（包括随后生成图表）时发送问题和所勾选栏目（包括后台工作空间）中的文字；翻译时发送所选的句子；检查时发送一句测试问题。密钥加密保存在本机。</s:String>
     <s:String x:Key="Settings.PrivacySmartScreen">恶意网站检查（SmartScreen）已开启，部分网址会发给微软检查。</s:String>
     <s:String x:Key="Settings.PrivacyDiagnostics">网页组件 WebView2 会向微软发送必要的诊断数据，崩溃报告不发送。</s:String>
     <s:String x:Key="Settings.DataPlace">数据位置</s:String>

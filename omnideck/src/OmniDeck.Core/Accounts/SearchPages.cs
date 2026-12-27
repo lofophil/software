@@ -27,7 +27,12 @@ public static class SearchPages
         ["linkedin"] = "https://www.linkedin.com/search/results/content/?keywords=",
     };
 
+    private static readonly HashSet<string> Chinese = ["weibo", "xiaohongshu", "douyin", "bilibili", "zhihu"];
+
     public static bool Has(string site) => Addresses.ContainsKey(site);
+
+    /// <summary>Whether most posts there are in Chinese. Elsewhere Chinese words find little.</summary>
+    public static bool IsChinese(string site) => Chinese.Contains(site);
 
     /// <summary>Null for a site without a known search page, or without words.</summary>
     public static string? For(string site, string words)

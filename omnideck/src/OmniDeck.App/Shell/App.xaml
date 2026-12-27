@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="/OmniDeck;component/Library/Icons.xaml" />
                 <ResourceDictionary Source="/OmniDeck;component/Themes/Controls.xaml" />
                 <ResourceDictionary Source="/OmniDeck;component/Assistant/Answer.xaml" />
+                <ResourceDictionary Source="/OmniDeck;component/Trends/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

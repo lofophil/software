@@ -6,6 +6,7 @@
         <ResourceDictionary Source="/OmniDeck;component/Library/Strings.zh-CN.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Localization/Strings.zh-CN.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Assistant/Strings.zh-CN.xaml" />
+        <ResourceDictionary Source="/OmniDeck;component/Trends/Strings.zh-CN.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <s:String x:Key="Default.Workspace">我的平台</s:String>
     <s:String x:Key="Default.Account">主号</s:String>
@@ -30,6 +31,11 @@
     <s:String x:Key="Common.Close">关闭</s:String>
     <s:String x:Key="Window.Minimize">最小化</s:String>
     <s:String x:Key="Window.Maximize">最大化或还原窗口</s:String>
+
+    <!-- Side panels -->
+    <s:String x:Key="Panel.TakeOut">在单独窗口中打开</s:String>
+    <s:String x:Key="Panel.PutBack">放回主窗口</s:String>
+    <s:String x:Key="Panel.Resize">左右拖动，调整面板宽度</s:String>
 
     <s:String x:Key="Runtime.Title">缺少网页组件 WebView2</s:String>
     <s:String x:Key="Runtime.Body">OmniDeck 用微软的 WebView2 显示网页，这台电脑上没有找到它。请从微软网站下载并安装，然后重新打开 OmniDeck。</s:String>

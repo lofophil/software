@@ -59,6 +59,10 @@ internal static class PageText
     public static async Task<int?> LengthAsync(CoreWebView2 core) =>
         await RunAsync(core, $"String(({PageScript}).trim().length)") is { } length ? int.Parse(length) : null;
 
+    /// <summary>Whether a field for a password can be seen. What is typed there is not read.</summary>
+    public static async Task<bool> AsksForPasswordAsync(CoreWebView2 core) =>
+        await RunAsync(core, "String([...document.querySelectorAll('input[type=password]')].some(e => e.offsetWidth > 0))") == "true";
+
     private static async Task<string?> RunAsync(CoreWebView2 core, string script)
     {
         try

@@ -162,6 +162,86 @@ public sealed class LibraryTests
         Assert.AreEqual("还没点完成", new FavoriteStore(db).All().Single().Note);
     });
 
+    private sealed class DiagramDock(MainWindow window, FrameworkElement panel) : SideDock(window, panel, 900, "Icon.Zoom", "Add.Title");
+
+    /// <summary>Beside a wide panel the current column can be scrolled away or cut off. Its star is then no place for the popup.</summary>
+    [TestMethod]
+    [DataRow(1, false)]
+    [DataRow(2, false)]
+    [DataRow(2, true)]
+    public Task Popup_StaysInTheWindowWhenTheColumnIsOutOfSight(int current, bool inUse) => With(async (app, favorites) =>
+    {
+        var (window, deck, popup) = (app.Window, app.Deck, favorites.Popup);
+        window.Width = 1400;
+        window.UpdateLayout();
+        var view = deck.Views[current];
+        deck.SetCurrent(view);
+        static Rect OnScreen(FrameworkElement element) =>
+            new(element.PointToScreen(new Point()), element.PointToScreen(new Point(element.ActualWidth, element.ActualHeight)));
+        Rect Place()
+        {
+            Assert.IsTrue(popup.IsOpen);
+            return OnScreen((FrameworkElement)popup.Child);
+        }
+        bool StarInSight() => Star(view).IsVisible && OnScreen(window.Root).Contains(OnScreen(Star(view)));
+
+        Assert.IsTrue(StarInSight());
+        window.Favorites.SaveCurrentPage();
+        var usual = Place();
+        Assert.AreEqual(OnScreen(Star(view)).Bottom, usual.Top, 1, "below the star");
+        popup.IsOpen = false;
+
+        var dock = new DiagramDock(window, new Border());
+        dock.Show();
+        window.UpdateLayout();
+        using (inUse ? view.Use() : null)
+        {
+            window.UpdateLayout();
+            Assert.IsFalse(StarInSight());
+            window.Favorites.SaveCurrentPage(); // Ctrl+D
+            var (inside, box) = (OnScreen(window.Root), Place());
+            Assert.IsTrue(inside.Contains(box), $"popup {box} in window {inside}");
+            popup.TagsBox.Text = "图";
+            popup.IsOpen = false;
+        }
+
+        dock.Show(false);
+        window.UpdateLayout();
+        window.Favorites.SaveCurrentPage();
+        Assert.AreEqual(usual, Place(), "below the star again");
+        Assert.AreEqual("图", popup.TagsBox.Text);
+        Assert.AreEqual(1, favorites.Store.Count());
+        foreach (var v in deck.Views) Assert.AreEqual(1, await app.Loads(v));
+    }, [.. Enumerable.Repeat((SiteA, "甲", TestApp.A), 4)]);
+
+    /// <summary>A page pulled down to its lowest height leaves little room below its star.</summary>
+    [TestMethod]
+    [DataRow(0.1, 0)]
+    [DataRow(0.9, 1)]
+    public Task Popup_IsWhollyOnTheScreenBesideALowPage(double split, int low) => With(async (app, favorites) =>
+    {
+        var (window, deck, popup) = (app.Window, app.Deck, favorites.Popup);
+        window.WindowState = WindowState.Maximized; // its lower edge is the edge of the screen
+        deck.SetLayout(OmniDeck.Core.Workspaces.LayoutKind.Grid);
+        deck.SetSplit(new DeckSplit(split, 0.5));
+        await Ui.Until(() => Math.Abs(deck.Views[low].ActualHeight - DeckSplit.MinHeight) < 1, "low page");
+        window.UpdateLayout();
+        var star = Star(deck.Views[low]);
+        Ui.Click(star);
+        await Task.Delay(300);
+        Assert.IsTrue(popup.IsOpen);
+        var child = (FrameworkElement)popup.Child;
+        var box = new Rect(child.PointToScreen(new Point()), child.PointToScreen(new Point(child.ActualWidth, child.ActualHeight)));
+        var button = new Rect(star.PointToScreen(new Point()), star.PointToScreen(new Point(star.ActualWidth, star.ActualHeight)));
+        var screen = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)button.X, (int)button.Y)).Bounds;
+        Assert.IsTrue(new Rect(screen.X, screen.Y, screen.Width, screen.Height).Contains(box), $"popup {box} on screen {screen}");
+        Assert.IsTrue(Math.Abs(box.Top - button.Bottom) < 2 || Math.Abs(box.Bottom - button.Top) < 2, $"popup {box} at the star {button}");
+        popup.TagsBox.Text = "矮栏";
+        Ui.Click(popup.DoneButton);
+        Assert.AreEqual("矮栏", favorites.Store.All().Single().Tags);
+        foreach (var view in deck.Views) Assert.AreEqual(1, await app.Loads(view));
+    }, [.. Enumerable.Repeat((SiteA, "甲", TestApp.A), 4)]);
+
     // ---- F7: right click ----
 
     /// <summary>Right-clicks the middle of an element and chooses an entry of the page's menu by its text.</summary>
@@ -440,6 +520,112 @@ public sealed class LibraryTests
         Ui.Click(InRow(panel, "旧网址", "OpenButton"));
         CollectionAssert.AreEqual(new[] { "http://a.omnideck.test/old.html" }, app.System.Opened);
         Assert.HasCount(5, app.Deck.Views);
+    });
+
+    // ---- The panel in a window of its own ----
+
+    private static (FavoritesPanel Panel, PanelWindow Window) OpenOwnWindow(TestApp app)
+    {
+        var panel = OpenPanel(app);
+        app.Window.Favorites.Move(toOwnWindow: true);
+        var own = app.Window.Favorites.OwnWindow!;
+        own.UpdateLayout();
+        return (panel, own);
+    }
+
+    [TestMethod]
+    public Task OwnWindow_KeepsSearchSelectionAndPlace() => With(async (app, favorites) =>
+    {
+        for (var i = 0; i < 60; i++) Add(favorites, $"https://example.com/{i}", $"示例 {i:00}", "天气");
+        var panel = OpenPanel(app);
+        panel.SearchBox.Text = "天气";
+        await Ui.Until(() => panel.Shown.Count == 60, "search", 3);
+        await Task.Delay(300); // the search runs a moment after typing
+        InRow(panel, "示例 59", "EditButton");
+        // The list only estimates the height of entries out of sight, so the entry at the top is what counts.
+        int Top()
+        {
+            panel.UpdateLayout();
+            return Ui.Find<ListBoxItem>(panel.List).Where(r => r.TranslatePoint(new Point(0, r.ActualHeight), panel.List).Y > 1)
+                .Min(r => panel.List.ItemContainerGenerator.IndexFromContainer(r));
+        }
+        Ui.Find<ScrollViewer>(panel.List).First().ScrollToVerticalOffset(900);
+        var top = Top();
+        Assert.IsGreaterThan(5, top);
+
+        void Check(string where)
+        {
+            Assert.AreEqual(top, Top(), 1, where);
+            Assert.AreEqual(("天气", "示例 59"), (panel.SearchBox.Text, (panel.List.SelectedItem as FavoriteItem)?.Title), where);
+        }
+        app.Window.Favorites.Move(toOwnWindow: true);
+        await Task.Delay(100);
+        Check("in its own window");
+        app.Window.Favorites.Move(toOwnWindow: false);
+        await Task.Delay(100);
+        Check("back in the main window");
+    });
+
+    /// <summary>The panel can be on another screen than the main window. Its questions have to appear there.</summary>
+    [TestMethod]
+    public Task OwnWindow_AsksItsQuestionsThere() => With(async (app, favorites) =>
+    {
+        AddSamples(favorites);
+        var (panel, own) = OpenOwnWindow(app);
+        app.Window.WindowState = WindowState.Minimized;
+        (own.Width, own.Height) = (700, 600);
+        (own.Left, own.Top) = (40, 30);
+        own.UpdateLayout();
+        Shots.Save(own, "library-own-window");
+
+        void IsThere(Window dialog)
+        {
+            Assert.AreSame(own, dialog.Owner);
+            Assert.AreEqual(own.Left + own.ActualWidth / 2, dialog.Left + dialog.ActualWidth / 2, 2, "in the middle");
+            Assert.AreEqual(WindowState.Minimized, app.Window.WindowState);
+        }
+        await Answer<EditFavoriteWindow>(dialog =>
+        {
+            IsThere(dialog);
+            dialog.TagsBox.Text = "出行";
+            Ui.Click(dialog.ConfirmButton);
+        }, () => Ui.Click(InRow(panel, "示例用户甲：天气预报更新", "EditButton")));
+        Assert.AreEqual("出行", panel.Shown[0].Favorite.Tags);
+
+        Ui.Click(InRow(panel, "社区活动报名开始", "DeleteButton"));
+        Ui.Click(InRow(panel, "图书馆地图资料开放借阅", "DeleteButton"));
+        panel.TrashTab.IsChecked = true;
+        void Confirm(DeleteForeverWindow dialog)
+        {
+            IsThere(dialog);
+            Ui.Click(dialog.ConfirmButton);
+        }
+        await Answer<DeleteForeverWindow>(Confirm, () => Ui.Click(InRow(panel, "社区活动报名开始", "DeleteForeverButton")));
+        await Answer<DeleteForeverWindow>(Confirm, () => Ui.Click(panel.EmptyButton));
+        Assert.AreEqual((3, 0), (favorites.Store.Count(), favorites.Store.TrashCount()));
+    });
+
+    /// <summary>The new column is in the main window, which can be minimised or behind the panel.</summary>
+    [TestMethod]
+    public Task OwnWindow_OpeningAColumnShowsTheMainWindow() => With(async (app, favorites) =>
+    {
+        Add(favorites, "https://a.omnideck.test/next.html", "网页", account: app.Deck.Views[1].Account.Id);
+        Add(favorites, "http://a.omnideck.test/old.html", "旧网址");
+        var (panel, own) = OpenOwnWindow(app);
+        app.Window.WindowState = WindowState.Minimized;
+
+        Ui.Click(InRow(panel, "旧网址", "OpenButton"));
+        await Task.Delay(300);
+        Assert.HasCount(1, app.System.Opened);
+        Assert.AreEqual(WindowState.Minimized, app.Window.WindowState, "that one opened in the browser");
+
+        Ui.Click(InRow(panel, "网页", "OpenButton"));
+        await Ui.Until(() => app.Window.WindowState == WindowState.Normal, "main window on screen", 5);
+        await Ui.Until(() => app.Deck.Views.Count == 3 && app.Deck.Current!.Web is not null, "new column");
+        await app.Ready(app.Deck.Current!);
+        Assert.AreEqual(app.Deck.Views[2].Account, app.Deck.Current!.Account);
+        Assert.IsTrue(app.Deck.Current.IsVisible && own.IsVisible && app.Window.Favorites.IsDetached, "the panel stays where it is");
+        foreach (var view in app.Deck.Views.Where(v => v != app.Deck.Current)) Assert.AreEqual(1, await app.Loads(view));
     });
 
     /// <summary>A short link seen on another site belongs to its platform, and opens with the account of that platform.</summary>

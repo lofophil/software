@@ -9,6 +9,7 @@
 
 - 全部自动测试约需 5 分钟。编译后可以加 `--no-build` 按文件夹分组，几组同时运行，例如 `--filter "TestCategory!=Input&FullyQualifiedName~Tests.Library."`。`SettingsTests` 不要与其他组同时运行：其中有的测试使用全电脑唯一的快捷键 Ctrl+Shift+M，会被别的测试抢走。同时运行的组不要超过 8 个，`Tests.Columns.DeckTests` 最好也单独运行：电脑太忙时，清除账号的测试可能超时。
 - “问一问”和“翻译讲解”的测试在 `Tests.Assistant.`。它们用程序内的替代服务回答，不联网，也不需要密钥。替代平台的内容只在网页真正绘制时才载入，用来验证后台工作空间也能读到完整内容。
+- “趋势图谱”的测试在 `Tests.Trends.`。`TrendRuleTests` 不开窗口，检查 AI 回答的读取、按时间计数、影响力、分组和三种布局的节点位置；`TrendsTests` 在完整软件中检查从总结到出图的过程，以及两张图各自的独立窗口。每次总结之后都会多一个生成图表的请求，`AssistantTests` 中的 `Requests` 不包括它。
 - 鼠标键盘测试会移动鼠标并输入文字，运行时不要操作电脑。桌面锁定或其他程序占着前台时会跳过。被跳过的可以按名称单独再运行。其中一项需要中文输入法处于中文状态，否则跳过。
 - 按住按钮的测试（`HoldInputTests`）用真实鼠标按住 5、100、700 毫秒，每个按钮各 10 次，其中一半同时按着方向键，约需 3 分钟：`--filter "TestCategory=Input&FullyQualifiedName~HoldInputTests"`。加 `--logger "console;verbosity=detailed"` 可以看到每个按钮的有效次数。
 - 远程桌面的键盘有时会卡住一个方向键，电脑会一直收到这个键。这时网页会自己滚动，焦点会自己移动。在远程端按一下该键就会恢复。

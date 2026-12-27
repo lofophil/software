@@ -6,6 +6,7 @@
         <ResourceDictionary Source="/OmniDeck;component/Library/Strings.en-US.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Localization/Strings.en-US.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Assistant/Strings.en-US.xaml" />
+        <ResourceDictionary Source="/OmniDeck;component/Trends/Strings.en-US.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <s:String x:Key="Default.Workspace">My sites</s:String>
     <s:String x:Key="Default.Account">Main</s:String>
@@ -30,6 +31,11 @@
     <s:String x:Key="Common.Close">Close</s:String>
     <s:String x:Key="Window.Minimize">Minimize</s:String>
     <s:String x:Key="Window.Maximize">Maximize or restore window</s:String>
+
+    <!-- Side panels -->
+    <s:String x:Key="Panel.TakeOut">Open in its own window</s:String>
+    <s:String x:Key="Panel.PutBack">Put back into the main window</s:String>
+    <s:String x:Key="Panel.Resize">Drag left or right to change the width of the panel</s:String>
 
     <s:String x:Key="Runtime.Title">WebView2 is missing</s:String>
     <s:String x:Key="Runtime.Body">OmniDeck shows web pages with Microsoft WebView2, which was not found on this computer. Download and install it from Microsoft, then open OmniDeck again.</s:String>

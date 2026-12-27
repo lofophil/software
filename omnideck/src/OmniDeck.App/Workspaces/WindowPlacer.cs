@@ -79,14 +79,30 @@ internal sealed class WindowPlacer
         }
     }
 
-    /// <summary>Moves the window back into view when no screen shows enough of its title bar.</summary>
+    /// <summary>For a window whose place is not saved.</summary>
+    public static void CheckScreens(Window window) => new WindowPlacer(window).CheckScreens();
+
+    private WindowPlacer(Window window) => _window = window;
+
+    /// <summary>
+    /// Moves the window back into view when no screen shows enough of its title bar. A hidden one has to wait until it is shown
+    /// again, because Windows would show a maximised window as soon as it gets a new place.
+    /// </summary>
     public void CheckScreens()
     {
+        _window.IsVisibleChanged -= CheckWhenShown;
+        if (!_window.IsVisible)
+        {
+            _window.IsVisibleChanged += CheckWhenShown;
+            return;
+        }
         var screens = Screens();
         var bounds = Bounds;
         var target = ScreenRule.Fit(bounds, screens);
         if (target != bounds) MoveTo(target);
     }
+
+    private void CheckWhenShown(object sender, DependencyPropertyChangedEventArgs e) => _window.Dispatcher.InvokeAsync(CheckScreens);
 
     private void MoveTo(PixelRect to)
     {

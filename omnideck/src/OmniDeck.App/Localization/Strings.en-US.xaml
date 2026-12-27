@@ -20,7 +20,7 @@
 
     <s:String x:Key="Settings.Privacy">Privacy and data</s:String>
     <s:String x:Key="Settings.PrivacyPasswords">OmniDeck does not collect passwords of sites, and password saving is off. It uploads nothing except as described below.</s:String>
-    <s:String x:Key="Settings.PrivacyAi">No AI service is set up at first. Later, your question, the text of columns you checked (also in background workspaces) or the sentence you picked goes to the company you chose, only when you ask. Keys are encrypted on this computer.</s:String>
+    <s:String x:Key="Settings.PrivacyAi">No AI service is set up at first. Later, your chosen company gets text only when you ask: your question, for keywords, if you search with a sentence; your question and the text of checked columns (in any workspace), for a summary and its charts; text to translate; a test question. Keys are encrypted on this computer.</s:String>
     <s:String x:Key="Settings.PrivacySmartScreen">Malicious site check (SmartScreen) is on. Some addresses are sent to Microsoft.</s:String>
     <s:String x:Key="Settings.PrivacyDiagnostics">WebView2 sends required diagnostic data to Microsoft. Crash reports are not sent.</s:String>
     <s:String x:Key="Settings.DataPlace">Data location</s:String>

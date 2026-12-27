@@ -110,6 +110,8 @@ internal static class Surfaces
                 Answer = r => AssistantRuleTests.Asked(r).Instructions.Contains("b.omnideck.test") ? (503, "", null) : AssistantTests.Answer(r),
             };
             deck.Views[0].ShowMessage(null);
+            window.Trends.Toggle();
+            await check("trends before the first question", window);
             window.Assistant.Toggle();
             var assistant = window.Assistant.Panel;
             await assistant.Ask.SummarizeAsync();
@@ -123,7 +125,24 @@ internal static class Surfaces
             await check("answers", window);
             await window.Assistant.TranslateAsync("Had I known it would rain.", null);
             await check("translation", window);
-            window.Assistant.Toggle();
+
+            var trends = window.Trends.Panel;
+            await Ui.Until(() => trends.Rows.Count > 0 && !trends.IsWorking, "diagrams");
+            window.Trends.Toggle();
+            await check("trends", window);
+            trends.TimePage.ScrollToEnd();
+            await check("time line", window);
+            trends.NetworkTab.IsChecked = true;
+            await check("network", window);
+            trends.Network.Nodes[0].IsChecked = true;
+            await check("chosen node", window);
+            service.Answer = _ => (503, "", null);
+            await assistant.Ask.SummarizeAsync(); // fails, so the diagrams stay
+            service.Answer = r => AssistantRuleTests.IsMap(r) ? (503, "", null) : AssistantTests.Answer(r);
+            await assistant.Ask.SummarizeAsync();
+            await Ui.Until(() => trends.RetryButton.IsVisible, "failed diagrams");
+            await check("failed diagrams", window);
+            window.Trends.Toggle();
         }
 
         async Task WithWindow(Window dialog)

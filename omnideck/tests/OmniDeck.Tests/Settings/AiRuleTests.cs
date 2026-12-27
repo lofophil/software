@@ -19,7 +19,7 @@ public sealed class AiRuleTests
     // ---- Services and addresses ----
 
     [TestMethod]
-    public void Providers_IncludeTheCompaniesPhilNamedAndHaveSafeAddresses()
+    public void Providers_IncludeTheRequestedCompaniesAndHaveSafeAddresses()
     {
         CollectionAssert.IsSubsetOf(new[] { "openai", "anthropic", "deepseek", AiProviders.CustomId }, AiProviders.All.Select(p => p.Id).ToArray());
         CollectionAssert.AllItemsAreUnique(AiProviders.All.Select(p => p.Id).ToArray());
@@ -198,6 +198,7 @@ public sealed class AiRuleTests
         Assert.AreEqual(("Translate", "user", "Hello"),
             ((string?)body["system"], (string?)body["messages"]![0]!["role"], (string?)body["messages"]![0]!["content"]));
         Assert.IsGreaterThan(0, (int)body["max_tokens"]!);
+        foreach (var refused in new[] { "temperature", "top_p", "top_k" }) Assert.IsNull(body[refused], refused + " is an error in this version");
     }
 
     [TestMethod]

@@ -56,8 +56,15 @@ public partial class SettingsWindow : Window
     internal AccountsPanel Accounts { get; }
     internal AiPanel Ai { get; }
 
-    /// <summary>For places that need an AI service while none is set up.</summary>
-    public void ShowAi() => AiButton.IsChecked = true;
+    /// <summary>
+    /// For the assistant. When it has a window of its own, these settings belong to that one: it can be on another screen
+    /// than the main window, which may be minimised.
+    /// </summary>
+    public void ShowAi()
+    {
+        AiButton.IsChecked = true;
+        if (!IsLoaded && Owner is MainWindow { Assistant.OwnWindow: { } own }) Owner = own;
+    }
 
     /// <summary>Opens a folder or a text file with Windows. Tests replace it.</summary>
     internal Action<string> OpenPath { get; set; } = path =>

@@ -90,7 +90,7 @@ public sealed class SettingsTests
         {
             "设置 — OmniDeck", "常规", "快捷键", "账号", "隐私和数据", "Ctrl + 1–9", "Ctrl + Shift + M", "Ctrl + D", $"{SiteA} · Main",
             "OmniDeck 不收集平台密码，密码自动保存已关闭。除下面写明的情况外，不上传任何数据。",
-            "AI 接口默认没有设置。设置后，只在你点击总结、翻译或检查时，把问题、所勾选栏目（包括后台工作空间）中的文字或所选的句子发给你选的公司。密钥加密保存在本机。",
+            "AI 接口默认没有设置。设置后，只在你操作时把内容发给你选的公司：用句子提问并搜索时发送问题，用来转成关键词；总结（包括随后生成图表）时发送问题和所勾选栏目（包括后台工作空间）中的文字；翻译时发送所选的句子；检查时发送一句测试问题。密钥加密保存在本机。",
             "恶意网站检查（SmartScreen）已开启，部分网址会发给微软检查。",
             "网页组件 WebView2 会向微软发送必要的诊断数据，崩溃报告不发送。", @"本地应用数据文件夹 \ OmniDeck", "版本 " + Version, "第三方许可",
         }, texts);
@@ -114,6 +114,41 @@ public sealed class SettingsTests
         });
         Ui.Click(app.Window.SettingsButton);
         Assert.IsTrue(seen);
+    });
+
+    /// <summary>The assistant can be on another screen than the main window, which may be minimised.</summary>
+    [TestMethod]
+    public Task Window_OpensWhereTheAssistantIs() => With(async app =>
+    {
+        var assistant = app.Window.Assistant;
+        assistant.Show();
+        Assert.AreSame(app.Window, (await Setup()).Owner);
+
+        assistant.Move(toOwnWindow: true);
+        var own = assistant.OwnWindow!;
+        app.Window.WindowState = WindowState.Minimized;
+        (own.Left, own.Top, own.Width, own.Height) = (40, 30, 1300, 820);
+        own.UpdateLayout();
+        var (owner, middle) = await Setup();
+        Assert.AreSame(own, owner);
+        Assert.AreEqual(own.Left + own.ActualWidth / 2, middle.X, 2);
+        Assert.AreEqual(own.Top + own.ActualHeight / 2, middle.Y, 2);
+        Assert.AreEqual(WindowState.Minimized, app.Window.WindowState);
+
+        async Task<(Window? Owner, Point Middle)> Setup()
+        {
+            (Window?, Point)? seen = null;
+            _ = Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                await Ui.Until(() => Application.Current.Windows.OfType<SettingsWindow>().Any(w => w.IsLoaded), "settings");
+                var settings = Application.Current.Windows.OfType<SettingsWindow>().Single();
+                if (settings.Ai.IsVisible) seen = (settings.Owner, new Point(settings.Left + settings.ActualWidth / 2, settings.Top + settings.ActualHeight / 2));
+                settings.Close();
+            });
+            Ui.Click(assistant.Panel.SetupButton);
+            await Ui.Until(() => !Application.Current.Windows.OfType<SettingsWindow>().Any(), "closed settings");
+            return seen ?? throw new AssertFailedException("the page of the AI services was not shown");
+        }
     });
 
     [TestMethod]
@@ -219,6 +254,64 @@ public sealed class SettingsTests
         await Ui.Until(async () => await app.Js(app.Deck.Views[0], prefersDark) == "false", "light again");
         settings.Close();
         await End(app);
+    });
+
+    /// <summary>These windows have the title bar of Windows, unlike the others.</summary>
+    [TestMethod]
+    public Task OwnWindows_FollowTheLanguageAndTheTheme() => With(async app =>
+    {
+        foreach (var dock in app.Window.Docks)
+        {
+            dock.Show();
+            dock.Move(toOwnWindow: true);
+        }
+        var own = app.Window.Docks.ConvertAll(d => d.OwnWindow!);
+        Assert.IsNotEmpty(own);
+        await TestApp.Gesture(app.Deck.Views[0].Web!.CoreWebView2, "openLogin()");
+        await Ui.Until(() => app.Services.Popups is [{ Web: not null }], "sign-in window");
+        var settings = Open(app);
+        try
+        {
+            foreach (var dark in new[] { true, false })
+            {
+                Ui.Click(dark ? settings.EnglishButton : settings.ChineseButton);
+                Ui.Click(dark ? settings.DarkButton : settings.LightButton);
+                foreach (var window in own)
+                {
+                    var texts = VisibleTexts(window).Append(window.Title).ToList();
+                    Assert.IsGreaterThan(5, texts.Count);
+                    Assert.AreEqual(!dark, texts.Any(t => t.Any(c => c is >= '\u4e00' and <= '\u9fff')), string.Join(" / ", texts));
+                    await Shows(window, dark);
+                    Shots.Write(Shots.Capture(window).Picture, $"own-{own.IndexOf(window)}-{(dark ? "dark-english" : "light")}");
+                }
+                await Shows(app.Services.Popups[0], dark);
+            }
+
+            // One that is opened later begins with the theme in use.
+            Ui.Click(settings.DarkButton);
+            app.Window.Trends.Move(toOwnWindow: false);
+            app.Window.Trends.Move(toOwnWindow: true);
+            await Shows(app.Window.Trends.OwnWindow!, dark: true);
+        }
+        finally
+        {
+            settings.Close();
+        }
+
+        static Task Shows(Window window, bool dark) => Ui.Until(() =>
+        {
+            var (picture, corner) = Shots.Capture((FrameworkElement)window.Content);
+            // The title bar, right of the title and left of the buttons. A sign-in window has a page of its own below it.
+            return Fits(corner.Y / 2) && (window is not PanelWindow || Fits(picture.PixelHeight - 30));
+
+            bool Fits(double y)
+            {
+                var pixel = new byte[4];
+                picture.CopyPixels(new Int32Rect((int)(picture.PixelWidth * 0.6), (int)y, 1, 1), pixel, 4, 0);
+                var colors = pixel.Take(3); // the fourth byte is not used
+                return dark ? colors.Max() < 90 : colors.Min() > 200;
+            }
+        }, $"colours of {window.Title}, dark: {dark}", 5);
     });
 
     // ---- Shortcuts ----

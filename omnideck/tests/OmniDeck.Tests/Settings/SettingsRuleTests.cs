@@ -215,6 +215,16 @@ public sealed class SettingsRuleTests
         Assert.DoesNotContain("{autostartup}", Script);
     }
 
+    /// <summary>With another identity, a new version would be installed beside 1.0 or 2.0 instead of replacing it.</summary>
+    [TestMethod]
+    public void Installer_ReplacesEarlierVersions()
+    {
+        Assert.AreEqual("{{053F1488-A7AD-478C-A449-8A30217D85FC}", Setting("AppId"));
+        Assert.AreEqual(@"{autopf}\OmniDeck", Setting("DefaultDirName"));
+        // An update must not touch the data; only the uninstaller does, after asking.
+        Assert.DoesNotContain("[InstallDelete]", Script);
+    }
+
     /// <summary>Without the mark at the start, older versions of the compiler read the Chinese texts in the wrong encoding.</summary>
     [TestMethod]
     [DataRow("OmniDeck.iss")]

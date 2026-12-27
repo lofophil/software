@@ -14,23 +14,33 @@
     <s:String x:Key="Assistant.Copied">已复制。</s:String>
 
     <s:String x:Key="Ask.Tab">提问总结</s:String>
-    <s:String x:Key="Ask.Question">问题</s:String>
-    <s:String x:Key="Ask.Words">搜索词（不填时用问题搜索）</s:String>
+    <s:String x:Key="Ask.Question">问题或关键词</s:String>
+    <s:String x:Key="Ask.Words">关键词（可不填）</s:String>
+    <s:String x:Key="Ask.WordsChinese">关键词（微博、小红书、抖音、哔哩哔哩、知乎）</s:String>
+    <s:String x:Key="Ask.WordsInternational">关键词（其他平台）</s:String>
+    <s:String x:Key="Ask.Go">搜索并总结</s:String>
+    <s:String x:Key="Ask.Going">已在 {0} 个栏目中打开搜索页，正在等网页载入，然后总结…</s:String>
+    <s:String x:Key="Ask.MakingWords">正在把问题转成关键词…</s:String>
+    <s:String x:Key="Ask.WordsMade">已把问题转成关键词，可以在上面修改。</s:String>
+    <s:String x:Key="Ask.WordsAsTyped">已按关键词原样搜索。</s:String>
+    <s:String x:Key="Ask.MakeWords">转成关键词再搜索</s:String>
+    <s:String x:Key="Ask.WordsNoService">没有可用的 AI 接口，不能把问题转成关键词，直接用原文搜索。</s:String>
+    <s:String x:Key="Ask.WordsFailed">没能把问题转成关键词，直接用原文搜索。</s:String>
     <s:String x:Key="Ask.Sources">栏目（所有工作空间）</s:String>
     <s:String x:Key="Ask.All">全选（已勾选 {0} / {1}）</s:String>
     <s:String x:Key="Ask.InWorkspace">{0}（{1}）</s:String>
     <s:String x:Key="Ask.Separator">、</s:String>
     <s:String x:Key="Ask.PrivateSite">可能有聊天或好友内容，默认不勾选。只能总结它当前的网页，不能搜索。</s:String>
     <s:String x:Key="Ask.CustomSite">自定义网址，默认不勾选。只能总结它当前的网页，不能搜索。</s:String>
-    <s:String x:Key="Ask.Search">1. 搜索各平台</s:String>
-    <s:String x:Key="Ask.Summarize">2. 总结</s:String>
-    <s:String x:Key="Ask.Hint" xml:space="preserve">“搜索”在勾选的栏目中打开平台自己的搜索页，其他工作空间的栏目在后台打开，不用切换。有的平台要先登录。&#10;“总结”先打开还没有打开的栏目，再读取各栏已经载入的文字，和问题一起发给上面所选的公司。想让总结的内容更多，请先在栏目中往下滚动。费用由你的 API 账号承担。</s:String>
+    <s:String x:Key="Ask.Search">只搜索</s:String>
+    <s:String x:Key="Ask.Summarize">只总结</s:String>
+    <s:String x:Key="Ask.Hint" xml:space="preserve">用句子提问时，先请 AI 把问题转成关键词，再搜索。直接输入关键词时按原样搜索，不请求 AI。如果一句话被当成了关键词，搜索后可以点“转成关键词再搜索”。转换后的关键词会显示在上面，可以修改后再搜索。&#10;“搜索”在勾选的栏目中打开平台自己的搜索页，其他工作空间的栏目在后台打开，不用切换。有的平台要先登录。&#10;“总结”先打开还没有打开的栏目，再读取各栏已经载入的文字，和问题一起发给上面所选的公司。想让总结的内容更多，请先在栏目中往下滚动，再点“只总结”。总结完成后会再请求一次，自动生成“趋势图谱”。费用由你的 API 账号承担。</s:String>
     <s:String x:Key="Ask.Results">总结</s:String>
     <s:String x:Key="Ask.Combined">综合结论</s:String>
-    <s:String x:Key="Ask.NeedsQuestion">请先输入问题。</s:String>
+    <s:String x:Key="Ask.NeedsQuestion">请先输入问题或关键词。</s:String>
     <s:String x:Key="Ask.NeedsSource">请至少勾选一个栏目。</s:String>
     <s:String x:Key="Ask.NothingToSearch">勾选的栏目都不能搜索。请勾选有搜索功能的平台，或先用“新增栏目”添加。</s:String>
-    <s:String x:Key="Ask.Searching">已在 {0} 个栏目中打开搜索页。现在就可以点“总结”，会等网页载入后再读取。</s:String>
+    <s:String x:Key="Ask.Searching">已在 {0} 个栏目中打开搜索页。现在就可以点“只总结”，会等网页载入后再读取。</s:String>
     <s:String x:Key="Ask.Reading">正在等网页载入并读取…</s:String>
     <s:String x:Key="Ask.Summarizing">已读取 {0} 个字，正在总结…</s:String>
     <s:String x:Key="Ask.SummarizingStart">网页很长，读取了前 {0} 个字，正在总结…</s:String>

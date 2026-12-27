@@ -173,8 +173,10 @@ public sealed class AccessibilityTests
                  {
                      ("favourites", Surfaces.Workspace), ("favourites", Surfaces.OtherWorkspace), ("favourites", Surfaces.Title + "1"),
                      ("SettingsWindow", "X · " + Surfaces.Account), ("AddColumnWindow", "Facebook"),
+                     ("trends", Texts.Format("Trends.InWorkspace", "暴雨预警发布", "2026-12-25")),
                  })
             Assert.Contains(entry, entries);
+        Assert.Contains(("network", Texts.Format("Trends.NodeName", Texts.Get("Trends.Kind.Place"), "机场")), controls.Select(a => (a.Place, a.Item.Name)).ToList());
     });
 
     [TestMethod]

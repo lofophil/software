@@ -8,9 +8,9 @@ public sealed class ColumnStore(Database db)
     private const string Fields = "id, workspace_id, account_id, home_url, sort, width, zoom, sound, keep_alive";
 
     public List<Workspace> Workspaces() => db.Query(
-        "SELECT id, name, sort, layout, main_ratio, active_column_id, maximized, scroll_index FROM workspaces ORDER BY sort, id",
+        "SELECT id, name, sort, layout, main_ratio, active_column_id, maximized, scroll_index, row_ratio, grid_ratio FROM workspaces ORDER BY sort, id",
         r => new Workspace(r.GetInt64(0), r.GetString(1), r.GetInt32(2), r.GetString(3), r.GetDouble(4),
-            NullableId(r, 5), NullableId(r, 6), r.GetInt32(7)));
+            NullableId(r, 5), NullableId(r, 6), r.GetInt32(7)) { RowRatio = r.GetDouble(8), GridRatio = r.GetDouble(9) });
 
     public Workspace? Workspace(long id) => Workspaces().Find(w => w.Id == id);
 
@@ -21,6 +21,10 @@ public sealed class ColumnStore(Database db)
     public void SaveView(long workspaceId, long? activeColumnId, long? maximizedColumnId, int scrollIndex) => db.Execute(
         "UPDATE workspaces SET active_column_id=$a, maximized=$m, scroll_index=$s WHERE id=$id",
         ("$a", activeColumnId), ("$m", maximizedColumnId), ("$s", scrollIndex), ("$id", workspaceId));
+
+    /// <summary>Saves where the lines between the pages of "main" and "grid" stand.</summary>
+    public void SaveSplit(long workspaceId, double rowRatio, double gridRatio) => db.Execute(
+        "UPDATE workspaces SET row_ratio=$r, grid_ratio=$g WHERE id=$id", ("$r", rowRatio), ("$g", gridRatio), ("$id", workspaceId));
 
     public List<DeckColumn> Columns(long workspaceId) => db.Query(
         $"SELECT {Fields} FROM columns WHERE workspace_id=$w ORDER BY sort, id", Read, ("$w", workspaceId));

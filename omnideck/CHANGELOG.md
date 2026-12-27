@@ -1,5 +1,51 @@
 # Changelog · 更新记录
 
+## 2.1.1 · 2026-12-28
+
+- **Ask with a sentence or with keywords**: a sentence is turned into keywords by the AI before the search, which takes one more paid request. Keywords are searched as you typed them. You can see and change the keywords.
+- **Search and summarize** does everything with one click. **Only search** and **Only summarize** are still there. Filling in only the keywords now works too.
+- **Larger panels**: drag the right edge of Favorites, Assistant or Trends to make it wider, or open it in its own window. Each chart can also be opened in its own window.
+- **New network diagram**: colors show time, larger dots mean more influence, and line width and arrows show the connections. Choose between Through time, From the center and Clusters.
+- **Main and Grid**: drag the line between upper and lower pages. In Grid, the line between left and right can be dragged too.
+- Fixed: signed-out platforms that showed a sign-in page could count as summarized. The summary now says that they were not read.
+- Fixed: a broken emoji in the AI's answer could keep the charts from being made.
+- Fixed: with many columns, you had to scroll down to reach the search and summarize buttons. They now stay in view.
+
+After the upgrade, 2.1.0 and older versions can no longer open your data. Copy your data folder first if you may want to go back.
+
+The AI features have only been tested with a stand-in service. Real AI companies and installing over an older version are not yet confirmed on a real PC.
+
+- **可以用一句话或关键词提问**：输入一句话时，先由 AI 转成关键词再搜索，会多一次付费请求；输入关键词时，按原样搜索。关键词会显示出来，可以修改。
+- **一次完成搜索和总结**：点“搜索并总结”就能完成全部步骤，也可以“只搜索”或“只总结”。只填关键词时，现在也能搜索和总结。
+- **面板可以放大**：拖动“收藏”“AI 助手”“趋势图谱”的右边缘可以拉宽，也可以在单独窗口中打开。两张图也可以各自单独打开。
+- **新的网络结构图**：颜色表示时间，点越大影响越大，线的粗细和箭头表示关系。可以选择时间流向、中心扩散或聚类分组。
+- **主次和四宫格**：上下两页之间可以拖动；四宫格的左右之间也可以拖动。
+- 修正：没有登录、正在显示登录页的平台可能被算作“已总结”。现在会写明没有读取。
+- 修正：AI 的回答中有不完整的表情符号时，不能生成趋势图谱。
+- 修正：栏目多时，要向下滚动才能看到“搜索”和“总结”按钮。现在按钮一直显示。
+
+升级后，2.1.0 和更早的版本不能再打开你的数据。想保留退回旧版本的可能，请先复制数据文件夹。
+
+AI 功能只用本机的替代服务测试过。真实的 AI 公司和覆盖安装尚未在真机上确认。
+
+## 2.1.0 · 2026-12-27
+
+- New **Trends** panel: after each summary, OmniDeck turns the news and events it found into charts.
+- **Over time**: bars show how many times platforms mention events per hour, day or month, with a timeline below.
+- **Network**: a diagram shows how events, people, organizations, places and topics are connected. Click a box to see its description, connections and source platforms.
+- Making the charts is one more paid AI request after each summary. It goes to the company that wrote the summary.
+- The charts are not kept when you close OmniDeck.
+
+The charts have only been tested with a stand-in service, so their accuracy with real AI companies is not yet confirmed. Upgrading from 2.0.0 is also not yet confirmed on a real PC.
+
+- 新增“趋势图谱”：每次总结后，自动把其中的新闻和事件画成图。
+- 时间趋势：用柱状图显示各平台每小时、每天或每月提到事件的次数，下面是事件时间线。
+- 网络结构：显示事件、人物、机构、地点和话题之间的关系。点一个方框，可以查看说明、关系和来源平台。
+- 每次总结后会多请求 AI 一次来生成图，并产生费用。内容发给写这次总结的同一家公司。
+- 关闭软件后，图不会保留。
+
+趋势图谱只用本机的替代服务测试过，接入真实的 AI 公司后是否准确还没有确认。从 2.0.0 升级也尚未在真机上确认。
+
 ## 2.0.0 · 2026-12-27
 
 - Eleven more platforms: YouTube, WeChat, Qzone, Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu, Threads, Reddit and LinkedIn.

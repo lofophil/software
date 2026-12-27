@@ -42,14 +42,20 @@ public partial class FavoritePopup : Popup
         TitleText.Text = favorite.Text.Length > 0 ? favorite.Text.ReplaceLineEndings(" ") : favorite.Title;
         TagsBox.Text = favorite.Tags;
         NoteBox.Text = favorite.Note;
-        PlacementTarget = anchor;
         _window = Window.GetWindow(anchor);
+        // Ctrl+D also saves a column that is scrolled away or cut off. Below its star this would open outside the window.
+        var inSight = _window?.Content is not FrameworkElement content || IsInSight(anchor, content);
+        PlacementTarget = inSight ? anchor : (FrameworkElement)_window!.Content;
+        Placement = inSight ? PlacementMode.Bottom : PlacementMode.Center;
         if (_window is not null) _window.Closing += OnWindowClosing;
         IsOpen = true;
         _settling = SettleTicks;
         _settle.Start();
         Dispatcher.InvokeAsync(TakeKeyboard, DispatcherPriority.Input);
     }
+
+    private static bool IsInSight(FrameworkElement anchor, FrameworkElement content) => anchor.IsVisible
+        && new Rect(content.RenderSize).Contains(anchor.TransformToAncestor(content).TransformBounds(new Rect(anchor.RenderSize)));
 
     /// <summary>The user went back to a page, so this closes. Right after opening it is only the page menu giving the focus back.</summary>
     internal void PageGotFocus()

@@ -168,7 +168,7 @@ public sealed class DeckLayoutTests
     [DataRow(LayoutKind.Grid)]
     public void Every_VisibleCellsNeverOverlapAndEveryColumnIsReachable(LayoutKind kind)
     {
-        foreach (var width in new double[] { 200, 568, 900, 1328, 1848, 3768 })
+        foreach (var width in new double[] { 200, 336 /* beside a wide side panel */, 568, 900, 1328, 1848, 3768 })
             for (var count = 0; count <= 16; count++)
             {
                 var layout = Make(kind, count, width);

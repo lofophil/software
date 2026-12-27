@@ -27,7 +27,7 @@ public partial class DeckView : UserControl
     private bool _syncingScroller;
     private bool _restored;
 
-    private enum Gesture { None, HeaderPressed, Moving, Resizing }
+    private enum Gesture { None, HeaderPressed, Moving, Resizing, MovingLine }
     private Gesture _gesture;
     private ColumnView? _gestureColumn;
     private Point _gestureStart;
@@ -85,6 +85,7 @@ public partial class DeckView : UserControl
         _restored = true;
         var saved = _services.Columns.Workspace(WorkspaceId) ?? throw new InvalidOperationException("Workspace not found");
         RestoreLayout(saved);
+        Split = new DeckSplit(saved.RowRatio, saved.GridRatio);
         foreach (var column in _services.Columns.Columns(WorkspaceId))
             Insert(column, _services.Accounts.Find(column.AccountId)!, _views.Count);
 
@@ -268,6 +269,7 @@ public partial class DeckView : UserControl
         ScrollIndex = Math.Clamp(ScrollIndex, 0, max);
         int? maximized = Maximized is null ? null : _views.IndexOf(Maximized);
         _slots = cells.Compute(ScrollIndex, maximized);
+        if (maximized is null) Split.Apply(Layout, _slots, Strip.ActualHeight);
         for (var i = 0; i < _views.Count; i++)
         {
             var (view, slot) = (_views[i], _slots[i]);
@@ -313,7 +315,7 @@ public partial class DeckView : UserControl
 
     private async void OnAdd(object sender, RoutedEventArgs e) => await ShowAddDialogAsync();
 
-    // ---- Mouse: drag a title to reorder, drag a gap to resize ----
+    // ---- Mouse: drag a title to reorder, drag a gap to resize. The lines inside "main" and "grid": DeckView.Split.cs ----
 
     internal void BeginDrag(ColumnView view, MouseButtonEventArgs e)
     {
@@ -323,7 +325,9 @@ public partial class DeckView : UserControl
     private void OnStripMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (_gesture != Gesture.None || Maximized is not null || e.OriginalSource != Strip) return;
-        var gap = Cells.ResizeAt(_slots, e.GetPosition(Strip).X);
+        var at = e.GetPosition(Strip);
+        if (BeginLine(at, e)) return;
+        var gap = Cells.ResizeAt(_slots, at.X);
         if (gap >= 0) BeginGesture(Gesture.Resizing, _views[gap], e);
     }
 
@@ -344,7 +348,7 @@ public partial class DeckView : UserControl
         switch (_gesture)
         {
             case Gesture.None:
-                Strip.Cursor = Maximized is null && e.OriginalSource == Strip && Cells.ResizeAt(_slots, at.X) >= 0 ? Cursors.SizeWE : null;
+                Strip.Cursor = Maximized is null && e.OriginalSource == Strip ? CursorAt(at) : null;
                 break;
             case Gesture.HeaderPressed when (at - _gestureStart).Length > DragThreshold:
                 _gesture = Gesture.Moving;
@@ -359,6 +363,9 @@ public partial class DeckView : UserControl
                 var width = _gestureStartWidth + at.X - _gestureStart.X;
                 if (Layout == LayoutKind.Main) SetMainRatio(Cells.RatioFor(width), save: false);
                 else SetWidth(_gestureColumn!, width, save: false);
+                break;
+            case Gesture.MovingLine:
+                MoveLine(at);
                 break;
         }
     }
@@ -394,7 +401,8 @@ public partial class DeckView : UserControl
         var at = Mouse.GetPosition(Strip);
         Strip.ReleaseMouseCapture();
 
-        if (gesture == Gesture.Resizing && Layout == LayoutKind.Main) SetMainRatio(apply ? MainRatio : _gestureStartRatio);
+        if (gesture == Gesture.MovingLine) EndLine(apply);
+        else if (gesture == Gesture.Resizing && Layout == LayoutKind.Main) SetMainRatio(apply ? MainRatio : _gestureStartRatio);
         else if (gesture == Gesture.Resizing) SetWidth(view, apply ? view.Column.Width : _gestureStartWidth);
         if (gesture == Gesture.Moving && apply)
         {

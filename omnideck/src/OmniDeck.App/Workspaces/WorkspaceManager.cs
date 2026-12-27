@@ -70,8 +70,9 @@ public sealed class WorkspaceManager
         foreach (var saved in Store.Windows().Where(s => FindShown(s.WorkspaceId) is null))
         {
             var window = NewWindow(saved.WorkspaceId, saved.Bounds, saved.Maximized, saved.Id);
-            window.ShowActivated = false;
+            window.ShowActivated = false; // the first window keeps the keyboard
             window.Show();
+            window.ShowActivated = true; // only meant for now: WPF refuses to show a maximised window again without it
             loading.Add(window.LoadAsync());
         }
         return Task.WhenAll(loading);
@@ -261,5 +262,6 @@ public sealed class WorkspaceManager
     internal void CheckScreens()
     {
         foreach (var window in _windows) window.Placer?.CheckScreens();
+        foreach (var panel in Application.Current.Windows.OfType<PanelWindow>().ToList()) WindowPlacer.CheckScreens(panel);
     }
 }

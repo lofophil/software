@@ -14,23 +14,33 @@
     <s:String x:Key="Assistant.Copied">Copied.</s:String>
 
     <s:String x:Key="Ask.Tab">Ask platforms</s:String>
-    <s:String x:Key="Ask.Question">Question</s:String>
-    <s:String x:Key="Ask.Words">Search words (the question is used if empty)</s:String>
+    <s:String x:Key="Ask.Question">Question or keywords</s:String>
+    <s:String x:Key="Ask.Words">Keywords (optional)</s:String>
+    <s:String x:Key="Ask.WordsChinese">Keywords (Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu)</s:String>
+    <s:String x:Key="Ask.WordsInternational">Keywords (other platforms)</s:String>
+    <s:String x:Key="Ask.Go">Search and summarize</s:String>
+    <s:String x:Key="Ask.Going">Search pages opened: {0}. Waiting for the pages, then summarizing…</s:String>
+    <s:String x:Key="Ask.MakingWords">Turning the question into keywords…</s:String>
+    <s:String x:Key="Ask.WordsMade">The question was turned into keywords. You can change them above.</s:String>
+    <s:String x:Key="Ask.WordsAsTyped">Your words were searched as keywords, exactly as you typed them.</s:String>
+    <s:String x:Key="Ask.MakeWords">Turn into keywords and search again</s:String>
+    <s:String x:Key="Ask.WordsNoService">No AI service is ready to turn the question into keywords, so the question itself is searched.</s:String>
+    <s:String x:Key="Ask.WordsFailed">The question could not be turned into keywords, so the question itself is searched.</s:String>
     <s:String x:Key="Ask.Sources">Columns (all workspaces)</s:String>
     <s:String x:Key="Ask.All">Select all ({0} of {1} checked)</s:String>
     <s:String x:Key="Ask.InWorkspace">{0} ({1})</s:String>
     <s:String x:Key="Ask.Separator" xml:space="preserve">, </s:String>
     <s:String x:Key="Ask.PrivateSite">May show chats or posts of friends, so it is not checked at first. Only its current page can be summarized, not searched.</s:String>
     <s:String x:Key="Ask.CustomSite">A custom address, so it is not checked at first. Only its current page can be summarized, not searched.</s:String>
-    <s:String x:Key="Ask.Search">1. Search platforms</s:String>
-    <s:String x:Key="Ask.Summarize">2. Summarize</s:String>
-    <s:String x:Key="Ask.Hint" xml:space="preserve">“Search” opens each platform's own search page in the checked columns. Columns of other workspaces open in the background, so you do not need to switch. Some platforms ask you to sign in first.&#10;“Summarize” opens columns that are not open yet, reads the text loaded in each one and sends it with your question to the company chosen above. Scroll down in a column if you want more to be summarized. Your API account pays for it.</s:String>
+    <s:String x:Key="Ask.Search">Only search</s:String>
+    <s:String x:Key="Ask.Summarize">Only summarize</s:String>
+    <s:String x:Key="Ask.Hint" xml:space="preserve">If you ask with a sentence, the AI first turns it into keywords, and then the platforms are searched. Keywords are searched as you typed them, without asking the AI. If a sentence was taken for keywords, click “Turn into keywords and search again” after the search. The keywords made for you are shown above; you can change them and search again.&#10;Searching opens each platform's own search page in the checked columns. Columns of other workspaces open in the background, so you do not need to switch. Some platforms ask you to sign in first.&#10;Summarizing opens columns that are not open yet, reads the text loaded in each one and sends it with your question to the company chosen above. If you want more to be summarized, scroll down in a column and click “Only summarize”. After the summary, one more request makes the diagrams in “Trends”. Your API account pays for it.</s:String>
     <s:String x:Key="Ask.Results">Summaries</s:String>
     <s:String x:Key="Ask.Combined">Overall answer</s:String>
-    <s:String x:Key="Ask.NeedsQuestion">Please enter a question first.</s:String>
+    <s:String x:Key="Ask.NeedsQuestion">Please enter a question or keywords first.</s:String>
     <s:String x:Key="Ask.NeedsSource">Please check at least one column.</s:String>
     <s:String x:Key="Ask.NothingToSearch">None of the checked columns can be searched. Check a platform with a search page, or add one with “Add column”.</s:String>
-    <s:String x:Key="Ask.Searching">Search pages opened: {0}. You can click “Summarize” now; it waits until the pages have loaded.</s:String>
+    <s:String x:Key="Ask.Searching">Search pages opened: {0}. You can click “Only summarize” now; it waits until the pages have loaded.</s:String>
     <s:String x:Key="Ask.Reading">Waiting for the page and reading it…</s:String>
     <s:String x:Key="Ask.Summarizing">Characters read: {0}. Summarizing…</s:String>
     <s:String x:Key="Ask.SummarizingStart">The page is long. Only the first {0} characters were read. Summarizing…</s:String>

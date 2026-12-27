@@ -36,7 +36,10 @@ public sealed class FavoriteItem(Favorite favorite)
     public override string ToString() => Title;
 }
 
-/// <summary>Search, list, recycle bin and export. It has a place of its own beside the columns and never covers a page.</summary>
+/// <summary>
+/// Search, list, recycle bin and export. It has a place of its own beside the columns and never covers a page.
+/// The user can also take it out into a window of its own.
+/// </summary>
 public partial class FavoritesPanel : UserControl
 {
     private readonly MainWindow _window;
@@ -123,12 +126,21 @@ public partial class FavoritesPanel : UserControl
 
     private static Favorite Of(object sender) => ((FavoriteItem)((FrameworkElement)sender).DataContext).Favorite;
 
-    private async void OnOpen(object sender, RoutedEventArgs e) => await _favorites.OpenAsync(Of(sender), _window.Deck);
+    /// <summary>The window the panel is in now: the main window or its own. Its questions appear there.</summary>
+    private Window Here => Window.GetWindow(this) ?? _window;
+
+    private async void OnOpen(object sender, RoutedEventArgs e)
+    {
+        var favorite = Of(sender);
+        // The new column can be behind the panel's own window, or the main window minimised.
+        if (Here != _window && FavoriteService.OpensInColumn(favorite)) _window.BringForward();
+        await _favorites.OpenAsync(favorite, _window.Deck);
+    }
 
     private void OnEdit(object sender, RoutedEventArgs e)
     {
         var favorite = Of(sender);
-        var dialog = new EditFavoriteWindow(favorite) { Owner = _window };
+        var dialog = new EditFavoriteWindow(favorite) { Owner = Here };
         if (dialog.ShowDialog() == true) _favorites.Edit(favorite, dialog.TitleBox.Text, dialog.TagsBox.Text, dialog.NoteBox.Text);
     }
 
@@ -149,7 +161,7 @@ public partial class FavoritesPanel : UserControl
 
     private bool Confirm(Window dialog)
     {
-        dialog.Owner = _window;
+        dialog.Owner = Here;
         return dialog.ShowDialog() == true;
     }
 

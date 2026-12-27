@@ -311,6 +311,47 @@ public sealed class DataTests
         Assert.AreEqual(3, Favorites(db));
     }
 
+    /// <summary>Versions 1.0.0 to 2.1.0 have the first schema.</summary>
+    [TestMethod]
+    public void DatabaseOfAnEarlierVersion_KeepsEverythingAndIsBackedUpFirst()
+    {
+        var migrations = Database.Migrations;
+        long workspace;
+        try
+        {
+            Database.Migrations = [migrations[0]];
+            using var old = Database.Open(DbFile);
+            var account = new AccountStore(old).Create("a.test", "甲");
+            workspace = old.Insert("INSERT INTO workspaces(name, sort, layout, main_ratio, scroll_index) VALUES('旧的', 0, 'grid', 0.6, 1)");
+            for (var i = 0; i < 3; i++) new ColumnStore(old).Add(workspace, account.Id, $"https://a.test/{i}");
+            old.Insert("INSERT INTO favorites(url, title, site, created_at) VALUES('https://a.test/', '央行宣布降息', 'a.test', '2026-01-01')");
+            old.SetSetting("language", "en-US");
+        }
+        finally
+        {
+            Database.Migrations = migrations;
+        }
+        File.Delete(Database.BackupOf(DbFile));
+
+        using (var db = Database.Open(DbFile))
+        {
+            var store = new ColumnStore(db);
+            var saved = store.Workspace(workspace)!;
+            Assert.AreEqual(("旧的", "grid", 0.6, 1), (saved.Name, saved.Layout, saved.MainRatio, saved.ScrollIndex));
+            Assert.AreEqual((0.5, 0.5), (saved.RowRatio, saved.GridRatio), "looks as before");
+            Assert.HasCount(3, store.Columns(workspace));
+            Assert.AreEqual((1L, "en-US"), (Favorites(db), db.GetSetting("language")));
+            store.SaveSplit(workspace, 0.7, 0.3);
+            Assert.AreEqual((0.7, 0.3), (store.Workspace(workspace)!.RowRatio, store.Workspace(workspace)!.GridRatio));
+        }
+        Assert.AreEqual(1, FavoritesInBackup());
+        using var backup = new SqliteConnection($"Data Source={Database.BackupOf(DbFile)};Mode=ReadWrite;Pooling=False");
+        backup.Open();
+        using var version = backup.CreateCommand();
+        version.CommandText = "PRAGMA user_version";
+        Assert.AreEqual(1L, version.ExecuteScalar(), "the earlier version can still open the backup");
+    }
+
     [TestMethod]
     public void NewerDatabase_IsRefusedAndUntouched()
     {

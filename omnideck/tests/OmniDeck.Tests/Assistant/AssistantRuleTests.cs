@@ -18,6 +18,12 @@ public sealed class AssistantRuleTests
         return ((string)messages[0]!["content"]!, (string)messages[1]!["content"]!);
     }
 
+    /// <summary>The request for the diagrams, which follows each summary by itself.</summary>
+    internal static bool IsMap(AiRequest request) => request.Path == "/chat/completions" && Asked(request).Instructions.StartsWith("You turn what");
+
+    /// <summary>The request for keywords, when the question is a sentence.</summary>
+    internal static bool IsWords(AiRequest request) => request.Path == "/chat/completions" && Asked(request).Instructions.StartsWith("You choose the words");
+
     internal static (int, string, string?) Reply(string text, string end = "stop") =>
         (200, new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = text }, ["finish_reason"] = end }) }.ToJsonString(), null);
 
@@ -49,6 +55,124 @@ public sealed class AssistantRuleTests
         var url = SearchPages.For("x", new string('a', SearchPages.LongestWords - 1) + "😀 end")!;
         Assert.EndsWith("q=" + new string('a', SearchPages.LongestWords - 1), url);
     }
+
+    // ---- Keywords ----
+
+    [TestMethod]
+    [DataRow("明天会下雨吗")]
+    [DataRow("为什么 X 上都在讨论这次停电")]
+    [DataRow("最近有哪些关于人工智能的新闻")]
+    [DataRow("帮我查一下特斯拉的最新消息")]
+    [DataRow("各个平台上的人对新的退休政策都有不同的看法")]
+    [DataRow("What do people say about the new iPhone")]
+    [DataRow("why is oil rising")]
+    [DataRow("People are angry about the new parking rules downtown")]
+    [DataRow("rain?")]
+    [DataRow("谁是新任总理")]
+    [DataRow("谁赢得了世界杯")]
+    [DataRow("何时加息")]
+    [DataRow("现在油价多高")]
+    [DataRow("几点开始比赛")]
+    [DataRow("苹果发布会在哪一天")]
+    [DataRow("哪位演员获奖")]
+    [DataRow("查一下特斯拉的最新消息")]
+    [DataRow("请总结最近的 AI 新闻")]
+    [DataRow("大家对新退休政策的看法")]
+    [DataRow("特朗普最近说了关于关税的事")]
+    [DataRow("is it raining today")]
+    [DataRow("did Apple release a new phone")]
+    [DataRow("can you find news about oil")]
+    [DataRow("奥运会在何地举办")]
+    [DataRow("有几个国家参加")]
+    [DataRow("台风还要持续多久")]
+    [DataRow("珠峰有多高")]
+    [DataRow("北京有多冷")]
+    [DataRow("搜一下油价")]
+    [DataRow("请介绍量子计算")]
+    [DataRow("周几开会")]
+    [DataRow("地震已经造成了很大损失")]
+    [DataRow("人们对 iPhone 17 的评价")]
+    [DataRow("总结今天的 AI 新闻")]
+    [DataRow("are banks open today")]
+    [DataRow("does coffee help sleep")]
+    [DataRow("will it rain")]
+    [DataRow("has the strike ended")]
+    [DataRow("Is Apple down")]
+    [DataRow("WHO IS THE POPE")]
+    public void Sentence_IsRecognised(string text) => Assert.IsTrue(SearchWords.IsSentence(text));
+
+    [TestMethod]
+    [DataRow("天气")]
+    [DataRow("天气 雨 停课")]
+    [DataRow("哪吒 票房")]
+    [DataRow("几内亚 政变")]
+    [DataRow("人工智能、芯片，出口管制")]
+    [DataRow("中华人民共和国个人信息保护法")]
+    [DataRow("iPhone 17 Pro price")]
+    [DataRow("how to")]
+    [DataRow("#台风")]
+    [DataRow("多伦多大学")]
+    [DataRow("许多大国")]
+    [DataRow("任何人")]
+    [DataRow("邀请函")]
+    [DataRow("申请查询")]
+    [DataRow("周一下雨")]
+    [DataRow("十几个国家")]
+    [DataRow("我的世界")]
+    [DataRow("了不起的盖茨比")]
+    [DataRow("饿了么")]
+    [DataRow("你的名字")]
+    [DataRow("对外经济贸易大学国际学院")]
+    [DataRow("现在进行时")]
+    [DataRow("在线教育平台排名")]
+    [DataRow("搜索引擎")]
+    [DataRow("分析师")]
+    [DataRow("萨尔瓦多大选")]
+    [DataRow("WHO pandemic treaty")]
+    [DataRow("IS attack Syria")]
+    [DataRow("Will Smith new movie")]
+    [DataRow("Do Kwon trial verdict")]
+    [DataRow("may day parade")]
+    [DataRow("")]
+    public void Keywords_AreNotTakenForASentence(string text) => Assert.IsFalse(SearchWords.IsSentence(text));
+
+    [TestMethod]
+    [DataRow("{\"chinese\":\"天气 下雨\",\"international\":\"weather rain\"}", "天气 下雨", "weather rain")]
+    [DataRow("```json\n{\"chinese\":\"“天气”，#下雨\",\"international\":\" rain\\n(storm) \"}\n```", "天气 下雨", "rain storm")]
+    [DataRow("{\"chinese\":\"\",\"international\":\"rain\"}", "rain", "rain")]
+    [DataRow("{\"chinese\":\"天气 \\ud83d\"}", "天气", "天气")]
+    public void Keywords_AreReadFromTheAnswer(string answer, string chinese, string international) => Assert.AreEqual(new SearchWords(chinese, international), SearchWords.Parse(answer));
+
+    [TestMethod]
+    [DataRow("天气 下雨")]
+    [DataRow("{天气}")]
+    [DataRow("{\"chinese\":\" # \",\"international\":3}")]
+    [DataRow("}{")]
+    [DataRow("")]
+    public void Keywords_InAnotherFormAreRefused(string answer) => Assert.IsNull(SearchWords.Parse(answer));
+
+    [TestMethod]
+    public void Keywords_FollowTheLanguageOfThePlatform()
+    {
+        var words = new SearchWords("天气", "weather");
+        CollectionAssert.AreEqual(new[] { "weibo", "xiaohongshu", "douyin", "bilibili", "zhihu" },
+            Platform.All.Where(p => SearchPages.Has(p.Site) && words.For(p.Site) == "天气").Select(p => p.Site).ToArray());
+        Assert.IsLessThanOrEqualTo(80, SearchWords.Parse($$"""{"chinese":"{{new string('长', 300)}}"}""")!.Chinese.Length);
+    }
+
+    // ---- Pages for visitors who are not signed in ----
+
+    [TestMethod]
+    [DataRow("Not Found", false, true)]
+    [DataRow("登录后查看搜索结果\n首页", false, true)]
+    [DataRow("手机号\n密码", true, true)]
+    [DataRow("天气预报：明天有雨", false, false)]
+    [DataRow("Not Found is the name of a band", false, false)]
+    public void SignIn_ShortRequestIsRecognised(string text, bool asksForPassword, bool expected) => Assert.AreEqual(expected, SignInPages.IsOnlyRequest(text, asksForPassword));
+
+    [TestMethod]
+    public void SignIn_PageWithPostsIsNotOnlyARequest() =>
+        Assert.IsFalse(SignInPages.IsOnlyRequest("Already have an account? " + new string('a', 2000), asksForPassword: true));
 
     // ---- Answers ----
 

@@ -31,6 +31,29 @@ public static class SignInPages
                || (Platform.IsWithin(host, "facebook.com") && uri.AbsolutePath.EndsWith("/dialog/oauth", StringComparison.OrdinalIgnoreCase)); // after a version number
     }
 
+    /// <summary>More text than this is not only a request to sign in, whatever else stands there.</summary>
+    private const int LongestRequest = 1500;
+
+    /// <summary>What platforms show at ordinary addresses to visitors who are not signed in. Seen in December 2026.</summary>
+    private static readonly string[] Requests =
+    [
+        "登录后查看搜索结果", // Xiaohongshu
+        "已有账号?", "已有账号？", "Already have an account?", // X
+        "Your voice. Your freedom.", // Truth Social
+    ];
+
+    /// <summary>
+    /// Whether a page at an ordinary address shows nothing but the request to sign in. Its few words say nothing about any question.
+    /// </summary>
+    /// <param name="text">All text of the page.</param>
+    /// <param name="asksForPassword">Whether a field for a password can be seen.</param>
+    public static bool IsOnlyRequest(string text, bool asksForPassword)
+    {
+        text = text.Trim();
+        return text.Equals("Not Found", StringComparison.OrdinalIgnoreCase) // the search of Facebook
+               || (text.Length < LongestRequest && (asksForPassword || Requests.Any(r => text.Contains(r, StringComparison.OrdinalIgnoreCase))));
+    }
+
     /// <summary>Whole parts of the path only: "/login" does not stand for "/loginsample".</summary>
     private static bool StartsWith(string path, string start) =>
         path.StartsWith(start, StringComparison.OrdinalIgnoreCase) && (path.Length == start.Length || path[start.Length] == '/');

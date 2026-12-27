@@ -30,6 +30,9 @@ public sealed record AiAnswer(string Text, bool IsComplete);
 /// </summary>
 public sealed class AiClient : IDisposable
 {
+    // Checked on 27 December 2026: https://platform.claude.com/docs/en/api/versioning (this version is the current one and
+    // refuses temperature, top_p and top_k) and https://platform.claude.com/docs/en/api/overview (the key goes into
+    // "Authorization: Bearer"; x-api-key is the older way).
     private const string AnthropicVersion = "2026-10-21";
     private const int AnthropicAnswerTokens = 16000; // this format requires a limit
     private const int LongestDetail = 300;

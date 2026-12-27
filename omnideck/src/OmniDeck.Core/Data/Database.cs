@@ -78,6 +78,11 @@ public sealed class Database : IDisposable
         CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE pending_delete(profile TEXT PRIMARY KEY);
         """,
+        // The lines between the pages of "main" and "grid" can be dragged.
+        """
+        ALTER TABLE workspaces ADD COLUMN row_ratio REAL NOT NULL DEFAULT 0.5;
+        ALTER TABLE workspaces ADD COLUMN grid_ratio REAL NOT NULL DEFAULT 0.5;
+        """,
     ];
 
     private readonly Lock _gate = new();
