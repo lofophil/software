@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
+using OmniDeck.Core.Accounts;
 
 namespace OmniDeck.App.Assistant;
 
@@ -42,6 +43,44 @@ internal static class PageText
           return '';
         })
         """;
+
+    /// <summary>
+    /// The articles in a list of Sogou: for each its title, and the lines that stand in the same box. How the list is built is not laid
+    /// down anywhere, so this relies only on the addresses of the links. The box of an article is the largest one without a second title.
+    /// </summary>
+    private const string ArticlesScript = """
+        (() => {
+          const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+          if (!/(^|\.)sogou\.com$/.test(location.hostname)) return '[]';
+          const isList = /^weixin\./.test(location.hostname) || /^\/i?weixin(\/|$)/.test(location.pathname) || /[?&]tab=weixin/.test(location.search)
+            || /搜狗微信|微信公众号文章/.test(document.title);
+          const leadsToArticle = a => {
+            try {
+              const to = new URL(a.href);
+              return to.hostname === 'mp.weixin.qq.com' ? /^\/s(\/|$)/.test(to.pathname)
+                : isList && /(^|\.)sogou\.com$/.test(to.hostname) && /^\/link(\/|$)/.test(to.pathname);
+            } catch { return false; }
+          };
+          const links = [...document.querySelectorAll('a[href]')].filter(a => leadsToArticle(a) && a.getClientRects().length > 0 && clean(a.innerText));
+          const headings = links.filter(a => a.closest('h1,h2,h3,h4,h5,h6'));
+          const titles = [];
+          for (const a of headings.length ? headings : links) if (!titles.some(t => t.href === a.href)) titles.push(a);
+          return JSON.stringify(titles.slice(0, 40).map(a => {
+            let box = a;
+            for (let next = a.parentElement; next && next !== document.body && !/^(UL|OL|MAIN)$/.test(next.tagName); next = next.parentElement) {
+              if (titles.some(t => t !== a && next.contains(t)) || clean(next.innerText).length > 1000) break;
+              box = next;
+              if (/^(LI|ARTICLE)$/.test(box.tagName)) break;
+            }
+            const account = box.querySelector('.account, .all-time-y2');
+            return { title: clean(a.innerText), account: account ? clean(account.innerText) : '', lines: (box.innerText || '').split('\n').map(clean).filter(Boolean) };
+          }));
+        })()
+        """;
+
+    /// <returns>Null when the page does not answer. Empty when it shows no list of articles.</returns>
+    public static async Task<IReadOnlyList<FoundArticle>?> ReadArticlesAsync(CoreWebView2 core) =>
+        await RunAsync(core, ArticlesScript) is { } found ? ArticleSearch.Parse(found) : null;
 
     /// <returns>Null when the page does not answer.</returns>
     public static async Task<ReadText?> ReadPageAsync(CoreWebView2 core) =>

@@ -105,7 +105,7 @@ public sealed class SidePanelTests
     // ---- Width ----
 
     /// <summary>What the grip does while the mouse pulls it.</summary>
-    private static void Pull(SideDock dock, double by, bool cancel = false)
+    internal static void Pull(SideDock dock, double by, bool cancel = false)
     {
         dock.Grip.RaiseEvent(new DragStartedEventArgs(0, 0));
         dock.Grip.RaiseEvent(new DragDeltaEventArgs(by / 2, 0));

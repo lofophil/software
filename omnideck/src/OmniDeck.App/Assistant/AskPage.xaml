@@ -33,7 +33,7 @@
                 <TextBox x:Name="WordsBox" MaxLength="200" KeyDown="OnWordsKey" TextChanged="OnWordsChanged" AutomationProperties.LabeledBy="{Binding ElementName=WordsLabel}" />
                 <StackPanel x:Name="OtherWords" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource FieldLabel}" Margin="0,10,0,6" Text="{DynamicResource Ask.WordsInternational}" />
-                    <TextBox x:Name="OtherWordsBox" MaxLength="200" KeyDown="OnWordsKey" AutomationProperties.Name="{DynamicResource Ask.WordsInternational}" />
+                    <TextBox x:Name="OtherWordsBox" MaxLength="200" KeyDown="OnWordsKey" TextChanged="OnWordsChanged" AutomationProperties.Name="{DynamicResource Ask.WordsInternational}" />
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,2" Text="{DynamicResource Ask.Sources}" />
@@ -63,6 +63,13 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </s:EntryList>
+                <!-- As long as nobody has added this platform. It is not one of the columns above and is not counted with them -->
+                <CheckBox x:Name="ArticlesBox" Margin="0,10,0,0" Click="OnArticles" AutomationProperties.Name="{DynamicResource Ask.AddArticles}">
+                    <DockPanel>
+                        <c:SiteTile DockPanel.Dock="Left" Margin="0,0,8,0" Site="wechat_articles" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ask.AddArticles}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </CheckBox>
                 <TextBlock x:Name="NoSources" Text="{DynamicResource Deck.Empty}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
                 <TextBlock Margin="0,14,0,0" FontSize="12" TextWrapping="Wrap" LineHeight="19" Text="{DynamicResource Ask.Hint}"

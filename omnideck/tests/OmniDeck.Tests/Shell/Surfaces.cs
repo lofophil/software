@@ -5,6 +5,7 @@ using OmniDeck.App.Columns;
 using OmniDeck.App.Library;
 using OmniDeck.App.Settings;
 using OmniDeck.App.Shell;
+using OmniDeck.App.WeChat;
 using OmniDeck.App.Workspaces;
 using OmniDeck.Core.Data;
 using OmniDeck.Core.Workspaces;
@@ -75,14 +76,16 @@ internal static class Surfaces
         services.Ai.AddressBox.Text = "http://api.example.com";
         await services.Ai.CheckAsync(); // both fields complain, and nothing is sent
         await WithWindow(services);
-        foreach (var custom in new[] { false, true })
+        await WithWeChat();
+        foreach (var chosen in new[] { "", "custom", "wechat", "files" })
         {
             var model = new AddColumnModel(app.Services.Accounts, Texts.Get);
-            if (custom)
+            if (chosen == "custom")
             {
                 model.Choice = model.Choices[^1];
                 (model.UrlText, model.UseNew, model.NewName) = ("ftp://example.com/", true, "");
             }
+            else if (chosen.Length > 0) model.Choice = model.Choices.First(c => c.Site == "wechat" && c.Url is null == (chosen == "wechat"));
             await WithWindow(new AddColumnWindow(model));
         }
         await WithWindow(new ClearAccountWindow("X · " + Account));
@@ -143,6 +146,25 @@ internal static class Surfaces
             await Ui.Until(() => trends.RetryButton.IsVisible, "failed diagrams");
             await check("failed diagrams", window);
             window.Trends.Toggle();
+        }
+
+        // Without any WeChat, so these are the explanations and the buttons above it. What lies there otherwise belongs to another program.
+        async Task WithWeChat()
+        {
+            var dock = window.WeChat;
+            dock.Open();
+            await check("place for WeChat", window);
+            dock.Panel.ShowHint(() => Texts.Get("WeChat.NothingCopied"), isProblem: true);
+            await check("problem above WeChat", window);
+            var found = new WeChatWindow(IntPtr.Zero, 0, DateTime.Now);
+            dock.Panel.ShowMessage(() => Texts.Format("WeChat.Several", 2), () => Texts.Get("WeChat.Several.Text"), canDock: false);
+            dock.Panel.ShowChoices([new(found, Texts.Format("WeChat.Choice", 1, 957, 648, "09:00")), new(found, Texts.Format("WeChat.Choice", 2, 800, 600, "09:05"))]);
+            await check("several WeChat windows", window);
+            await dock.UndockAsync();
+            await WithWindow(new SendWindow(window, "WeChat.Send.Trends", "一段文字。", 1000, ["X"]));
+            await WithWindow(new EditFavoriteWindow(favorites.Store.SaveText("wechat", Title, "没有网址的一段文字。")));
+            favorites.MoveToTrash(favorites.Store.All()[0]);
+            favorites.EmptyTrash();
         }
 
         async Task WithWindow(Window dialog)

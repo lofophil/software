@@ -13,7 +13,7 @@
     <s:String x:Key="Trends.Nothing">这次读到的内容中没有整理出具体的新闻或事件。</s:String>
     <s:String x:Key="Trends.CutOff">AI 的回答被截断了，图中可能缺少一部分事件和关系。</s:String>
     <s:String x:Key="Trends.Basis">依据 {0} 个栏目：{1}。读取时间 {2}。</s:String>
-    <s:String x:Key="Trends.Missing">没有读到：{0}。</s:String>
+    <s:String x:Key="Trends.Missing">没有读到 {0} 个栏目：{1}。</s:String>
     <s:String x:Key="Trends.Limits">只反映总结时各栏目已经载入的内容，不是整个平台的统计。事件和关系由 AI 整理，可能有错，重要内容请核对原文。</s:String>
 
     <s:String x:Key="Trends.Events">事件时间线</s:String>

@@ -20,6 +20,9 @@ public abstract class SideDock
     private const double RoomForColumns = 336;
     private const double KeyboardStep = 20;
 
+    /// <summary>Taken from the columns by an open panel, with its grip.</summary>
+    internal const double LeastRoom = NarrowestPanel + 8;
+
     private readonly MainWindow _window;
     private readonly string _title;
     private readonly Button _button;

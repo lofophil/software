@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="WeChat.Title">WeChat for Windows</s:String>
+    <s:String x:Key="WeChat.Short">WeChat</s:String>
+    <s:String x:Key="WeChat.Open">Show the WeChat area and dock the WeChat that is signed in on this computer</s:String>
+    <s:String x:Key="WeChat.Collapse">Hide the WeChat area and minimise WeChat</s:String>
+    <s:String x:Key="WeChat.Undock">Undock: WeChat goes back to its old place and size</s:String>
+    <s:String x:Key="WeChat.Resize">Drag left or right to change the width of the WeChat area</s:String>
+    <s:String x:Key="WeChat.About">This only docks Tencent's official WeChat for Windows. OmniDeck does not read your chats and does not operate WeChat for you. Chats and Moments are not searched. OmniDeck is not affiliated with Tencent.</s:String>
+
+    <!-- The buttons above WeChat -->
+    <s:String x:Key="WeChat.Translate">Translate</s:String>
+    <s:String x:Key="WeChat.Summarize">AI summary</s:String>
+    <s:String x:Key="WeChat.Save">Save</s:String>
+    <s:String x:Key="WeChat.AddToTrends">Add to trends</s:String>
+    <s:String x:Key="WeChat.OpenLink">Open link</s:String>
+    <s:String x:Key="WeChat.CopyFirst">Select and copy text or a link in WeChat, then press a button above. The clipboard is read once, only when you press.</s:String>
+    <s:String x:Key="WeChat.NothingCopied">There is no text on the clipboard. Select and copy it in WeChat first, then press the button.</s:String>
+    <s:String x:Key="WeChat.NoLink">The copied text has no link that begins with https://.</s:String>
+    <s:String x:Key="WeChat.LinkOpened">The link is open in a new column.</s:String>
+    <s:String x:Key="WeChat.FirstLinkOpened">The copied text has {0} links. The first one is open.</s:String>
+    <s:String x:Key="WeChat.CannotSaveLink">Sign-in links cannot be saved, because the address may contain sign-in data.</s:String>
+    <s:String x:Key="WeChat.SearchHere">Keywords copied. Press Ctrl+V and Enter in the search box of WeChat.</s:String>
+    <s:String x:Key="WeChat.ToFront">To WeChat</s:String>
+    <s:String x:Key="WeChat.Narrowest">This is the smallest width.</s:String>
+    <s:String x:Key="WeChat.Widest">This is the largest width. For more, make the OmniDeck window wider or maximise it first.</s:String>
+
+    <!-- While WeChat is not there -->
+    <s:String x:Key="WeChat.MainClosed">The main window of WeChat was closed</s:String>
+    <s:String x:Key="WeChat.MainClosed.Text">WeChat is still running. Click its icon at the right end of the taskbar to open the main window, then press "Dock again" and choose it. Other windows of WeChat are not docked by themselves.</s:String>
+    <s:String x:Key="WeChat.One">One WeChat window found</s:String>
+    <s:String x:Key="WeChat.One.Text">It may not be the main window. Press "Show" to look at it, and dock it if it is.</s:String>
+    <s:String x:Key="WeChat.IsHere">WeChat is docked here</s:String>
+    <s:String x:Key="WeChat.IsHere.Text">If you do not see WeChat, press "Dock again".</s:String>
+    <s:String x:Key="WeChat.DockAgain">Dock again</s:String>
+    <s:String x:Key="WeChat.NotFound">No WeChat window found</s:String>
+    <s:String x:Key="WeChat.NotFound.Text">Please open WeChat for Windows yourself and sign in. If it is in the notification area at the right end of the taskbar, click its icon. It is docked here as soon as its window appears.</s:String>
+    <s:String x:Key="WeChat.Closed">WeChat was closed</s:String>
+    <s:String x:Key="WeChat.Closed.Text">To go on, open WeChat yourself. It is docked here as soon as its window appears.</s:String>
+    <s:String x:Key="WeChat.Hidden">WeChat is in the notification area</s:String>
+    <s:String x:Key="WeChat.Hidden.Text">Click the WeChat icon at the right end of the taskbar. It is docked here as soon as its window appears.</s:String>
+    <s:String x:Key="WeChat.Minimized">WeChat is minimised</s:String>
+    <s:String x:Key="WeChat.Minimized.Text">Press "Dock again" or click WeChat in the taskbar, and it comes back here.</s:String>
+    <s:String x:Key="WeChat.Hung">WeChat is not responding</s:String>
+    <s:String x:Key="WeChat.Hung.Text">You can go on using the rest of OmniDeck. WeChat is lined up again as soon as it responds.</s:String>
+    <s:String x:Key="WeChat.Recovered">WeChat is back at its old place</s:String>
+    <s:String x:Key="WeChat.Recovered.Text">OmniDeck did not close normally last time, so WeChat was put back to where it was before docking. Press "Dock again" to dock it.</s:String>
+    <s:String x:Key="WeChat.NotAllowed">The WeChat window cannot be moved</s:String>
+    <s:String x:Key="WeChat.NotAllowed.Text">WeChat may be running as administrator. Close it, open it in the usual way, then press "Dock again".</s:String>
+    <s:String x:Key="WeChat.NoRoom">There is no room for WeChat</s:String>
+    <s:String x:Key="WeChat.NoRoom.Text">WeChat now needs more width than the OmniDeck window has. Make OmniDeck wider or maximise it, or close the search in WeChat, then press "Dock again".</s:String>
+    <s:String x:Key="WeChat.Several">{0} WeChat windows found</s:String>
+    <s:String x:Key="WeChat.Several.Text">Choose the main window of WeChat to dock. If you are not sure which one it is, press "Show" to bring it to the front.</s:String>
+    <s:String x:Key="WeChat.Choice">Window {0}: {1} × {2} pixels, WeChat started at {3}</s:String>
+    <s:String x:Key="WeChat.ChooseShow">Show</s:String>
+    <s:String x:Key="WeChat.ChooseDock">Dock this one</s:String>
+
+    <!-- Before anything is sent to a company -->
+    <s:String x:Key="WeChat.Send.Translate">Translate this WeChat text</s:String>
+    <s:String x:Key="WeChat.Send.Summarize">Summarise this WeChat text</s:String>
+    <s:String x:Key="WeChat.Send.Trends">Add this WeChat text to the trends</s:String>
+    <s:String x:Key="WeChat.Send.Text">Text to send (you can change it)</s:String>
+    <s:String x:Key="WeChat.Send.Company">Send to</s:String>
+    <s:String x:Key="WeChat.Send.CompanyIs">{0}, model {1}</s:String>
+    <s:String x:Key="WeChat.Send.Privacy">The text above goes to this company only after you press "Send". Your API account pays for it. Remove private details of other people first. To use another company, choose it in "AI assistant" before.</s:String>
+    <s:String x:Key="WeChat.Send.TooLong">The copied text is very long. Only the first {0} characters are kept.</s:String>
+    <s:String x:Key="WeChat.Send.WithSources">The {0} sources already in "Trends" are sent once more together with it: {1}.</s:String>
+    <s:String x:Key="WeChat.Send.Confirm">Send</s:String>
+    <s:String x:Key="WeChat.Source">WeChat · {0}</s:String>
+    <s:String x:Key="WeChat.SummaryOf">Summary of WeChat text</s:String>
+    <s:String x:Key="WeChat.TrendsOf">WeChat text</s:String>
+
+    <!-- The web pages of WeChat -->
+    <s:String x:Key="WeChat.WebNote">Some WeChat accounts cannot use the web version. This is a restriction by WeChat.</s:String>
+    <s:String x:Key="WeChat.DockInstead">Dock WeChat for Windows</s:String>
+    <s:String x:Key="WeChat.FilesNote">This is WeChat's official file transfer page. It only transfers files and text; you cannot chat with friends here.</s:String>
+    <s:String x:Key="WeChat.FileHelper">WeChat Files</s:String>
+    <s:String x:Key="Add.WeChat">How to use it</s:String>
+    <s:String x:Key="Add.WeChatDock">Dock the WeChat for Windows that is signed in on this computer</s:String>
+    <s:String x:Key="Add.WeChatWeb">Use the web version (not possible with some accounts)</s:String>
+    <s:String x:Key="Add.WeChatHint">WeChat is docked at the right side of the window. It takes no column and does not scroll with them. Please open WeChat yourself and sign in first. OmniDeck does not start it.</s:String>
+    <s:String x:Key="Add.FilesHint">It only transfers files and text between the computer and the phone; you cannot chat with friends here. Sign in by scanning the code with WeChat on your phone.</s:String>
+    <s:String x:Key="Settings.CopyWords">Copy the keywords after a search</s:String>
+    <s:String x:Key="Settings.CopyWordsHint">For searching by hand in the docked WeChat or in Sogou. This replaces what is on the clipboard.</s:String>
+    <s:String x:Key="Settings.PrivacyWeChat">Of WeChat, only the place, size and state of its window are read, never your chats. Chats and Moments are not searched either. A button above it reads the clipboard once. The text goes to an AI company only after you agree, and is not logged.</s:String>
+    <s:String x:Key="Add.DockConfirm">Dock</s:String>
+</ResourceDictionary>

@@ -281,7 +281,9 @@ public sealed class PlatformTests
         if (Environment.GetEnvironmentVariable("OMNIDECK_LIVE") != "1") Assert.Inconclusive("Set OMNIDECK_LIVE=1 to open the public pages.");
         // Lets several processes share the work.
         if (Environment.GetEnvironmentVariable("OMNIDECK_LIVE_PART") is { } only && only != part.ToString()) Assert.Inconclusive("Another part was asked for.");
-        var groups = Platform.All.Chunk((Platform.All.Count + 3) / 4).ToList();
+        // Without the articles of WeChat: Sogou answers with a check whether a person is asking, and that is left to the user.
+        var platforms = Platform.All.Where(p => p.HasSignIn).ToList();
+        var groups = platforms.Chunk((platforms.Count + 3) / 4).ToList();
         var problems = new List<string>();
         var folder = TestApp.NewFolder();
         TestApp.Seed(folder, [.. groups[part].Select(p => (p.Site, "主号", p.HomeUrl))]);

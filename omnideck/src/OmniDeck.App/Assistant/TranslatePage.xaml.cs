@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using OmniDeck.App.Library;
 using OmniDeck.App.Settings;
 using OmniDeck.App.Shell;
+using OmniDeck.App.WeChat;
 using OmniDeck.Core.Assistant;
 using OmniDeck.Core.Settings;
 
@@ -133,8 +134,10 @@ public partial class TranslatePage : UserControl
     {
         if (_translated.Origin is not { } origin) return;
         // The account may have been removed since. Then the favourite belongs to none.
-        long? account = _services.Accounts.Find(origin.AccountId) is null ? null : origin.AccountId;
-        FavoriteService.Of(_services).SaveWithNote(origin.Url, origin.Title, account, _translated.Text, Everything());
+        long? account = origin.AccountId is { } id && _services.Accounts.Find(id) is not null ? id : null;
+        var favorites = FavoriteService.Of(_services);
+        if (origin.Url is { } url) favorites.SaveWithNote(url, origin.Title, account, _translated.Text, Everything());
+        else favorites.SaveWithNote(WeChatTools.Site, origin.Title, _translated.Text, Everything());
         ShowStatus(() => Texts.Get("Translate.Saved"));
     }
 

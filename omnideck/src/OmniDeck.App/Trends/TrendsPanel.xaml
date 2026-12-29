@@ -25,8 +25,11 @@
 
             <StackPanel x:Name="About" DockPanel.Dock="Top" Margin="20,2,20,8" Visibility="Collapsed">
                 <TextBlock x:Name="QuestionText" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="BasisText" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis"
+                <TextBlock x:Name="BasisText" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <!-- On its own, so that a long list above never pushes it out of sight. It begins with the number -->
+                <TextBlock x:Name="MissingText" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" Visibility="Collapsed" />
             </StackPanel>
             <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Margin="20,16,20,4" TextWrapping="Wrap" LineHeight="22" Text="{DynamicResource Trends.Empty}"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

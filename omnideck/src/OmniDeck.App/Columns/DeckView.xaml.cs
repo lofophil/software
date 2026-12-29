@@ -120,8 +120,14 @@ public partial class DeckView : UserControl
     public async Task ShowAddDialogAsync()
     {
         var model = new AddColumnModel(_services.Accounts, Texts.Get, Texts.SiteName);
-        var dialog = new AddColumnWindow(model) { Owner = Window.GetWindow(this) };
+        var window = Window.GetWindow(this);
+        var dialog = new AddColumnWindow(model) { Owner = window };
         if (dialog.ShowDialog() != true) return;
+        if (model.Docks)
+        {
+            (window as MainWindow)?.WeChat.Open();
+            return;
+        }
         var (account, url) = model.Commit();
         await AddAsync(account, url, signInFirst: model.OpensSignIn);
     }
@@ -142,11 +148,35 @@ public partial class DeckView : UserControl
         return view;
     }
 
-    /// <summary>Opens a link beside its column: same account on the same site, otherwise that site's first account.</summary>
+    /// <summary>Adds a column at the end without taking the user there. Its page stays closed until somebody needs it.</summary>
+    internal ColumnView AddAtEnd(Account account, Uri url)
+    {
+        var view = Insert(_services.Columns.Add(WorkspaceId, account.Id, url.AbsoluteUri, _views.Count), account, _views.Count);
+        if (Current is null) SetCurrent(view);
+        Relayout();
+        ColumnsChanged?.Invoke();
+        _services.RaiseAccountsChanged();
+        return view;
+    }
+
+    /// <summary>Takes the user to a column.</summary>
+    internal void Show(ColumnView view)
+    {
+        var at = _views.IndexOf(view);
+        if (at < 0) return;
+        if (Maximized is not null && Maximized != view) SetMaximized(null);
+        SetCurrent(view);
+        ScrollTo(Cells.ScrollToShow(ScrollIndex, at));
+    }
+
+    /// <summary>
+    /// Opens a link beside its column: same account on the same site, otherwise that site's first account. An article found with the search
+    /// for WeChat articles keeps the account too, because Sogou shows it only to whom it has shown the list.
+    /// </summary>
     public Task<ColumnView> OpenLinkAsync(ColumnView from, Uri link)
     {
         var site = Platform.SiteOf(link);
-        var account = from.Account.Site == site
+        var account = from.Account.Site == site || (from.Account.Site == Platform.WeChatArticles && ArticleSearch.IsArticle(link))
             ? from.Account
             : _services.Accounts.ForSite(site).FirstOrDefault() ?? _services.Accounts.Create(site, Texts.Get("Default.Account"));
         return AddAsync(account, link, _views.IndexOf(from) + 1);

@@ -1,10 +1,10 @@
-# OmniDeck 2.1.1 manual
+# OmniDeck 2.2.0 manual
 
 [中文](manual.zh-CN.md)
 
-OmniDeck puts the official web pages of your social platforms side by side in one window. It saves your layouts as workspaces and keeps your favorites on your own computer. If you connect your own AI service, you can ask all your platforms one question and get a summary, see its news and events in a trend chart and a network diagram, or have a sentence translated into Chinese with its grammar explained.
+Open several platforms side by side, save the layout as a workspace and keep favorites on your PC. You can search public WeChat articles without signing in to WeChat. To work with something in WeChat for Windows, copy just the text or link you want to use. See [Use WeChat](#use-wechat) for the limits of desktop docking.
 
-"Not yet confirmed on a real PC" means that the feature is built but has not been checked in everyday use.
+Optional AI tools can summarize selected columns, chart events and explain sentences in Chinese. Features marked “not yet confirmed on a real PC” still need checking in everyday use.
 
 ## Install
 
@@ -14,13 +14,13 @@ OmniDeck puts the official web pages of your social platforms side by side in on
 - The Microsoft Edge WebView2 Runtime. Windows 11 includes it and most Windows 10 computers already have it. If yours does not, download it free from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/consumer/).
 - An internet connection that can reach the platforms.
 - You do not need to install .NET.
-- The AI assistant is optional. It needs your own API key, and your API account pays for its use.
+- For summaries, charts and translations, use your own API key. Your provider bills your API account. Windows encrypts the key and stores it on this PC.
 
 ### Choose the installer or the portable version
 
 | | Installer | Portable |
 |---|---|---|
-| File | `OmniDeck-2.1.1-setup.exe` | `OmniDeck-2.1.1-win-x64-portable.zip` |
+| File | `OmniDeck-2.2.0-setup.exe` | `OmniDeck-2.2.0-win-x64-portable.zip` |
 | Best for | Regular use on one computer | Use without installing |
 | Data location | The local app data folder of the current Windows user | The `Data` folder next to the program |
 
@@ -28,16 +28,16 @@ OmniDeck puts the official web pages of your social platforms side by side in on
 
 Installing, installing over an older copy and uninstalling are not yet confirmed on a real PC.
 
-1. Double-click `OmniDeck-2.1.1-setup.exe`.
-2. The installer is not digitally signed, so Windows may show "Unknown publisher" or "Windows protected your PC". Check the file first, as described below. If it matches, choose **More info** → **Run anyway**.
+1. [Check the download](#check-the-download) before opening `OmniDeck-2.2.0-setup.exe`.
+2. The installer is not digitally signed. Windows may show **Unknown publisher** or **Windows protected your PC**. If you are unsure of the file’s origin or the checksum differs, cancel.
 3. Follow the steps. OmniDeck is installed for the current Windows user only.
 
 ### Use the portable version
 
-1. Extract everything in the zip to a folder you can write to. Do not run it from inside the zip, and do not delete `portable.txt`.
+1. [Check the download](#check-the-download), then extract the entire ZIP to a writable folder. Keep `portable.txt` in place.
 2. Double-click `OmniDeck.exe`. Windows may show the same unknown publisher warning.
 
-If you move to another computer or Windows user, you will have to sign in to each platform and enter your API keys again.
+If you switch PCs or Windows users, sign in to the platforms again. Windows cannot read the previously encrypted API key in the new environment. Enter your own key again in **AI services**.
 
 ### Upgrade from an older version
 
@@ -46,17 +46,18 @@ If you move to another computer or Windows user, you will have to sign in to eac
 1. In the old version, open **Settings** and click **Open folder** next to **Data location**. Close OmniDeck and copy the whole data folder to another place. It contains sign-in data, so do not share it.
 2. If you use the installer, run the new one. If you use the portable version, extract the new version to a new folder and copy the `Data` folder from the old one into it.
 
-Opening 2.1.0 data with 2.1.1 has been tested: workspaces, columns, accounts and favorites are kept. Installing over the old copy and copying the portable `Data` folder are not yet confirmed on a real PC.
+Back up your data before upgrading. Installation over a previous version, moving portable data and returning to 2.1.1 are not yet confirmed on a real PC.
 
 ### Check the download
 
-Open PowerShell in the folder with the file and run:
+Open PowerShell in the download folder. Run the command for the package you have.
 
 ```powershell
-Get-FileHash .\OmniDeck-2.1.1-setup.exe -Algorithm SHA256
+Get-FileHash .\OmniDeck-2.2.0-setup.exe -Algorithm SHA256
+Get-FileHash .\OmniDeck-2.2.0-win-x64-portable.zip -Algorithm SHA256
 ```
 
-The result should match the line for that file in `SHA256SUMS.txt`. Upper and lower case do not matter. If it does not match, do not run the file; download it again.
+Compare the **Hash** value with the entry for that filename in `SHA256SUMS.txt`. Ignore differences in letter case. If the values differ, do not run the file.
 
 ## First use
 
@@ -74,18 +75,22 @@ Sign in on the page itself, or choose **Sign in** in the **⋮** menu of the col
 
 Use the platform's own account; for YouTube that is a Google account. On other platforms Google may refuse "Sign in with Google".
 
-You stay signed in after you close and reopen OmniDeck. This was confirmed with test pages. Signing in to the real platforms and playing their videos are not yet confirmed on a real PC.
+Sign-ins persisted after a restart on test pages. Sign-in, session persistence, separate accounts and video playback on the actual platforms are not yet confirmed on a real PC.
 
 ### 3. Add a column
 
 1. Click **Add column** at the top right.
-2. Choose a platform: X, Facebook, Instagram, Truth Social, TikTok, YouTube, WeChat, Qzone, Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu, Threads, Reddit or LinkedIn. Or choose **Custom address** and enter an address that starts with `https://`, such as `https://example.com/`.
+2. Choose a platform: X, Facebook, Instagram, Truth Social, TikTok, YouTube, WeChat, WeChat Files, WeChat Articles, Qzone, Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu, Threads, Reddit or LinkedIn. Or choose **Custom address** and enter an address that starts with `https://`, such as `https://example.com/`.
 3. Choose an existing account or create a new one.
 4. Leave **Open the sign-in page first** checked if you want to sign in right away, then click **Add**.
 
 To use two accounts on one platform, add two columns and choose a different account for each. Their sign-ins are kept apart.
 
-WeChat uses its web version, which may not accept every WeChat account. To keep receiving messages while you are in another workspace, turn on **Do not pause automatically** in the **⋮** menu.
+There are three choices for WeChat:
+
+- **WeChat** defaults to [docking the official Windows app](#use-wechat). Existing web columns can stay in place. Some accounts cannot use WeChat for Web. Docking is not yet confirmed on a real PC.
+- **WeChat Files** opens the official page for file transfer only. File transfer is not yet confirmed on a real PC.
+- **WeChat Articles** searches public WeChat articles through the Sogou search engine. You do not need to sign in to WeChat, so you can ignore the sign-in hint shown when you add it.
 
 ### 4. Arrange columns
 
@@ -133,7 +138,7 @@ Workspaces you cannot see are paused to save resources. To keep a column running
 - **Export**: click **Export CSV**. The file opens in Excel and leaves out items in the recycle bin.
 - **Delete and restore**: deleted favorites go to the **Recycle bin**, where **Restore** brings them back. **Delete forever** and **Empty** cannot be undone.
 
-A favorite holds the link, the title, the tags, the note and any text you selected. It is not a copy of the page. If the original post is deleted, the link stops working.
+Favorites store the title, link, tags, note and any selected text. If a post disappears, only the text you saved remains available locally. See [Use WeChat](#use-wechat) for text without a link.
 
 ### 8. Enlarge a panel or give it its own window
 
@@ -149,15 +154,51 @@ After a restart, panels first open in the main window. While a separate window i
 
 Click **Settings** at the bottom left to change the language, choose the light or dark theme, or turn on **Keep in tray when closed** (off by default). The tray icon and its right-click menu are not yet confirmed on a real PC. If you cannot find the icon, start OmniDeck again and the existing window appears.
 
+## Use WeChat
+
+OmniDeck can dock the official WeChat for Windows, already signed in on your computer, on the right side of its window. It only changes the position, size, minimizing and front-to-back order of the WeChat window. It does not read your chats, click or type for you, or modify WeChat. OmniDeck is not affiliated with Tencent.
+
+**Docking and the actions below are not yet confirmed on a real PC.** Checks with a substitute window do not establish how the official app behaves. This includes switching between apps, resizing, changing screens, recovery after a crash, typing, sending files and using 125% or 150% display scaling.
+
+### 1. Dock WeChat
+
+1. Open WeChat for Windows yourself and sign in. OmniDeck does not start WeChat for you.
+2. Choose **Add column → WeChat** to use the default docking option, or click **WeChat** at the top. From an existing web column, choose **Dock WeChat for Windows**. You can keep the web column.
+3. If there are several WeChat windows, choose one. If WeChat is not running or is hidden in the tray, open it when asked. It is docked as soon as its window appears.
+
+Once it is docked:
+
+- Collapse or expand the area on the right. It stays in place when you scroll through columns. When you move, maximize, minimize or restore OmniDeck, check that the separate WeChat window follows it.
+- Drag the divider on the left or either side of the WeChat window, then release. The dock remembers the width. If you reach a size limit, check the message above the window.
+- If WeChat makes itself wider, for example when you open its search, the docking area grows with it. The columns get less room or scroll sideways.
+- If you close WeChat or hide it in the tray, reopen the main WeChat window. It docks automatically when it appears. If it stays separate, click **Dock again** and select the main window.
+- When you undock WeChat or exit OmniDeck, WeChat goes back to its earlier position and size. If OmniDeck ends unexpectedly, this happens at the next start.
+
+### 2. Work with text from WeChat
+
+Select and copy the text in WeChat first, then click a button above the docked window:
+
+| Button | What it does |
+|---|---|
+| **Translate** | Translates the copied text into Chinese and explains its grammar |
+| **AI summary** | Summarizes the copied text |
+| **Save** | Saves text without a URL under WeChat. Add tags or a note, then use Favorites to search, edit, export or restore the item |
+| **Add to trends** | Adds the copied text to the charts. When you confirm, OmniDeck also resends the existing sources in **Trends** to the AI provider |
+| **Open link** | Opens a copied `https` link, such as a WeChat article, in a column |
+
+- Each button reads the clipboard once when clicked. OmniDeck does not monitor it.
+- For translation, summaries or trends, check the text and the AI provider shown in the preview. Confirm only if you want that provider to receive the text.
+- Once an article is open in a column, you can summarize, translate and save it like any other page.
+
 ## Use the AI assistant
 
-The AI features have only been tested with a stand-in service on the test computer. No real AI company has been connected yet. These points are not yet confirmed on a real PC: the quality, speed and cost of real answers, whether the keywords fit your question, the accuracy of the events in the charts, and how much can be read from each platform once you are signed in. AI answers can be wrong, so check important points against the original.
+AI features have been tested with a local stand-in service. Real providers, the relevance of suggested keywords, accuracy, response time, charges and access to signed-in content are not yet confirmed on a real PC. Check important answers against the original pages.
 
 ### 1. Set up an AI service
 
 1. Click **Assistant** on the left, then **AI services**.
 2. Choose a service: ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Gemini (Google), Kimi, Qwen (Alibaba), GLM (Zhipu) or **Custom service**. You can set up several and choose between them later.
-3. Click **Get a key (opens the browser)**, get an API key on the company's website and enter it under **API key**.
+3. Click **Get a key (opens the browser)**. Get your own API key from the provider’s website and paste it into **API key**. Leave the field blank if your custom service needs no key. Never put the key in the question box.
 4. Click **Check connection**, choose a model from the list and check again. If the model is not listed, type its name.
 5. Close Settings when the check says **Ready to use**.
 
@@ -165,16 +206,16 @@ The AI features have only been tested with a stand-in service on the test comput
 - A custom service needs an address that follows the OpenAI format, such as `https://api.example.com/v1`.
 - Some companies do not offer their service in every region.
 
-### 2. Ask all your platforms
+### 2. Search across platforms
 
 1. Open **Assistant** → **Ask platforms** and choose a company next to **Use**.
 2. Type a sentence or a few keywords under **Question or keywords**.
 3. Check the columns to use. The list shows the columns of all workspaces, and **Select all** checks every one.
-4. Click **Search and summarize**. OmniDeck opens each platform's own search page in the checked columns, waits for the pages, then reads and summarizes them. Columns of other workspaces open in the background, so you do not need to switch.
+4. Click **Search and summarize**. OmniDeck opens search pages for the selected searchable platforms, including those in other workspaces. It uses the text loaded in each column to prepare the summaries.
 5. Read the **Overall answer** first, then the summary for each platform. If a platform could not be read, the reason is shown.
 6. Click **Copy all** to keep the results. **Stop** ends the work at any time.
 
-After the summary, OmniDeck makes the [trend chart and network diagram](#3-see-trends-and-connections) by itself.
+After the summary, OmniDeck makes the [trend chart and network diagram](#4-see-trends-and-connections) by itself.
 
 **The three buttons**
 
@@ -186,8 +227,8 @@ After the summary, OmniDeck makes the [trend chart and network diagram](#3-see-t
 
 **Sentences and keywords**
 
-- **A sentence** is first turned into keywords by the AI, then searched. Weibo, Xiaohongshu, Douyin, Bilibili and Zhihu get Chinese keywords; the others usually get English ones. The keywords are shown, and you can change them and search again.
-- **Keywords** are searched exactly as you typed them, without asking the AI, and a message says so.
+- **A sentence** is first turned into keywords by the AI, then searched. WeChat Articles, Weibo, Xiaohongshu, Douyin, Bilibili and Zhihu get Chinese keywords; the others usually get English ones. The keywords are shown, and you can change them and search again. Keywords you changed are kept when you edit the question.
+- **Keywords** go directly to the search pages. **Only search** skips AI when you supply keywords. **Search and summarize** still uses AI for the summaries and charts.
 - **If a sentence was taken for keywords**, click **Turn into keywords and search again**. This repeats what you did last. After **Search and summarize**, it makes a new summary, which costs again.
 - **If keywords were taken for a sentence** (some film titles, for example), type them in the **Keywords** box below. Words in that box are always searched as they are.
 - **If the AI cannot help** (no service, an error or a long wait), your own text is searched and the reason is shown.
@@ -195,18 +236,38 @@ After the summary, OmniDeck makes the [trend chart and network diagram](#3-see-t
 Before you use it:
 
 - **Sign in first.** Some platforms, such as X and Instagram, do not let you search while signed out.
-- **Only platforms with a column are read.** If you close a column, it is not read, even if the account is still signed in.
+- **Select sources across workspaces.** A signed-in account needs an open column to participate. WeChat Articles is the exception. If selected, its column is added automatically when you search.
 - **Only text already loaded on the page is summarized.** OmniDeck does not scroll for you.
-- **WeChat, Qzone and custom addresses are not checked at first**, because they may show chats or posts of friends. Only their current page can be summarized, not searched. **Select all** checks them too, and their text is then sent to the company you chose.
+- **WeChat chats and Moments are not searched**, and docked WeChat is not read.
+- **Review the list before summarizing.** WeChat for Web, WeChat Files, Qzone and custom pages are unchecked by default. They have no platform search. Choosing **Select all** can include private text visible on those pages in the material sent to your provider for a summary.
 - **Every checked column is opened**, including columns in other workspaces that you have not opened yet. Checking many columns uses more memory, so check only the ones you need.
-- **More columns cost more.** The AI is asked once for each column, once for the overall answer and once for the charts, plus once more if you ask with a sentence. Summarizing 8 columns with a sentence, for example, takes 11 requests.
+- **One question can generate several charges.** For example, searching with a sentence and summarizing 8 columns can take 11 requests. Converting the sentence to keywords takes 1, the column summaries take 8, the overall answer takes 1 and the charts take 1. Your provider determines the cost.
 - Some platforms may restrict reading their pages with software. Check their terms yourself.
 
-### 3. See trends and connections
+### 3. Search WeChat articles
+
+**WeChat Articles** is selected by default. It searches public articles through Sogou without signing in to WeChat. For a question, the assistant generates Chinese keywords for this source. To choose the exact terms, enter Chinese keywords yourself. A readable list provides article titles, account names, dates and excerpts for the comparison and charts. Chats and Moments are excluded.
+
+**Check your clipboard before searching.** By default, OmniDeck copies the keywords and replaces the clipboard contents when WeChat is docked or when Sogou requires a manual search. The latter can happen even without WeChat open. To keep your clipboard intact, turn off **Copy the keywords after a search** in **Settings** first.
+
+If Sogou shows a verification screen, a blank page or a page other than the article list, other platforms can finish first. When prompted to search manually, follow these steps.
+
+1. Click **Show column**. Check the keywords above **WeChat Articles**. Complete any verification yourself.
+2. On the Sogou home page, click **Copy keywords** if needed. Paste the keywords into the search box with `Ctrl+V` and search.
+3. Select **微信** (WeChat) on Sogou.
+4. When the article list appears, click **Continue** once. The first click already incurs API charges to summarize the articles and update the comparison and charts. Wait for the update to finish. Clicking again while the list loads may cost extra.
+
+- Until articles are available, this source stays out of the summary. The verification page is excluded. Sogou may still ask for verification next time, even with cookies saved.
+- Click an article in the Sogou WeChat results to open it in an OmniDeck column. You can translate selected text or save the article. To summarize the loaded text, select just that column and click **Only summarize**.
+- If WeChat is docked, click **To WeChat** in the search prompt to bring it forward, then press `Ctrl+V` and `Enter` in its search box yourself. OmniDeck sends no keystrokes or clicks.
+
+A direct article list was read and summarized using a local test service. When the column showed the Sogou home page, the other sources continued. **Live search, verification, blank or empty results, continuing after verification, opening articles and automatic copying are not yet confirmed on a real PC.**
+
+### 4. See trends and connections
 
 The **Trends** panel turns the news and events in a summary into charts. They are made after each summary, and the summary you are reading stays open.
 
-1. Finish a summary as described above.
+1. Follow [Search across platforms](#2-search-across-platforms) to finish a summary.
 2. Click **Show trends and network**, or **Trends** on the left.
 3. Wait while the events are being sorted. You can stop it at any time.
 4. Switch between **Over time** and **Network**.
@@ -243,7 +304,7 @@ To use the diagram:
 
 - Click a dot to highlight it and the dots connected to it, and to see its description, influence, connections and source platforms below. Click an empty place to clear this.
 - Use **−** and **+** to zoom, or the double arrow (**Fit to window**) to see everything. Drag an empty place to move the diagram. Zooming with `Ctrl` and the mouse wheel is not yet confirmed on a real PC.
-- With many dots, the text is very small when everything is shown, most of all in **Clusters**. Zoom in, or use a separate window.
+- With many dots in a narrow panel, the text is very small. Make the panel wider, zoom in, or use a separate window.
 
 Before you use it:
 
@@ -253,7 +314,7 @@ Before you use it:
 - **The charts disappear when you close OmniDeck or summarize a new question.**
 - Each summary is followed by one more paid request for the charts. It goes to the company that wrote the summary.
 
-### 4. Translate a sentence and explain its grammar
+### 5. Translate a sentence and explain its grammar
 
 Translations and explanations are always in Chinese.
 
@@ -280,31 +341,35 @@ Try the platform's own user name and password. If that fails, choose **Open in e
 Sign in in that column, then search again.
 
 **A platform shows an error. Why does it count as summarized?**
-This is a known issue. A platform's own error page, such as the one TikTok sometimes shows, may not be recognized. Its text is then summarized as if it were content, and used for the charts too. Refresh that column, wait until it shows search results, then click **Only summarize**.
+This is a known issue. Some error pages, such as "access denied" on TikTok, are not recognized. Their text is then summarized as if it were content, and used for the charts too. Refresh that column, wait until it shows search results, then click **Only summarize**.
 
-**Why did the keywords I changed disappear?**
-This is a known issue. After the AI has made keywords, changing the question empties the keyword boxes, including words you changed yourself. Change the question first, then the keywords.
+**The web version of WeChat says "This service is unavailable for your account". What can I do?**
+WeChat restricts some accounts, and OmniDeck cannot change that. [Dock WeChat for Windows](#use-wechat) instead.
 
-**In Trends, I cannot see which columns were not read, or a date is cut off. What can I do?**
-This is a known issue when the panel is very narrow. Make it wider. In **Through time**, the date range above a narrow column may be cut off too; the full time is shown below each event.
+**WeChat Articles keeps asking for a verification. What can I do?**
+Complete it yourself, following the steps in [Search WeChat articles](#3-search-wechat-articles). If you do not need these articles, uncheck **WeChat Articles**.
+
+**I unchecked WeChat Articles. Why was the column added anyway?**
+This is a known issue: the choice is not saved when you uncheck it with a screen reader or a similar tool. Use the mouse instead.
 
 **There are no charts, or they are incomplete. What can I do?**
 
-| The message is about | Do this |
+| Message or excerpt | Do this |
 |---|---|
-| Asking and summarizing first | There is no summary yet, or OmniDeck was restarted. Summarize once |
-| No particular news or events | Ask another question, or scroll down in the columns and click **Only summarize** |
-| An answer that is not in the required form | Click **Make again**. If that fails, choose another model and summarize again |
-| An answer that was cut off | Some events may be missing. Click **Make again**, or check fewer columns and summarize again |
+| First ask a question in the AI assistant and summarize. | There is no summary yet, or OmniDeck was restarted. Summarize once |
+| No particular news or events were found in what was read this time. | Ask another question, or scroll down in the columns and click **Only summarize** |
+| The AI did not answer in the required form, so nothing can be drawn. | Click **Make again**. If that fails, choose another model and summarize again |
+| The answer of the AI was cut off. Some events and connections may be missing. | Click **Make again**, or check fewer columns and summarize again |
 
 **The connection check or a summary fails. What can I do?**
 
-| The message is about | Do this |
+| Message or excerpt | Do this |
 |---|---|
-| A wrong or expired key | Enter the key again |
-| No credit or quota left | Add credit or check your quota on the company's website |
-| The service failing or being busy | Try again later, or use another company |
-| A reply that is not from an AI service | Check the service address. Clear it to go back to the official one |
+| Please enter the API key first. | In **AI services**, click **Get a key (opens the browser)** and enter the key you obtain in **API key** |
+| The key is wrong or no longer valid. | Re-enter your API key. If it is no longer valid, get a new one from your provider first |
+| The credit or quota of the API account is used up. | Add credit or check your quota on the company's website |
+| The service has a problem or is too busy. Please try again later. | Try again later, or use another company |
+| This is not an answer of an AI service. Please check the address. | Check **Service address**. Clear it to go back to the official one |
 
 **Right-clicking a paragraph finds no text to translate. What can I do?**
 Select the sentence first, then right-click it.
@@ -316,7 +381,7 @@ Click **Reload**. The other columns are not affected.
 Open **Settings**, find the account in the list, click **Clear login data** and confirm. Its columns stay but you must sign in again. Other accounts are not affected.
 
 **Why do some links open in my browser?**
-Links that ask for a new window go to your default browser. To stay in OmniDeck, right-click the link and choose **Open in new column**. Sign-in pop-ups still open in OmniDeck and use the account of that column.
+Most links that request a new window open in your browser. To stay in OmniDeck, right-click and choose **Open in new column**. Sign-in windows use the current column’s account. For Sogou results, see [Search WeChat articles](#3-search-wechat-articles).
 
 **Why can't I export the CSV?**
 The file may be open in Excel. Close it or choose another location. The existing file is not changed.
@@ -329,13 +394,16 @@ It restores the latest backup, or creates a new database if there is none. The d
 
 ## Privacy
 
-- OmniDeck does not collect the passwords of sites and does not offer to save them. It uploads nothing except as described below.
+- OmniDeck does not collect platform passwords or offer to save them.
 - **No AI service is set up at first.** Once you set one up, text is sent to the company you chose only when you ask. That company handles it under its own privacy policy.
-  - Searching with a sentence sends your question, to turn it into keywords. **Only search** with keywords sends nothing.
+  - A sentence goes to the provider for conversion to keywords. **Only search** with keywords skips the AI provider. The search sites still receive the keywords.
   - Summarizing, which includes making the charts afterwards, sends your question and the text of the columns you checked, also in background workspaces.
   - Translating sends the text you picked.
+  - For AI actions above docked WeChat, review the text and recipient first. OmniDeck sends the copied text only after you confirm. **Add to trends** also resends the sources already in **Trends**.
   - Checking the connection sends one test question.
-- API keys are encrypted by Windows and stored on your computer.
+- When you search, the keywords go to each platform's own search page, and to Sogou for WeChat articles.
+- OmniDeck does not read your WeChat chats, Moments or the content of the WeChat window. It reads the clipboard once when you click a button above docked WeChat.
+- Use your own API key. Your provider bills your API account. Windows encrypts your key and stores it on this PC.
 - Sign-ins and favorites are stored only on your computer. The portable folder contains sign-in data too, so do not share it.
 - Microsoft's check for harmful sites (SmartScreen) is on. Some addresses are sent to Microsoft to be checked.
 - The WebView2 component sends required diagnostic data to Microsoft. OmniDeck cannot turn this off completely. Crash reports are not sent.
@@ -343,12 +411,14 @@ It restores the latest backup, or creates a new database if there is none. The d
 
 ## Uninstall
 
+Removing the local copy of your API key leaves the key active with the provider. To prevent further charges to your API account from that key, revoke it on the provider’s website.
+
 **Installed version** (not yet confirmed on a real PC)
 
 1. Close OmniDeck. If you turned on **Keep in tray when closed**, turn it off in **Settings** first, then close the window.
 2. Open Windows **Settings** → **Apps**, find OmniDeck and choose **Uninstall**.
-3. When asked whether to delete your data, the default is to keep it. If you reinstall later, your favorites and workspaces will still be there.
+3. By default, the uninstaller keeps your favorites, workspaces and the API key that Windows encrypted on this PC. Choose to delete your data to remove these as well.
 
 **Portable version**
 
-Close OmniDeck and delete the whole folder. This also deletes your sign-ins, API keys and favorites. Export a CSV first if you want to keep your favorites.
+Export favorites first if you want a CSV copy. Exit OmniDeck and remove the portable folder. This also removes local sign-ins, the encrypted API key and favorites. Portable removal is not yet confirmed on a real PC.

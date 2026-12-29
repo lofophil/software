@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:t="clr-namespace:OmniDeck.App.Trends">
     <Geometry x:Key="Icon.Trends">M2.5 2.5v11h11M5 10.5l2.7-3.2 2.4 1.6L13.5 4.5</Geometry>
 
     <!-- Kinds of nodes, on the same 16 x 16 grid as all icons -->
@@ -92,6 +93,10 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Plate" Property="Background" Value="#1F4B7D" />
+                        </Trigger>
+                        <!-- Too small to be read. The panel shows some of the names larger. Hidden keeps the place -->
+                        <Trigger Property="t:NetworkPanel.IsSmall" Value="True">
+                            <Setter TargetName="Plate" Property="Visibility" Value="Hidden" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

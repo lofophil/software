@@ -1,0 +1,73 @@
+<UserControl x:Class="OmniDeck.App.WeChat.WeChatPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:OmniDeck.App.Columns"
+             Focusable="False">
+    <DockPanel Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}">
+        <!-- WeChat never covers this part -->
+        <StackPanel x:Name="Head" DockPanel.Dock="Top">
+            <DockPanel Margin="10,6,6,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="CollapseButton" Style="{StaticResource IconButton}" Content="{StaticResource Icon.Forward}"
+                            ToolTip="{DynamicResource WeChat.Collapse}" AutomationProperties.Name="{DynamicResource WeChat.Collapse}" />
+                    <Button x:Name="UndockButton" Style="{StaticResource IconButton}" Content="{StaticResource Icon.External}"
+                            ToolTip="{DynamicResource WeChat.Undock}" AutomationProperties.Name="{DynamicResource WeChat.Undock}" />
+                </StackPanel>
+                <c:SiteTile DockPanel.Dock="Left" Site="wechat" Margin="0,0,6,0" />
+                <TextBlock Text="{DynamicResource WeChat.Title}" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <WrapPanel x:Name="Tools" Margin="10,2,6,0">
+                <WrapPanel.Resources>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="Margin" Value="0,4,4,0" />
+                        <Setter Property="Padding" Value="8,4" />
+                    </Style>
+                </WrapPanel.Resources>
+                <Button x:Name="TranslateButton" Content="{DynamicResource WeChat.Translate}" ToolTip="{DynamicResource WeChat.CopyFirst}" />
+                <Button x:Name="SummarizeButton" Content="{DynamicResource WeChat.Summarize}" ToolTip="{DynamicResource WeChat.CopyFirst}" />
+                <Button x:Name="SaveButton" Content="{DynamicResource WeChat.Save}" ToolTip="{DynamicResource WeChat.CopyFirst}" />
+                <Button x:Name="TrendsButton" Content="{DynamicResource WeChat.AddToTrends}" ToolTip="{DynamicResource WeChat.CopyFirst}" />
+                <Button x:Name="OpenButton" Content="{DynamicResource WeChat.OpenLink}" ToolTip="{DynamicResource WeChat.CopyFirst}" />
+            </WrapPanel>
+            <!-- Always two lines high: a message must not move WeChat -->
+            <DockPanel Height="34" Margin="10,5,10,3">
+                <Button x:Name="ToFrontButton" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,4" VerticalAlignment="Center" Style="{DynamicResource AccentButtonStyle}"
+                        Content="{DynamicResource WeChat.ToFront}" Visibility="Collapsed" />
+                <TextBlock x:Name="HintText" Height="34" FontSize="12" LineHeight="17" LineStackingStrategy="BlockLineHeight"
+                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </StackPanel>
+
+        <!-- The place of WeChat. What stands here is only seen while WeChat is not. -->
+        <Border x:Name="Area" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Margin="20,8,20,14" FontSize="12" LineHeight="19" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{DynamicResource WeChat.About}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel VerticalAlignment="Center" Margin="20,20,20,10" MaxWidth="420">
+                        <TextBlock x:Name="MessageTitle" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" />
+                        <TextBlock x:Name="MessageText" Margin="0,10,0,0" LineHeight="21" TextWrapping="Wrap" TextAlignment="Center" />
+                        <Button x:Name="DockButton" Margin="0,18,0,0" Padding="16,6" HorizontalAlignment="Center" Style="{DynamicResource AccentButtonStyle}"
+                                Content="{DynamicResource WeChat.DockAgain}" />
+                        <ItemsControl x:Name="Choices" Margin="0,14,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,8" Padding="12,8" CornerRadius="4" BorderThickness="1"
+                                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource ControlFillColorDefaultBrush}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <WrapPanel Margin="0,6,0,0">
+                                                <Button Margin="0,0,8,0" Content="{DynamicResource WeChat.ChooseShow}" Click="OnShow" />
+                                                <Button Style="{DynamicResource AccentButtonStyle}" Content="{DynamicResource WeChat.ChooseDock}" Click="OnChoose" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

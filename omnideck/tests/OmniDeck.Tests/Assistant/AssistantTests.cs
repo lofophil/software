@@ -44,6 +44,7 @@ public sealed class AssistantTests
         if (instructions.Contains("Give only")) return AssistantRuleTests.Reply("只有译文");
         if (AssistantRuleTests.IsWords(request)) return AssistantRuleTests.Reply("""{"chinese":"天气 下雨","international":"weather rain"}""");
         if (AssistantRuleTests.IsMap(request)) return AssistantRuleTests.Reply(Trends.TrendRuleTests.Map);
+        if (instructions.Contains("grasp a text")) return AssistantRuleTests.Reply("要点：周五三点在图书馆门口见面。");
         if (instructions.StartsWith("You compare")) return AssistantRuleTests.Reply("两个平台都说会下雨。");
         return AssistantRuleTests.Reply("总结：" + instructions.Split('"')[1]);
     }
@@ -52,7 +53,7 @@ public sealed class AssistantTests
         WithWorkspaces(test, hasService, ("测试", columns.Length > 0 ? columns : [("a.omnideck.test", "甲", Post), ("x", "主号", "https://x.com/home"), ("weibo", "主号", "https://weibo.com/home")]));
 
     /// <summary>Starts with the first workspace on screen. The others have never been opened.</summary>
-    private static Task WithWorkspaces(Func<Place, Task> test, bool hasService, params (string Name, (string Site, string Account, string Url)[] Columns)[] workspaces) => Ui.Run(async () =>
+    internal static Task WithWorkspaces(Func<Place, Task> test, bool hasService, params (string Name, (string Site, string Account, string Url)[] Columns)[] workspaces) => Ui.Run(async () =>
     {
         using var service = new FakeAiService { Answer = Answer };
         var folder = TestApp.NewFolder();
@@ -100,9 +101,10 @@ public sealed class AssistantTests
         """;
 
     /// <summary>Stands for the platforms. Each page names its own address.</summary>
-    private static void ServePlatforms(AppServices services) => services.Web.PageCreated += core =>
+    internal static void ServePlatforms(AppServices services) => services.Web.PageCreated += core =>
     {
-        string[] hosts = ["x.com", "weibo.com", "s.weibo.com", "wx.qq.com"];
+        Articles.Serve(core);
+        string[] hosts = ["x.com", "weibo.com", "s.weibo.com", "wx.qq.com", "filehelper.weixin.qq.com"];
         foreach (var host in hosts) core.AddWebResourceRequestedFilter($"https://{host}/*", CoreWebView2WebResourceContext.All);
         core.WebResourceRequested += (_, e) =>
         {
@@ -335,7 +337,8 @@ public sealed class AssistantTests
         Assert.HasCount(1, ForWords(place), "changed words are used as they are");
 
         ask.QuestionBox.Text = "后天会下雪吗？";
-        Assert.AreEqual(("", false), (ask.WordsBox.Text, ask.OtherWords.Visibility == Visibility.Visible), "words of the question before do not stay");
+        Assert.AreEqual(("storm", false), (ask.WordsBox.Text, ask.OtherWords.Visibility == Visibility.Visible), "what the user has typed stays, and what the AI has made goes");
+        ask.WordsBox.Text = "";
         await ask.SearchAsync();
         Assert.HasCount(2, ForWords(place));
 
@@ -346,6 +349,29 @@ public sealed class AssistantTests
         await ask.SearchAsync();
         await Shows(place, "自己的词", "自己的词");
         Assert.HasCount(2, ForWords(place));
+    });
+
+    /// <summary>Only words nobody has touched belong to the question before.</summary>
+    [TestMethod]
+    [DataRow(null, null, "", null)]
+    [DataRow("我的词", null, "我的词", null)]
+    [DataRow(null, "my words", "my words", null)]
+    [DataRow("我的词", "my words", "我的词", "my words")]
+    public Task NewQuestion_KeepsTheWordsOfTheUser(string? chinese, string? international, string first, string? second) => With(async place =>
+    {
+        Open(place);
+        var ask = place.Ask;
+        ask.QuestionBox.Text = "明天会下雨吗？";
+        await ask.SearchAsync();
+        if (chinese is not null) ask.WordsBox.Text = chinese;
+        if (international is not null) ask.OtherWordsBox.Text = international;
+        ask.QuestionBox.Text = "后天会下雪吗？";
+        place.App.Window.UpdateLayout();
+        Assert.AreEqual((first, second is not null, second ?? ""), (ask.WordsBox.Text, ask.OtherWordsBox.IsVisible, ask.OtherWordsBox.Text));
+        ask.QuestionBox.Text = "大后天呢？";
+        Assert.AreEqual(first, ask.WordsBox.Text, "also with the question after that");
+        await ask.SearchAsync();
+        Assert.HasCount(first.Length == 0 ? 2 : 1, ForWords(place), "words of the user are searched as they are");
     });
 
     [TestMethod]
@@ -511,6 +537,34 @@ public sealed class AssistantTests
         Assert.StartsWith("已总结 0 个栏目，另有 2 个没有总结", place.Ask.StatusText.Text);
         Assert.IsEmpty(place.Requests);
     });
+
+    /// <summary>A platform can answer with an error page of its own. It is no answer to the question.</summary>
+    [TestMethod]
+    public Task ErrorPagesOfPlatforms_AreNotCounted() => With(async place =>
+    {
+        Open(place);
+        await place.App.Ready(place.App.Deck.Views[1]);
+        await place.App.Js(place.App.Deck.Views[1], "document.body.innerText = '综合\\n用户\\n视频\\n直播\\n照片\\n出错了\\n抱歉，服务器出现问题，请重试。\\n重试'");
+        place.Ask.QuestionBox.Text = "天气";
+        await place.Ask.SummarizeAsync();
+        var (x, weibo) = (place.Ask.Answers[0], place.Ask.Answers[1]);
+        Assert.AreEqual((false, true, true), (x.HasText, x.IsProblem, weibo.HasText));
+        Assert.StartsWith("平台显示出错，没有给出结果", x.State);
+        Assert.StartsWith("已总结 1 个栏目，另有 1 个没有总结：X · 主号。", place.Ask.StatusText.Text);
+        Assert.IsFalse(place.Service.Requests.Any(r => r.Body.Contains("服务器出现问题")), "its words go to nobody");
+    });
+
+    /// <summary>Both belong to the same platform and account, so only the name tells them apart.</summary>
+    [TestMethod]
+    public Task FileHelper_HasTheNameOfItsColumn() => With(place =>
+    {
+        Open(place);
+        CollectionAssert.AreEqual(new[] { "微信 · 账号 1", "微信文件传输助手 · 账号 1" }, place.Ask.Rows.Select(r => r.Title).ToArray());
+        CollectionAssert.AreEqual(place.App.Deck.Views.Select(v => v.DisplayTitle).ToArray(), place.Ask.Rows.Select(r => r.Title).ToArray());
+        Preferences.Of(place.App.Services).SetLanguage("en-US");
+        CollectionAssert.AreEqual(new[] { "WeChat · 账号 1", "WeChat Files · 账号 1" }, place.Ask.Rows.Select(r => r.Title).ToArray());
+        return Task.CompletedTask;
+    }, true, ("wechat", "账号 1", "https://wx.qq.com/"), ("wechat", "账号 1", "https://filehelper.weixin.qq.com/"));
 
     /// <summary>With many columns the buttons used to be below the edge of the window.</summary>
     [TestMethod]

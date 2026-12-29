@@ -155,7 +155,7 @@ public sealed class AssistantRuleTests
     public void Keywords_FollowTheLanguageOfThePlatform()
     {
         var words = new SearchWords("天气", "weather");
-        CollectionAssert.AreEqual(new[] { "weibo", "xiaohongshu", "douyin", "bilibili", "zhihu" },
+        CollectionAssert.AreEqual(new[] { "wechat_articles", "weibo", "xiaohongshu", "douyin", "bilibili", "zhihu" },
             Platform.All.Where(p => SearchPages.Has(p.Site) && words.For(p.Site) == "天气").Select(p => p.Site).ToArray());
         Assert.IsLessThanOrEqualTo(80, SearchWords.Parse($$"""{"chinese":"{{new string('长', 300)}}"}""")!.Chinese.Length);
     }

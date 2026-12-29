@@ -38,11 +38,14 @@ public static class SiteUpgrade
         }
     }
 
-    /// <summary>The platform a saved domain belongs to now, or null when nothing has to change.</summary>
+    /// <summary>
+    /// The platform a saved domain belongs to now, or null when nothing has to change. Sogou stays a custom address where it was one: the
+    /// user has added a search engine, and the articles of WeChat are only a part of it.
+    /// </summary>
     private static string? PlatformFor(string site)
     {
         if (Platform.BySite(site) is not null || !Uri.TryCreate($"https://{site}/", UriKind.Absolute, out var uri)) return null;
-        return Platform.BySite(Platform.SiteOf(uri))?.Site;
+        return Platform.BySite(Platform.SiteOf(uri)) is { HasSignIn: true } platform ? platform.Site : null;
     }
 
     /// <summary>Two domains can become one platform, and both may have an account of the same name.</summary>

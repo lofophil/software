@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using Microsoft.Web.WebView2.Core;
 using OmniDeck.App.Columns;
 using OmniDeck.App.Shell;
@@ -7,6 +8,7 @@ using OmniDeck.App.Workspaces;
 using OmniDeck.Core.Accounts;
 using OmniDeck.Core.Data;
 using OmniDeck.Core.Library;
+using OmniDeck.Core.WeChat;
 
 namespace OmniDeck.App.Library;
 
@@ -72,20 +74,33 @@ public sealed class FavoriteService
     }
 
     /// <summary>Saves a text of a page together with a note, without asking for tags. A note written before is kept above it.</summary>
-    public void SaveWithNote(Uri url, string title, long? account, string text, string note)
+    public void SaveWithNote(Uri url, string title, long? account, string text, string note) =>
+        AddNote(Store.Save(url, title, account, text), note);
+
+    /// <summary>The same for a text that comes from no web page.</summary>
+    public void SaveWithNote(string site, string title, string text, string note) => AddNote(Store.SaveText(site, title, text), note);
+
+    private void AddNote(Favorite favorite, string note)
     {
-        var favorite = Store.Save(url, title, account, text);
         if (!favorite.Note.Contains(note, StringComparison.Ordinal))
             Store.Edit(favorite.Id, favorite.Title, favorite.Tags, favorite.Note.Length == 0 ? note : favorite.Note + "\n\n" + note);
         Changed?.Invoke();
     }
 
-    private void Save(ColumnView column, Uri url, string title, long? account, string text = "")
+    /// <summary>Saves what the user has copied in another program: a link with its address, anything else as a text. Then offers tags and a note.</summary>
+    internal void SaveCopied(CopiedText copied, string site, FrameworkElement anchor) => Save(anchor, () => copied.IsOnlyLink
+        ? Store.Save(copied.Links[0], "", null, site: site)
+        : Store.SaveText(site, copied.Title, copied.Text));
+
+    private void Save(ColumnView column, Uri url, string title, long? account, string text = "") =>
+        Save(column.FavoriteAnchor, () => Store.Save(url, title, account, text));
+
+    private void Save(FrameworkElement anchor, Func<Favorite> save)
     {
         Popup.IsOpen = false; // first store what was typed for the previous one
-        var favorite = Store.Save(url, title, account, text);
+        var favorite = save();
         Changed?.Invoke();
-        Popup.Show(column.FavoriteAnchor, favorite);
+        Popup.Show(anchor, favorite);
     }
 
     private void AddToPageMenu(ColumnView column, CoreWebView2ContextMenuRequestedEventArgs e)
@@ -144,14 +159,16 @@ public sealed class FavoriteService
     /// </summary>
     public async Task OpenAsync(Favorite favorite, DeckView deck)
     {
+        if (favorite.Url.Length == 0) return; // there is no page
         if (!UrlRule.TryParse(favorite.Url, out var url) || !_services.Web.IsRuntimeInstalled())
         {
             _services.System.OpenExternal(favorite.Url);
             return;
         }
+        var site = Platform.SiteOf(url); // a link saved from WeChat names WeChat as its source, wherever it leads
         var account = (favorite.AccountId is { } id ? _services.Accounts.Find(id) : null)
-                      ?? _services.Accounts.ForSite(favorite.Site).FirstOrDefault()
-                      ?? _services.Accounts.Create(favorite.Site, Texts.Get("Default.Account"));
+                      ?? _services.Accounts.ForSite(site).FirstOrDefault()
+                      ?? _services.Accounts.Create(site, Texts.Get("Default.Account"));
         int? after = deck.Current is { } current ? deck.Views.ToList().IndexOf(current) + 1 : null;
         await deck.AddAsync(account, url, after);
     }

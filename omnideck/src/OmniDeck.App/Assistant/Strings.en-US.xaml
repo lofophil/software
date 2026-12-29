@@ -16,7 +16,7 @@
     <s:String x:Key="Ask.Tab">Ask platforms</s:String>
     <s:String x:Key="Ask.Question">Question or keywords</s:String>
     <s:String x:Key="Ask.Words">Keywords (optional)</s:String>
-    <s:String x:Key="Ask.WordsChinese">Keywords (Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu)</s:String>
+    <s:String x:Key="Ask.WordsChinese">Keywords (WeChat Articles, Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu)</s:String>
     <s:String x:Key="Ask.WordsInternational">Keywords (other platforms)</s:String>
     <s:String x:Key="Ask.Go">Search and summarize</s:String>
     <s:String x:Key="Ask.Going">Search pages opened: {0}. Waiting for the pages, then summarizing…</s:String>
@@ -34,7 +34,7 @@
     <s:String x:Key="Ask.CustomSite">A custom address, so it is not checked at first. Only its current page can be summarized, not searched.</s:String>
     <s:String x:Key="Ask.Search">Only search</s:String>
     <s:String x:Key="Ask.Summarize">Only summarize</s:String>
-    <s:String x:Key="Ask.Hint" xml:space="preserve">If you ask with a sentence, the AI first turns it into keywords, and then the platforms are searched. Keywords are searched as you typed them, without asking the AI. If a sentence was taken for keywords, click “Turn into keywords and search again” after the search. The keywords made for you are shown above; you can change them and search again.&#10;Searching opens each platform's own search page in the checked columns. Columns of other workspaces open in the background, so you do not need to switch. Some platforms ask you to sign in first.&#10;Summarizing opens columns that are not open yet, reads the text loaded in each one and sends it with your question to the company chosen above. If you want more to be summarized, scroll down in a column and click “Only summarize”. After the summary, one more request makes the diagrams in “Trends”. Your API account pays for it.</s:String>
+    <s:String x:Key="Ask.Hint" xml:space="preserve">If you ask with a sentence, the AI first turns it into keywords, and then the platforms are searched. Keywords are searched as you typed them, without asking the AI. If a sentence was taken for keywords, click “Turn into keywords and search again” after the search. The keywords made for you are shown above; you can change them and search again.&#10;Searching opens each platform's own search page in the checked columns. Columns of other workspaces open in the background, so you do not need to switch. Some platforms ask you to sign in first.&#10;“WeChat Articles” finds public articles with Sogou, without signing in to WeChat. If Sogou asks for a check, follow the steps shown, do it yourself, and click “Continue”. WeChat chats and Moments are never searched.&#10;Summarizing opens columns that are not open yet, reads the text loaded in each one and sends it with your question to the company chosen above. If you want more to be summarized, scroll down in a column and click “Only summarize”. After the summary, one more request makes the diagrams in “Trends”. Your API account pays for it.</s:String>
     <s:String x:Key="Ask.Results">Summaries</s:String>
     <s:String x:Key="Ask.Combined">Overall answer</s:String>
     <s:String x:Key="Ask.NeedsQuestion">Please enter a question or keywords first.</s:String>
@@ -52,6 +52,24 @@
     <s:String x:Key="Ask.SignInPage">This is a sign-in page and was not read. Please sign in and search again.</s:String>
     <s:String x:Key="Ask.NoReply">The page did not respond. Refresh this column and try again.</s:String>
     <s:String x:Key="Ask.NoText">There is no text on the page yet. Wait until it has loaded and try again.</s:String>
+    <s:String x:Key="Ask.AddArticles">WeChat Articles (no column yet; added when you search)</s:String>
+    <s:String x:Key="Ask.ArticleSite">A single WeChat article, so it is not checked at first. Only its current page can be summarized, not searched.</s:String>
+    <s:String x:Key="Ask.PlatformError">The platform shows an error and gave no results, so there is no summary. Refresh this column and click “Only summarize” when you see its content.</s:String>
+    <s:String x:Key="Ask.NoArticles">Sogou found no WeChat articles, so there is no summary. Try other keywords.</s:String>
+    <s:String x:Key="Ask.Captcha">The page asks for a check and was not read. Please complete it in the column first.</s:String>
+    <s:String x:Key="Ask.GoOn">Continue</s:String>
+    <s:String x:Key="Ask.ShowColumn">Show column</s:String>
+    <s:String x:Key="Ask.CopyWords">Copy keywords</s:String>
+    <s:String x:Key="Ask.ByHand.Captcha">Sogou asks for a check. There are no articles yet, so there is no summary.</s:String>
+    <s:String x:Key="Ask.ByHand.Blank">Sogou showed no list of articles, so there is no summary.</s:String>
+    <s:String x:Key="Ask.ByHand.Other">This column does not show a list of WeChat articles now, so there is no summary.</s:String>
+    <s:String x:Key="Ask.ByHand.Copied">Keywords copied: {0}</s:String>
+    <s:String x:Key="Ask.ByHand.NotCopied">Keywords: {0}</s:String>
+    <s:String x:Key="Ask.ByHand.Steps" xml:space="preserve">Please do this in the column “{0}”:&#10;1. If there is a check, complete it first.&#10;2. Press Ctrl+V in the search box of Sogou to paste the keywords, and search.&#10;3. Switch to “{2}” (WeChat).&#10;When you see the list of articles, click “{1}”.</s:String>
+    <s:String x:Key="Ask.Waiting">“{0}” is waiting for you to search there. The steps are shown in that column.</s:String>
+    <s:String x:Key="Ask.WaitingSearch">Please search “{0}” yourself. The steps are shown at the top of that column.</s:String>
+    <s:String x:Key="Ask.Queued">This column is read as soon as the other platforms are summarized.</s:String>
+    <s:String x:Key="Ask.Replaced">A new search has begun, so there is no summary.</s:String>
 
     <s:String x:Key="Translate.Tab">Translate and explain</s:String>
     <s:String x:Key="Translate.Selection">Translate and explain selected text</s:String>

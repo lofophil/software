@@ -17,10 +17,12 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="72" />
             <ColumnDefinition Width="*" />
+            <!-- The place for WeChat goes here -->
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <!-- Title bar -->
-        <Border Grid.ColumnSpan="2" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Border Grid.ColumnSpan="3" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource CaptionButton}" Content="{StaticResource Icon.Minimize}" Click="OnMinimize"
@@ -38,7 +40,7 @@
                         <TextBlock Text="{DynamicResource Add.Title}" />
                     </StackPanel>
                 </Button>
-                <!-- Layout buttons go here -->
+                <!-- The buttons for the layout and for WeChat go here -->
                 <StackPanel x:Name="TitleTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                             WindowChrome.IsHitTestVisibleInChrome="True" />
                 <Border Width="18" Height="18" Margin="14,0,10,0" CornerRadius="4" VerticalAlignment="Center"

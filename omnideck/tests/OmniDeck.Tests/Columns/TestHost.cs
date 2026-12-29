@@ -14,12 +14,16 @@ namespace OmniDeck.Tests.Columns;
 /// OmniDeck.Tests.exe --host FOLDER login COLUMN NAME   signs in on the test page, then closes the window
 /// OmniDeck.Tests.exe --host FOLDER state               writes each column's login to state.json, then closes
 /// OmniDeck.Tests.exe --host FOLDER workspaces          changes a lot, then waits to be killed, see Workspaces/CrashHost.cs
+/// OmniDeck.Tests.exe --host FOLDER dock PROCESS shown  docks the stand-in for WeChat, then waits to be killed, see WeChat/WeChatDockTests.cs
+/// OmniDeck.Tests.exe --standin                         the stand-in itself, see WeChat/StandIn.cs
 /// </summary>
 internal static class TestHost
 {
     [STAThread]
     public static int Main(string[] args)
     {
+        WeChat.StandIn.Offer(); // never the real WeChat of this computer
+        if (args is [WeChat.StandInProgram.Command, .. var place]) return WeChat.StandInProgram.Run(place);
         if (args is not ["--host", var folder, var command, ..])
         {
             Console.Error.WriteLine("This file is run by 'dotnet test'.");
@@ -52,6 +56,7 @@ internal static class TestHost
     {
         var app = await TestApp.StartAsync(folder);
         if (command == Workspaces.CrashHost.Command) await Workspaces.CrashHost.RunAsync(app, folder);
+        else if (command == WeChat.DockHost.Command) await WeChat.DockHost.RunAsync(app, folder, rest);
         else if (command == "login")
         {
             await app.Login(app.Deck.Views[int.Parse(rest[0])], rest[1]);

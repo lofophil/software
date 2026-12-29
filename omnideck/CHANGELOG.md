@@ -1,5 +1,31 @@
 # Changelog · 更新记录
 
+## 2.2.0 · 2026-12-28
+
+- **Dock WeChat for Windows** on the right side of the window. It moves and resizes together with OmniDeck and stays a separate, official WeChat window. This is for accounts that cannot use the web version of WeChat.
+- Copy text or an HTTPS link in WeChat, then choose translation and grammar help, an AI summary, a favorite, trend analysis or opening the link. Review the copied text and recipient before sending anything to AI.
+- **WeChat Articles** is selected by default for public searches through Sogou. No WeChat sign-in is needed. Other platforms can finish while you complete verification. Once the article list appears, click **Continue** once to update the comparison and charts. Chats and Moments are excluded.
+- By default, OmniDeck automatically copies keywords and replaces the clipboard contents when WeChat is docked or when Sogou requires a manual search. Turn off **Copy the keywords after a search** in **Settings** to copy manually.
+- **WeChat Files**, the official file transfer page, can be added as a column.
+- Favorites can hold text without a web address.
+- The network diagram is easier to read: clusters use the space better, and dates above narrow columns are shown in full.
+- Fixed: keywords you had changed disappeared when you edited the question.
+- Fixed: a very narrow Trends panel did not show which columns could not be read.
+
+OmniDeck only docks the official Windows app and is not affiliated with Tencent. Docking, clipboard actions, file transfer and the full live Sogou workflow are not yet confirmed on a real PC.
+
+- **停靠微信电脑版**：官方微信窗口可以停靠在右侧，跟随 OmniDeck 移动和缩放，仍是独立窗口。适合不能使用微信网页版的账号。
+- 在微信中复制文字或 HTTPS 链接后，可选择翻译解释、AI 总结、收藏、加入趋势分析或打开链接。发送给 AI 前可核对文字和接收方。
+- **微信公众号**默认参加检索。通过搜狗搜索公开文章，不用登录微信。遇到验证时，其他平台可先完成总结。自行验证并找到文章列表后，只点一次“继续”即可补充比较和图谱。聊天记录和朋友圈不参加检索。
+- 停靠微信，或搜狗需要手动搜索时，OmniDeck 默认会自动复制关键词并替换剪贴板内容。要保留原内容，请在检索前到“设置”中关闭“搜索后自动复制关键词”。
+- **微信文件传输助手**：可以新增为栏目，使用微信官方网页。
+- 没有网址的文字也可以收藏。
+- 网络结构图更清楚：聚类分组更好地利用空间，较窄的列也能显示完整日期。
+- 修改问题后，手动编辑过的关键词会保留。
+- 趋势图谱面板较窄时，也能看到哪些栏目没有读到。
+
+微信区只停靠官方微信电脑版，OmniDeck 与腾讯没有关联。真实微信停靠、剪贴板操作、文件传输及搜狗真实检索全流程尚未在真机上确认。
+
 ## 2.1.1 · 2026-12-28
 
 - **Ask with a sentence or with keywords**: a sentence is turned into keywords by the AI before the search, which takes one more paid request. Keywords are searched as you typed them. You can see and change the keywords.

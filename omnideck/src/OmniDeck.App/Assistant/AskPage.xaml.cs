@@ -22,19 +22,29 @@ public sealed record SourceGroup(string Workspace, IReadOnlyList<SourceRow> Rows
 }
 
 /// <summary>A column that can be searched and summarised, in any workspace. Its page may be closed.</summary>
-public sealed class SourceRow(long columnId, Account account, string workspace, bool isChecked, Action<bool> remember) : ObservableObject
+/// <param name="homeUrl">The start address of the column.</param>
+public sealed class SourceRow(long columnId, Account account, string homeUrl, string workspace, bool isChecked, Action<bool> remember) : ObservableObject
 {
     private bool _isChecked = isChecked;
 
     public long ColumnId { get; } = columnId;
     public string Site { get; } = account.Site;
     public string Workspace { get; } = workspace;
-    public string Title => $"{Texts.SiteName(Site)} · {account.Name}";
+    public string Title => ColumnNames.Of(account, homeUrl);
     public string FullTitle => Texts.Format("Ask.InWorkspace", Title, Workspace);
 
     /// <summary>Why the column is not chosen by itself.</summary>
-    public string Note => HasNote ? Texts.Get(Platform.BySite(Site) is null ? "Ask.CustomSite" : "Ask.PrivateSite") : "";
-    public bool HasNote { get; } = !SearchPages.Has(account.Site);
+    public string Note => HasNote ? Texts.Get(Platform.BySite(Site) is null ? "Ask.CustomSite" : Site == Platform.WeChatArticles ? "Ask.ArticleSite" : "Ask.PrivateSite") : "";
+    public bool HasNote => !CanSearch;
+
+    public bool CanSearch { get; } = IsSearched(account.Site, homeUrl);
+
+    /// <summary>It searches for articles of WeChat accounts, which sometimes needs the help of the user.</summary>
+    internal bool FindsArticles => CanSearch && Site == Platform.WeChatArticles;
+
+    /// <summary>A single article belongs to the platform it was found with, but it must stay on screen when that platform is searched.</summary>
+    internal static bool IsSearched(string site, string homeUrl) =>
+        SearchPages.Has(site) && (site != Platform.WeChatArticles || ArticleSearch.IsSearchColumn(site, homeUrl));
 
     public bool IsChecked
     {
@@ -71,6 +81,7 @@ public partial class AskPage : UserControl
     private readonly ObservableCollection<AnswerRow> _results = [];
     private string _asked = "";
     private string? _wordsOf; // the question the keywords on screen were made from
+    private SearchWords? _made; // these keywords, before the user has changed any
     private Func<Task>? _again; // the last search, with keywords from the AI instead of the text itself
     private Func<string>? _status;
     private bool _isProblem;
@@ -118,6 +129,8 @@ public partial class AskPage : UserControl
         // The name is part of the comparison, because a workspace can be renamed.
         if (!Keys(groups).SequenceEqual(Keys(Groups))) Sources.ItemsSource = groups;
         NoSources.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ArticlesBox.Visibility = Rows.Any(r => r.FindsArticles) ? Visibility.Collapsed : Visibility.Visible;
+        ArticlesBox.IsChecked = Preferences.Of(_services).AddsArticles;
         ShowAll();
 
         static IEnumerable<(long, string)> Keys(IEnumerable<SourceGroup> groups) => groups.SelectMany(g => g.Rows).Select(r => (r.ColumnId, r.Workspace));
@@ -126,12 +139,26 @@ public partial class AskPage : UserControl
         SourceRow Row(Workspace workspace, DeckColumn column)
         {
             var account = _services.Accounts.Find(column.AccountId)!;
-            return new SourceRow(column.Id, account, workspace.Name, _checked.GetValueOrDefault(column.Id, SearchPages.Has(account.Site)), isChecked =>
+            return new SourceRow(column.Id, account, column.HomeUrl, workspace.Name, _checked.GetValueOrDefault(column.Id, SourceRow.IsSearched(account.Site, column.HomeUrl)), isChecked =>
             {
                 _checked[column.Id] = isChecked;
                 ShowAll();
             });
         }
+    }
+
+    private void OnArticles(object sender, RoutedEventArgs e) => Preferences.Of(_services).AddsArticles = ArticlesBox.IsChecked == true;
+
+    /// <summary>
+    /// The articles of WeChat accounts came with a later version, so the columns of many users do not hold them. The first search adds
+    /// the column, unless the user has unchecked the box. Nothing else changes.
+    /// </summary>
+    private void AddArticles()
+    {
+        if (ArticlesBox.Visibility != Visibility.Visible || ArticlesBox.IsChecked != true || Rows.Any(r => r.FindsArticles)) return;
+        var account = _services.Accounts.ForSite(Platform.WeChatArticles).FirstOrDefault() ?? _services.Accounts.Create(Platform.WeChatArticles, Texts.Get("Default.Account"));
+        _window.Deck.AddAtEnd(account, new Uri(ArticleSearch.StartPage));
+        Fill();
     }
 
     private void OnAll(object sender, RoutedEventArgs e)
@@ -157,6 +184,7 @@ public partial class AskPage : UserControl
         Sources.ItemsSource = null;
         Fill();
         foreach (var row in _results) row.Refresh();
+        ShowAllSteps();
         var needsService = _needsService;
         ShowStatus(_status, _isProblem);
         _needsService = needsService;
@@ -187,19 +215,30 @@ public partial class AskPage : UserControl
     /// <param name="question">What the words were made from. Null without words.</param>
     private void ShowWords(SearchWords? words, string? question)
     {
-        _wordsOf = null;
+        (_wordsOf, _made) = (null, null);
         var differ = words is not null && words.Chinese != words.International;
         (WordsBox.Text, OtherWordsBox.Text) = (words?.Chinese ?? "", differ ? words!.International : "");
         OtherWords.Visibility = differ ? Visibility.Visible : Visibility.Collapsed;
         WordsLabel.SetResourceReference(TextBlock.TextProperty, differ ? "Ask.WordsChinese" : "Ask.Words");
-        _wordsOf = question;
+        (_wordsOf, _made) = (question, question is null ? null : words);
     }
 
-    /// <summary>Words made from one question do not belong to the next. Those the user has typed stay.</summary>
+    /// <summary>
+    /// Words made from one question do not belong to the next. Those the user has typed stay, also when the words in the box were made
+    /// from the question at first.
+    /// </summary>
     private void OnQuestionChanged(object sender, TextChangedEventArgs e)
     {
-        if (_wordsOf is not null && _wordsOf != QuestionBox.Text.Trim()) ShowWords(null, null);
+        if (_wordsOf is not null && _wordsOf != QuestionBox.Text.Trim())
+        {
+            var areTwo = OtherWords.Visibility == Visibility.Visible;
+            var (first, second) = (OfUser(WordsBox.Text, _made?.Chinese), areTwo ? OfUser(OtherWordsBox.Text, _made?.International) : "");
+            if (first.Length > 0 && second.Length > 0) (_wordsOf, _made) = (null, null); // both stay as they are
+            else ShowWords(first.Length + second.Length > 0 ? new SearchWords(first + second) : null, null);
+        }
         OfferWords(null);
+
+        static string OfUser(string typed, string? made) => typed.Trim() is var words && words != made?.Trim() ? words : "";
     }
 
     private void OnWordsChanged(object sender, TextChangedEventArgs e) => OfferWords(null);
@@ -277,6 +316,7 @@ public partial class AskPage : UserControl
             ShowStatus(() => Texts.Get("Ask.NeedsQuestion"), isProblem: true);
             return Task.CompletedTask;
         }
+        AddArticles();
         return RunAsync(async cancel =>
         {
             var (words, note, isMade) = await WordsAsync(topic, makeWords, cancel);
@@ -284,6 +324,7 @@ public partial class AskPage : UserControl
             if (opened > 0 && !isMade) OfferWords(() => SearchAsync(makeWords: true));
             if (opened == 0) ShowStatus(() => Texts.Get("Ask.NothingToSearch"), isProblem: true);
             else ShowStatus(WithNote(note, () => Texts.Format("Ask.Searching", opened)));
+            _onlySearched = opened > 0;
         });
     }
 
@@ -306,13 +347,16 @@ public partial class AskPage : UserControl
     /// <returns>Number of columns that show a search page now.</returns>
     private int OpenSearchPages(SearchWords words)
     {
+        BeginSearch();
         var opened = 0;
-        foreach (var row in Rows.Where(r => r.IsChecked))
+        foreach (var row in Rows.Where(r => r is { IsChecked: true, CanSearch: true }))
         {
             if (SearchPages.For(row.Site, words.For(row.Site)) is not { } url || _workspaces.FindColumn(row.ColumnId, _window) is not { } column) continue;
-            _ = VisitAsync(column, url);
+            if (row.FindsArticles) _visits[row.ColumnId] = FindArticlesAsync(row, column, url, SearchPages.Tidy(words.For(row.Site)), _search);
+            else _ = VisitAsync(column, url);
             opened++;
         }
+        if (opened > 0) OfferToWeChat(SearchPages.Tidy(words.Chinese));
         return opened;
     }
 
@@ -341,7 +385,9 @@ public partial class AskPage : UserControl
 
     internal Task GoAsync(bool makeWords = false)
     {
-        var (topic, chosen) = (Topic, Rows.Where(r => r.IsChecked).ToList());
+        var topic = Topic;
+        if (topic.Length > 0) AddArticles();
+        var chosen = Rows.Where(r => r.IsChecked).ToList();
         if ((topic.Length == 0 ? "Ask.NeedsQuestion" : chosen.Count == 0 ? "Ask.NeedsSource" : null) is { } problem)
         {
             ShowStatus(() => Texts.Get(problem), isProblem: true);
@@ -371,6 +417,7 @@ public partial class AskPage : UserControl
     /// <summary>Reads what the columns show now, without searching.</summary>
     internal Task SummarizeAsync()
     {
+        _onlySearched = false;
         var question = Topic;
         var chosen = Rows.Where(r => r.IsChecked).ToList();
         var problem = question.Length == 0 ? "Ask.NeedsQuestion" : chosen.Count == 0 ? "Ask.NeedsSource" : null;
@@ -387,110 +434,245 @@ public partial class AskPage : UserControl
         _asked = question;
         _results.Clear();
         After.Visibility = TrendsButton.Visibility = Visibility.Collapsed;
-        var requests = new AssistantRequests(AiAccess.Of(_services).Client);
-        var language = Texts.Language;
         var isOneWorkspace = chosen.DistinctBy(s => s.Workspace).Count() == 1;
-        var rows = chosen.ConvertAll(s => (Source: s, Row: new AnswerRow(s.Site, () => isOneWorkspace ? s.Title : s.FullTitle)));
-        var pages = new Dictionary<AnswerRow, string>();
-        var readAt = DateTime.Now;
-        foreach (var (_, row) in rows) _results.Add(row);
+        var round = _round = new Round(connection, question, chosen.ConvertAll(s => new RoundRow(s, new AnswerRow(s.Site, () => isOneWorkspace ? s.Title : s.FullTitle))), note);
+        foreach (var row in round.Rows) _results.Add(row.Answer);
+        ShowAllSteps();
         ShowResults();
+        await FinishAsync(round, async () =>
+        {
+            await Task.WhenAll(round.Rows.Select(r => SummarizeOneAsync(round, r, cancel)));
+            return true;
+        }, cancel);
+    }
+
+    /// <summary>
+    /// One question and all its answers. It is kept after the first overall answer, because a platform that needs the help of the user can
+    /// still be added to it.
+    /// </summary>
+    /// <param name="note">What the user should know about the search.</param>
+    private sealed class Round(AiConnection connection, string question, IReadOnlyList<RoundRow> rows, Func<string>? note)
+    {
+        public AiConnection Connection { get; set; } = connection;
+        public string Question => question;
+        public IReadOnlyList<RoundRow> Rows => rows;
+        public Func<string>? Note => note;
+        public DateTime ReadAt { get; } = DateTime.Now;
+
+        /// <summary>The overall answer on screen.</summary>
+        public AnswerRow? Combined { get; set; }
+
+        /// <summary>Columns the user has made ready.</summary>
+        public Queue<RoundRow> Ready { get; } = [];
+
+        /// <summary>Whatever is put into <see cref="Ready"/> now will be read without starting anything.</summary>
+        public bool IsAtWork { get; set; }
+        public SemaphoreSlim Free { get; } = new(AtTheSameTime);
+    }
+
+    private sealed record RoundRow(SourceRow Source, AnswerRow Answer)
+    {
+        /// <summary>What the summary was made from.</summary>
+        public string Page { get; set; } = "";
+    }
+
+    /// <summary>
+    /// Compares the platforms, again after each column the user has made ready meanwhile.
+    /// </summary>
+    /// <param name="begin">Done first. Says whether there is anything new to compare.</param>
+    private async Task FinishAsync(Round round, Func<Task<bool>> begin, CancellationToken cancel)
+    {
+        round.IsAtWork = true;
         try
         {
-            using (var free = new SemaphoreSlim(AtTheSameTime))
-                await Task.WhenAll(rows.Select(r => SummarizeOneAsync(r.Source, r.Row, free)));
-
-            // An answer must not look as if it covered platforms that could not be read.
-            var missing = rows.Where(r => !r.Row.HasText).Select(r => r.Row).ToList();
-            ShowStatus(WithNote(note, () => missing.Count == 0
-                ? Texts.Format("Ask.Done", rows.Count)
-                : Texts.Format("Ask.DoneExcept", rows.Count - missing.Count, missing.Count, string.Join(Texts.Get("Ask.Separator"), missing.Select(r => r.Title)))));
-
-            var summaries = rows.Where(r => r.Row.HasText).Select(r => new SourceSummary(r.Source.Title, r.Row.Text)).ToList();
-            if (summaries.Count >= 2) await CombineAsync(summaries); // the only summary is the answer already
-            cancel.ThrowIfCancellationRequested();
-            if (summaries.Count == 0) return;
-            TrendsButton.Visibility = Visibility.Visible;
-            Summarized?.Invoke(connection.Provider, new Findings(question, readAt,
-                [.. rows.Where(r => r.Row.HasText).Select(r => new Finding(r.Source.Site, r.Source.Title, r.Row.Text, pages[r.Row]))], [.. missing.Select(r => r.Title)]));
+            var isNew = await begin();
+            while (true)
+            {
+                while (round.Ready.TryDequeue(out var row)) isNew |= await SummarizeOneAsync(round, row, cancel);
+                ShowCount(round);
+                if (isNew) await CompareAsync(round, cancel);
+                isNew = false;
+                if (round.Ready.Count == 0) break;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Nothing may look as if it were still going on. What the user has to do stays on offer.
+            round.Ready.Clear();
+            foreach (var row in round.Rows.Where(r => r.Answer is { HasText: false, IsProblem: false }))
+                if (_byHand.TryGetValue(row.Source.ColumnId, out var steps)) ShowWaiting(round, row, steps);
+                else row.Answer.Say(() => Texts.Get("Assistant.Stopped"));
+            if (round.Combined is { HasText: false, IsProblem: false } combined) combined.Say(() => Texts.Get("Assistant.Stopped"));
+            throw;
         }
         finally
         {
-            // After a stop, nothing may look as if it were still going on.
-            foreach (var row in _results.Where(r => cancel.IsCancellationRequested && r is { HasText: false, IsProblem: false })) row.Say(() => Texts.Get("Assistant.Stopped"));
-            After.Visibility = _results.Any(r => r.HasText) ? Visibility.Visible : Visibility.Collapsed;
+            round.IsAtWork = false;
+            if (_round == round) After.Visibility = _results.Any(r => r.HasText) ? Visibility.Visible : Visibility.Collapsed;
         }
+    }
 
-        async Task CombineAsync(List<SourceSummary> summaries)
+    /// <summary>An answer must not look as if it covered platforms that could not be read.</summary>
+    private void ShowCount(Round round)
+    {
+        var missing = MissingIn(round);
+        var waiting = round.Rows.Where(r => r.Answer.IsWaiting).Select(r => r.Answer).ToList();
+        ShowStatus(WithNote(round.Note, () => (missing.Count == 0
+                ? Texts.Format("Ask.Done", round.Rows.Count)
+                : Texts.Format("Ask.DoneExcept", round.Rows.Count - missing.Count, missing.Count, Join(missing)))
+            + (waiting.Count == 0 ? "" : Environment.NewLine + Texts.Format("Ask.Waiting", Join(waiting)))));
+
+        static string Join(IEnumerable<AnswerRow> rows) => string.Join(Texts.Get("Ask.Separator"), rows.Select(r => r.Title));
+    }
+
+    private static List<AnswerRow> MissingIn(Round round) => [.. round.Rows.Where(r => !r.Answer.HasText).Select(r => r.Answer)];
+
+    /// <summary>The overall answer, and then the diagrams. Both replace those that were made before the last platform was added.</summary>
+    private async Task CompareAsync(Round round, CancellationToken cancel)
+    {
+        if (round.Combined is { } before) _results.Remove(before);
+        round.Combined = null;
+        var read = round.Rows.Where(r => r.Answer.HasText).ToList();
+        if (read.Count >= 2) // the only summary is the answer already
         {
-            var all = new AnswerRow("", () => Texts.Get("Ask.Combined"));
+            var all = round.Combined = new AnswerRow("", () => Texts.Get("Ask.Combined"));
             _results.Insert(0, all);
             all.Say(() => Texts.Get("Ask.Combining"));
             try
             {
-                all.Answer(await requests.CombineAsync(connection, question, summaries, language, cancel));
+                var summaries = read.ConvertAll(r => new SourceSummary(r.Source.Title, r.Answer.Text));
+                all.Answer(await new AssistantRequests(AiAccess.Of(_services).Client).CombineAsync(round.Connection, round.Question, summaries, Texts.Language, cancel));
             }
             catch (AiException problem)
             {
                 all.Fail(problem, _services.Log);
             }
         }
+        cancel.ThrowIfCancellationRequested();
+        if (read.Count == 0) return;
+        TrendsButton.Visibility = Visibility.Visible;
+        Summarized?.Invoke(round.Connection.Provider, new Findings(round.Question, round.ReadAt,
+            [.. read.Select(r => new Finding(r.Source.Site, r.Source.Title, r.Answer.Text, r.Page))], [.. MissingIn(round).Select(r => r.Title)]));
+    }
 
-        async Task SummarizeOneAsync(SourceRow source, AnswerRow row, SemaphoreSlim free)
+    /// <returns>True when there is a summary now.</returns>
+    private async Task<bool> SummarizeOneAsync(Round round, RoundRow row, CancellationToken cancel)
+    {
+        var (source, answer) = (row.Source, row.Answer);
+        answer.Say(() => Texts.Get("Ask.Reading"));
+        var (page, problem, byHand) = await ReadAsync(source, cancel);
+        cancel.ThrowIfCancellationRequested();
+        if (byHand is not null)
         {
-            row.Say(() => Texts.Get("Ask.Reading"));
-            var (page, problem) = await ReadAsync(source, cancel);
-            cancel.ThrowIfCancellationRequested();
-            if (page is null)
-            {
-                row.Say(() => Texts.Get(problem), isProblem: true);
-                return;
-            }
-            pages[row] = page.Text;
-            row.Say(() => Texts.Format(page.IsWhole ? "Ask.Summarizing" : "Ask.SummarizingStart", page.Text.Length));
-            await free.WaitAsync(cancel);
+            ShowWaiting(round, row, byHand);
+            return false;
+        }
+        if (page is null)
+        {
+            answer.Say(() => Texts.Get(problem), isProblem: true);
+            return false;
+        }
+        row.Page = page.Text;
+        answer.Say(() => Texts.Format(page.IsWhole ? "Ask.Summarizing" : "Ask.SummarizingStart", page.Text.Length));
+        await round.Free.WaitAsync(cancel);
+        try
+        {
+            answer.Answer(await new AssistantRequests(AiAccess.Of(_services).Client).SummarizeAsync(round.Connection, round.Question, source.Title, page.Text, Texts.Language, cancel));
+        }
+        catch (AiException failure)
+        {
+            answer.Fail(failure, _services.Log);
+        }
+        finally
+        {
+            round.Free.Release();
+        }
+        return answer.HasText;
+    }
+
+    /// <summary>
+    /// Summarises a text the user has copied and agreed to send. The diagrams are not made by themselves then, because that would send it again.
+    /// </summary>
+    internal Task SummarizeTextAsync(string text, string source, string site)
+    {
+        if (_connection() is not { } connection)
+        {
+            ShowStatus(() => Texts.Get("Assistant.NoService"), isProblem: true);
+            _needsService = true;
+            return Task.CompletedTask;
+        }
+        ShowStatus(null);
+        return RunAsync(async cancel =>
+        {
+            _asked = Texts.Get("WeChat.SummaryOf");
+            _round = null;
+            ShowAllSteps();
+            _results.Clear();
+            After.Visibility = TrendsButton.Visibility = Visibility.Collapsed;
+            var row = new AnswerRow(site, () => source);
+            _results.Add(row);
+            row.Say(() => Texts.Format("Ask.Summarizing", text.Length));
+            ShowResults();
             try
             {
-                row.Answer(await requests.SummarizeAsync(connection, question, source.Title, page.Text, language, cancel));
+                row.Answer(await new AssistantRequests(AiAccess.Of(_services).Client).SummarizeTextAsync(connection, text, Texts.Language, cancel));
+                After.Visibility = Visibility.Visible;
             }
-            catch (AiException failure)
+            catch (AiException problem)
             {
-                row.Fail(failure, _services.Log);
+                row.Fail(problem, _services.Log);
             }
-            finally
+            catch (OperationCanceledException)
             {
-                free.Release();
+                row.Say(() => Texts.Get("Assistant.Stopped"));
+                throw;
             }
-        }
+        });
     }
 
     /// <summary>The words of a column. A closed page is opened first, and a paused one goes on.</summary>
-    /// <returns>Either the text, or the key of the reason why there is none.</returns>
-    private async Task<(ReadText? Page, string Problem)> ReadAsync(SourceRow source, CancellationToken cancel)
+    /// <returns>Either the text, or the key of the reason why there is none, or what the user has to do first.</returns>
+    private async Task<(ReadText? Page, string Problem, ByHand? Steps)> ReadAsync(SourceRow source, CancellationToken cancel)
     {
-        if (_workspaces.FindColumn(source.ColumnId, _window) is not { } column) return (null, "Ask.NotOpen");
+        if (_visits.TryGetValue(source.ColumnId, out var visit) && !visit.IsCompleted)
+        {
+            await visit.WaitAsync(cancel);
+            if (_byHand.TryGetValue(source.ColumnId, out var steps)) return (null, "", steps); // Sogou shows its start page now
+        }
+        if (_workspaces.FindColumn(source.ColumnId, _window) is not { } column) return Problem("Ask.NotOpen");
         using var use = column.Use();
         try
         {
             await column.ArriveAsync(cancel);
-            if (column.HasFailed) return (null, "Ask.CannotOpen");
-            if (column.Web?.CoreWebView2 is not { } core) return (null, "Ask.NotOpen");
-            if (AssistantMenu.IsSignInPage(core.Source)) return (null, "Ask.SignInPage");
+            if (column.HasFailed) return Problem("Ask.CannotOpen");
+            if (column.Web?.CoreWebView2 is not { } core) return Problem("Ask.NotOpen");
+            if (AssistantMenu.IsSignInPage(core.Source)) return Problem("Ask.SignInPage");
+            if (source.FindsArticles && !ArticleSearch.IsArticle(core.Source)) return await ReadArticlesAsync(source, column, core);
             var page = await PageText.ReadPageAsync(core);
-            if (page is not { Text.Length: > 0 }) return (null, page is null ? "Ask.NoReply" : "Ask.NoText");
+            // The words of such a page are about the check only. Where nothing is searched, a post may well contain them.
+            if (ArticleSearch.IsCaptcha(core.Source, source.Site == Platform.WeChatArticles ? page?.Text ?? "" : "")) return Problem("Ask.Captcha");
+            if (page is not { Text.Length: > 0 }) return Problem(page is null ? "Ask.NoReply" : "Ask.NoText");
             var asksForPassword = await PageText.AsksForPasswordAsync(core);
+            var isPlatform = Platform.BySite(source.Site) is not null;
             // Many platforms ask visitors to sign in at the address of the search itself.
-            if ((asksForPassword || Platform.BySite(source.Site) is not null) && SignInPages.IsOnlyRequest(page.Text, asksForPassword)) return (null, "Ask.SignInPage");
-            return (page, "");
+            if ((asksForPassword || isPlatform) && SignInPages.IsOnlyRequest(page.Text, asksForPassword)) return Problem("Ask.SignInPage");
+            if (isPlatform && ErrorPages.IsOnlyError(page.Text)) return Problem("Ask.PlatformError");
+            return (page, "", null);
         }
         catch (Exception e) when (e is COMException or InvalidOperationException)
         {
             _services.Log.Write("assistant-read-failed", source.ColumnId, e); // the page was closed or has failed meanwhile
-            return (null, "Ask.NotOpen");
+            return Problem("Ask.NotOpen");
         }
+
+        static (ReadText?, string, ByHand?) Problem(string key) => (null, key, null);
     }
 
-    private void OnStop(object sender, RoutedEventArgs e) => _work.Stop();
+    private void OnStop(object sender, RoutedEventArgs e)
+    {
+        _search++; // pages still on their way arrive, but nothing follows from them
+        _work.Stop();
+    }
 
     private void OnTrends(object sender, RoutedEventArgs e) => _window.Trends.Show();
 

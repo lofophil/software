@@ -21,6 +21,15 @@ internal sealed class FakeSystem : SystemActions
     public List<string> Copied { get; } = [];
     public override bool OpenExternal(string url) { Opened.Add(url); return true; }
     public override void CopyText(string text) => Copied.Add(text);
+
+    /// <summary>What the user has copied in another program, and how often the app looked.</summary>
+    public string? Clipboard { get; set; }
+    public int ClipboardReads { get; private set; }
+    public override Task<string?> ReadTextAsync()
+    {
+        ClipboardReads++;
+        return Task.FromResult(Clipboard);
+    }
 }
 
 /// <summary>One UI thread with one WPF Application for the whole test process.</summary>
@@ -182,6 +191,8 @@ internal sealed class TestApp
     {
         var services = new AppServices(new DataPaths(folder)) { System = new FakeSystem() };
         ServePages(services);
+        // No test may reach the real Sogou by accident. Those about its articles ask for it, see Assistant/ArticleSearchTests.cs.
+        if (services.Db.GetSetting("ask_articles") is null) services.Db.SetSetting("ask_articles", "0");
         prepare?.Invoke(services);
         var window = Program.CreateMainWindow(services);
         window.ShowActivated = activate;

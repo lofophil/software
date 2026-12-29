@@ -39,6 +39,11 @@
                          Visibility="{Binding HasText, Converter={StaticResource ShowWhenTrue}}" AutomationProperties.Name="{Binding Title}" />
                 <TextBlock x:Name="StateText" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding State}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Visibility="{Binding HasState, Converter={StaticResource ShowWhenTrue}}" />
+                <WrapPanel Margin="0,4,0,0" Visibility="{Binding IsWaiting, Converter={StaticResource ShowWhenTrue}}">
+                    <Button Margin="0,6,8,0" Padding="14,5" Style="{DynamicResource AccentButtonStyle}" Content="{DynamicResource Ask.GoOn}" Command="{Binding GoOn}" />
+                    <Button Margin="0,6,8,0" Padding="12,5" Content="{DynamicResource Ask.ShowColumn}" Command="{Binding ShowColumn}" />
+                    <Button Margin="0,6,0,0" Padding="12,5" Content="{DynamicResource Ask.CopyWords}" Command="{Binding CopyWords}" />
+                </WrapPanel>
             </StackPanel>
         </Border>
         <DataTemplate.Triggers>

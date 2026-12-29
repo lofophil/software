@@ -6,6 +6,7 @@ using OmniDeck.Core.Data;
 
 namespace OmniDeck.Core.Library;
 
+/// <param name="Url">Empty for a text that comes from no web page.</param>
 /// <param name="Text">Words the user had selected on the page. Empty for a saved page or link.</param>
 /// <param name="Tags">Separated by single spaces.</param>
 /// <param name="AccountId">The account it was seen with, or null when that is unknown or the account is gone.</param>
@@ -68,11 +69,24 @@ public sealed class FavoriteStore(Database db, TimeProvider? clock = null)
     /// the existing favourite is returned, and is taken out of the recycle bin if it was there.
     /// </summary>
     /// <param name="title">The address is used when this is blank.</param>
-    public Favorite Save(Uri url, string? title, long? accountId, string text = "")
+    /// <param name="site">Where the user has it from, when that is not the site of the address.</param>
+    public Favorite Save(Uri url, string? title, long? accountId, string text = "", string? site = null)
     {
         var address = url.AbsoluteUri;
         if (!Favorite.TryParseUrl(address, out _)) throw new ArgumentException("Only plain web addresses can be saved", nameof(url));
+        return Save(address, site ?? Platform.SiteOf(url), title, accountId, text.Trim());
+    }
+
+    /// <summary>Saves a text that comes from no web page, for example from a chat. Its address stays empty.</summary>
+    public Favorite SaveText(string site, string title, string text)
+    {
         text = text.Trim();
+        if (text.Length == 0) throw new ArgumentException("There is nothing to save", nameof(text));
+        return Save("", site, title, null, text);
+    }
+
+    private Favorite Save(string address, string site, string? title, long? accountId, string text)
+    {
         title = string.Join(' ', (title ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         long id = 0;
@@ -83,7 +97,7 @@ public sealed class FavoriteStore(Database db, TimeProvider? clock = null)
                 id = db.Insert(
                     "INSERT INTO favorites(url, title, text, site, account_id, created_at) VALUES($u, $t, $x, $s, $a, $c)",
                     ("$u", address), ("$t", title.Length > 0 ? title : address), ("$x", text),
-                    ("$s", Platform.SiteOf(url)), ("$a", accountId), ("$c", Now()));
+                    ("$s", site), ("$a", accountId), ("$c", Now()));
             else
             {
                 id = existing.Id;

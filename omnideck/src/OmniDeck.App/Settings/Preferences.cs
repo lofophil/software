@@ -25,6 +25,20 @@ public sealed class Preferences
     public AppTheme Theme => _saved.Theme;
     public bool CloseToTray => _saved.CloseToTray;
 
+    /// <summary>See <see cref="AppSettings.CopiesWords"/>.</summary>
+    public bool CopiesWords
+    {
+        get => _saved.CopiesWords;
+        set => _saved.CopiesWords = value;
+    }
+
+    /// <summary>See <see cref="AppSettings.AddsArticles"/>.</summary>
+    public bool AddsArticles
+    {
+        get => _saved.AddsArticles;
+        set => _saved.AddsArticles = value;
+    }
+
     public event Action? CloseToTrayChanged;
 
     /// <summary>For texts that were put together in code; the others change by themselves.</summary>

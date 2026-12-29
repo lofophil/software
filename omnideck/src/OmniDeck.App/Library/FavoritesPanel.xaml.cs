@@ -21,6 +21,12 @@ public sealed class FavoriteItem(Favorite favorite)
     public string SiteName => Texts.SiteName(favorite.Site);
     public string Title => favorite.Title;
     public string Url => favorite.Url;
+
+    /// <summary>False for a text that comes from no web page.</summary>
+    public bool HasUrl => Url.Length > 0;
+
+    /// <summary>For the tooltip, which would be an empty box without an address.</summary>
+    public string? Address => HasUrl ? Url : null;
     public string Note => favorite.Note;
     public string Text => favorite.Text;
     public IReadOnlyList<string> Tags { get; } = favorite.TagList;

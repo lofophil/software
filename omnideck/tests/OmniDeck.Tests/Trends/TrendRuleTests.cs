@@ -382,6 +382,55 @@ public sealed class TrendRuleTests
         Assert.IsLessThan(1.0, slowest.TotalSeconds, "the window stands still that long");
     }
 
+    /// <summary>Three groups of the same kind: side by side in a wide window, above each other in a high one.</summary>
+    [TestMethod]
+    [DataRow(3.0, 3, 1)]
+    [DataRow(0.35, 1, 3)]
+    public void Groups_FollowTheShapeOfTheWindow(double aspect, int across, int down)
+    {
+        var events = Enumerable.Range(0, 15).Select(i => $$"""{"id":"e{{i}}","title":"事件 {{i}}","time":"2026-12-26","sources":[1]}""");
+        var links = Enumerable.Range(3, 12).Select(i => $$"""{"from":"e{{i % 3}}","to":"e{{i}}","sources":[1]}""");
+        var network = EventNetwork.Of(Read($$"""{"events":[{{string.Join(',', events)}}],"links":[{{string.Join(',', links)}}]}"""));
+        Assert.HasCount(3, network.Groups);
+        var plan = NetworkLayout.Place(NetworkShape.Groups, network, [.. network.Nodes.Select(_ => new NodeSize(110, 70, 15))], aspect);
+        Assert.AreEqual((across, down), (plan.Areas.Select(a => Math.Round(a.Box.X)).Distinct().Count(), plan.Areas.Select(a => Math.Round(a.Box.Y)).Distinct().Count()));
+    }
+
+    /// <summary>Not every shape can be filled, but no window may stay mostly empty.</summary>
+    [TestMethod]
+    public void Groups_FillTheWindow()
+    {
+        var random = new Random(5);
+        for (var round = 0; round < 40; round++)
+        {
+            var sizes = Enumerable.Range(0, random.Next(1, 14)).Select(_ => (150.0 + random.Next(500), 100.0 + random.Next(400))).ToList();
+            var aspect = 0.5 + random.NextDouble() * 2.5;
+            var plan = NetworkLayout.Pack(sizes, aspect);
+            double Needs(double width, double height) => Math.Max(width / aspect, height);
+            var (row, column) = (Needs(sizes.Sum(s => s.Item1), sizes.Max(s => s.Item2)), Needs(sizes.Max(s => s.Item1), sizes.Sum(s => s.Item2)));
+            Assert.IsLessThanOrEqualTo(Math.Min(row, column) + 22 * sizes.Count + 32, Needs(plan.Width, plan.Height), $"round {round}: never worse than one row or one column");
+            for (var a = 0; a < sizes.Count; a++)
+            {
+                var box = plan.Boxes[a];
+                Assert.IsTrue(box.Width >= sizes[a].Item1 - 0.01 && box.Height >= sizes[a].Item2 - 0.01 && box.X >= 0 && box.Y >= 0 && box.Right <= plan.Width && box.Bottom <= plan.Height, $"round {round}: {box}");
+                for (var b = a + 1; b < sizes.Count; b++) Assert.IsFalse(box.IsNear(plan.Boxes[b]), $"round {round}: {a} and {b}");
+            }
+        }
+    }
+
+    /// <summary>A column is never narrower than its heading, also when it has only one small node.</summary>
+    [TestMethod]
+    public void Flow_ColumnsAreAsWideAsTheirHeadings()
+    {
+        var random = new Random(6);
+        for (var round = 0; round < 30; round++)
+        {
+            var network = Any(random);
+            var plan = NetworkLayout.Place(NetworkShape.Flow, network, [.. network.Nodes.Select(_ => new NodeSize(50, 60, 12))], 1.5, 40, step => step is { } s ? 90 + 40 * s : 60);
+            foreach (var area in plan.Areas) Assert.IsGreaterThanOrEqualTo((area.Index is { } s ? 90 + 40 * s : 60) - 0.01, area.Box.Width, $"round {round}, step {area.Index}");
+        }
+    }
+
     [TestMethod]
     public void Rings_TheMostInfluentialStandsInTheMiddle()
     {

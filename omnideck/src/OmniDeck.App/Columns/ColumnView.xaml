@@ -30,6 +30,9 @@
                     <TextBlock x:Name="TitleText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
             </Border>
+            <!-- What the user should know about this page. It has a row of its own, above the page -->
+            <Border x:Name="NoteHost" DockPanel.Dock="Top" Padding="10,6" Visibility="Collapsed" BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource SubtleFillColorSecondaryBrush}" />
             <Grid>
                 <Grid x:Name="PageHost" Visibility="Hidden" />
                 <!-- Shown instead of the page, never on top of it -->

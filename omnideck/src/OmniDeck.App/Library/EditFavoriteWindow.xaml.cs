@@ -11,7 +11,7 @@ public partial class EditFavoriteWindow : DialogWindow
     {
         InitializeComponent();
         TitleBox.Text = favorite.Title;
-        UrlText.Text = favorite.Url;
+        UrlText.Text = favorite.Url.Length > 0 ? favorite.Url : Texts.SiteName(favorite.Site);
         TagsBox.Text = favorite.Tags;
         NoteBox.Text = favorite.Note;
     }

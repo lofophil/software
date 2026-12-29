@@ -20,6 +20,9 @@ public partial class NetworkView : UserControl
 {
     private const double Smallest = 0.2, Largest = 2.5;
 
+    /// <summary>For a very large network in a very narrow panel. The buttons do not go below <see cref="Smallest"/>.</summary>
+    private const double SmallestFit = 0.05;
+
     /// <summary>A small network does not fill a large window with giant dots.</summary>
     private const double LargestFit = 1.7;
 
@@ -32,6 +35,7 @@ public partial class NetworkView : UserControl
     private EventNetwork _network = new([], [], [], []);
     private IReadOnlyList<NetworkLine> _lines = [];
     private IReadOnlyList<RadioButton> _buttons = [];
+    private IReadOnlyList<Border> _names = [];
     private IReadOnlyList<double> _radii = [];
     private IReadOnlyList<string> _siteOf = [];
     private NetworkShape _shape = NetworkShape.Flow;
@@ -52,6 +56,7 @@ public partial class NetworkView : UserControl
             DetailScroll.MaxHeight = Math.Clamp(ActualHeight * 0.32, 56, 220); // the diagram keeps the larger part
             DockPanel.SetDock(ZoomBar, ActualWidth < RoomForOneRow ? Dock.Bottom : Dock.Right);
             Legend.Visibility = ActualHeight < RoomForLegend ? Visibility.Collapsed : Visibility.Visible;
+            FitTimeLegend();
         };
     }
 
@@ -81,11 +86,13 @@ public partial class NetworkView : UserControl
         var steps = _network.Steps.Count;
         _radii = [.. _network.Nodes.Select(n => NetworkLook.Radius(n.Weight))];
         _buttons = [.. _network.Nodes.Select((n, i) => ButtonOf(n, _radii[i]))];
+        _names = [.. _network.Nodes.Select(n => PlateOf(n.Name))];
         _lines = [.. _network.Ties.Select(t => new NetworkLine(t, ColourOf(t.First), ColourOf(t.Second), LabelOf(t)))];
 
         TimeLegend.Visibility = steps == 0 ? Visibility.Collapsed : Visibility.Visible;
         NoTimeLegend.Visibility = _network.Nodes.Any(n => n.Step is null) ? Visibility.Visible : Visibility.Collapsed;
-        if (steps > 0) (FirstTime.Text, LastTime.Text) = (steps == 1 ? "" : _network.Steps[0], _network.Steps[^1]);
+        (FirstTime.Text, LastTime.Text) = (_network.Earliest == _network.Latest ? "" : _network.Earliest, _network.Latest);
+        FitTimeLegend();
         ShowChosen();
         Lay();
     }
@@ -105,7 +112,33 @@ public partial class NetworkView : UserControl
         button.SetResourceReference(StyleProperty, "NetworkNode");
         AutomationProperties.SetName(button, Texts.Format("Trends.NodeName", Texts.Get($"Trends.Kind.{kind}"), node.Name));
         button.Checked += (_, _) => ShowChosen();
+        button.IsKeyboardFocusedChanged += (_, _) =>
+        {
+            if (Zoom < NetworkPanel.SmallestReadable) Drawing.PlaceWordsAgain(); // the name of this node comes first then
+        };
         return button;
+    }
+
+    /// <summary>For the time in which the drawing is too small for the words of its nodes. The panel gives it its size.</summary>
+    private Border PlateOf(string name) => new()
+    {
+        Padding = new Thickness(3, 0, 3, 0), CornerRadius = new CornerRadius(3), IsHitTestVisible = false, Visibility = Visibility.Hidden,
+        Child = new TextBlock
+        {
+            Text = name, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis,
+            LineHeight = 15, MaxHeight = 30, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, Foreground = (Brush)FindResource("Network.Words"),
+        },
+    };
+
+    /// <summary>In a narrow panel the bar between the two times becomes shorter, not the times.</summary>
+    private void FitTimeLegend()
+    {
+        var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
+        FirstTime.Measure(free);
+        LastTime.Measure(free);
+        var room = ActualWidth - Legend.Margin.Left - Legend.Margin.Right - FirstTime.DesiredSize.Width - LastTime.DesiredSize.Width - TimeBar.Margin.Left - TimeBar.Margin.Right;
+        TimeBar.Width = Math.Clamp(room, 20, 96);
+        TimeLegend.Margin = new Thickness(0, 3, Math.Clamp(room - TimeBar.Width, 0, 16), 3);
     }
 
     private Border LabelOf(NetworkTie tie)
@@ -142,15 +175,17 @@ public partial class NetworkView : UserControl
             NetworkShape.Groups => (_network.Groups, "Trends.NoTies"),
             _ => ([], ""),
         };
-        List<(int?, FrameworkElement)> headings = [.. names.Select((name, i) => ((int?)i, Heading(name)))];
+        List<(int?, TextBlock)> headings = [.. names.Select((name, i) => ((int?)i, Heading(name)))];
         if (hasOthers && others.Length > 0) headings.Add((null, Heading(Texts.Get(others))));
-        Drawing.Fill(_shape, _network, _buttons, _radii, _lines, headings);
+        Drawing.Fill(_shape, _network, _buttons, _names, _radii, _lines, headings);
         _fits = true;
         FitSoon();
 
-        FrameworkElement Heading(string text) => new TextBlock
+        // Two times that share a column stand on two lines, so that a narrow column shows both of them.
+        TextBlock Heading(string text) => new()
         {
-            Text = text, FontSize = 12, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(10, 0, 10, 0),
+            Text = _shape == NetworkShape.Flow ? text.Replace(EventNetwork.Until, EventNetwork.Until.TrimEnd() + "\n") : text,
+            FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, TextTrimming = _shape == NetworkShape.Flow ? TextTrimming.None : TextTrimming.CharacterEllipsis, Margin = new Thickness(5, 0, 5, 0),
             IsHitTestVisible = false, Foreground = (Brush)FindResource("Network.Heading"),
         };
     }
@@ -203,20 +238,24 @@ public partial class NetworkView : UserControl
         if (_fits && IsVisible) Dispatcher.BeginInvoke(Fit, DispatcherPriority.Loaded);
     }
 
-    /// <summary>Always shows the whole network.</summary>
+    /// <summary>Always shows the whole network, however small it gets.</summary>
     private void Fit()
     {
         if (!_fits || !IsVisible || Scroll.ActualWidth <= 0 || Scroll.ActualHeight <= 0) return;
         Drawing.Follow(Scroll.ActualWidth / Scroll.ActualHeight);
         UpdateLayout();
         if (Drawing.Plan.Width <= 0) return;
-        SetZoom(Math.Min(Math.Min(Scroll.ActualWidth / Drawing.Plan.Width, Scroll.ActualHeight / Drawing.Plan.Height), LargestFit));
+        if (Drawing.MakeRoomForHeadings(Fitting())) UpdateLayout();
+        SetZoom(Fitting(), SmallestFit);
+
+        double Fitting() => Math.Min(Math.Min(Scroll.ActualWidth / Drawing.Plan.Width, Scroll.ActualHeight / Drawing.Plan.Height), LargestFit);
     }
 
-    private void SetZoom(double zoom)
+    private void SetZoom(double zoom, double smallest)
     {
-        zoom = Math.Round(Math.Clamp(zoom, Smallest, Largest), 2, MidpointRounding.ToZero);
+        zoom = Math.Round(Math.Clamp(zoom, smallest, Largest), 2, MidpointRounding.ToZero);
         if (zoom != Zoom) (Scale.ScaleX, Scale.ScaleY) = (zoom, zoom);
+        Drawing.Zoom = zoom;
         ZoomText.Text = zoom.ToString("P0", CultureInfo.InvariantCulture).Replace(" ", "");
         SmallerButton.IsEnabled = zoom > Smallest;
         LargerButton.IsEnabled = zoom < Largest;
@@ -225,7 +264,7 @@ public partial class NetworkView : UserControl
     private void ChangeZoom(double by)
     {
         _fits = false;
-        SetZoom(Zoom + by);
+        SetZoom(Zoom + by, Math.Min(Smallest, Zoom)); // a very large network can be smaller than that already
     }
 
     private void OnSmaller(object sender, RoutedEventArgs e) => ChangeZoom(-0.1);

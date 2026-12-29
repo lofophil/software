@@ -3,7 +3,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:shell="clr-namespace:OmniDeck.App.Shell"
                     xmlns:c="clr-namespace:OmniDeck.App.Columns"
-                    Title="{DynamicResource Add.Title}" Width="600">
+                    Title="{DynamicResource Add.Title}" Width="696">
     <StackPanel>
         <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Add.Page}" />
         <ListBox x:Name="Sites" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" Margin="-4,0" Padding="0"
@@ -46,6 +46,19 @@
             </ListBox.ItemContainerStyle>
         </ListBox>
 
+        <StackPanel Margin="0,16,0,0" Visibility="{Binding CanDock, Converter={StaticResource ShowWhenTrue}}">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Add.WeChat}" />
+            <RadioButton x:Name="DockChoice" GroupName="WeChat" Content="{DynamicResource Add.WeChatDock}" IsChecked="{Binding Docks}" />
+            <RadioButton x:Name="WebChoice" GroupName="WeChat" Margin="0,4,0,0" Content="{DynamicResource Add.WeChatWeb}" IsChecked="{Binding AddsColumn}" />
+        </StackPanel>
+        <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="14,10" Margin="0,16,0,20"
+                Visibility="{Binding Docks, Converter={StaticResource ShowWhenTrue}}">
+            <TextBlock FontSize="12" LineHeight="21" TextWrapping="Wrap"><Run Text="{DynamicResource Add.WeChatHint}" /><LineBreak /><Run Text="{DynamicResource WeChat.About}" /></TextBlock>
+        </Border>
+        <TextBlock Margin="0,14,0,0" FontSize="12" LineHeight="21" TextWrapping="Wrap" Text="{DynamicResource Add.FilesHint}"
+                   Visibility="{Binding IsFileHelper, Converter={StaticResource ShowWhenTrue}}" />
+
+        <StackPanel Visibility="{Binding AddsColumn, Converter={StaticResource ShowWhenTrue}}">
         <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Add.Url}" Margin="0,16,0,6" />
         <TextBox x:Name="UrlBox" Text="{Binding UrlText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsCustom}"
                  AutomationProperties.Name="{DynamicResource Add.Url}" />
@@ -93,9 +106,10 @@
         <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="14,10" Margin="0,4,0,20">
             <TextBlock Text="{DynamicResource Add.Hint}" FontSize="12" LineHeight="21" TextWrapping="Wrap" />
         </Border>
+        </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button MinWidth="84" Margin="0,0,8,0" Content="{DynamicResource Common.Cancel}" IsCancel="True" />
-            <Button x:Name="ConfirmButton" MinWidth="84" Style="{DynamicResource AccentButtonStyle}" Content="{DynamicResource Add.Confirm}"
+            <Button x:Name="ConfirmButton" MinWidth="84" Style="{DynamicResource AccentButtonStyle}"
                     IsDefault="True" IsEnabled="{Binding CanAdd}" Click="OnConfirm" />
         </StackPanel>
     </StackPanel>

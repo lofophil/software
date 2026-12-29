@@ -10,6 +10,9 @@ public sealed record Platform(
 {
     public const string CustomColor = "#6B5B2E";
 
+    /// <summary>Public articles of WeChat accounts, found with the search engine Sogou. Nothing there belongs to a WeChat login.</summary>
+    public const string WeChatArticles = "wechat_articles";
+
     /// <summary>The address behind the button "Sign in" on youtube.com. Google sends the user back to YouTube afterwards.</summary>
     private const string YouTubeSignIn = "https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue="
         + "https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop%26next%3D%252F";
@@ -30,6 +33,7 @@ public sealed record Platform(
         new("tiktok", "TikTok", "https://www.tiktok.com/", "https://www.tiktok.com/login", "Tk", "#0B6B6F", "tiktok.com"),
         new("youtube", "YouTube", "https://www.youtube.com/", YouTubeSignIn, "Y", "#C4201C", "youtube.com", "youtu.be"),
         new("wechat", "WeChat", "https://wx.qq.com/", "https://wx.qq.com/", "Wx", "#0B7A42", "wx.qq.com", "wx2.qq.com", "weixin.qq.com", "wechat.com"),
+        new(WeChatArticles, "WeChat Articles", ArticleSearch.StartPage, ArticleSearch.StartPage, "Gz", "#4B5F9E", "sogou.com"),
         new("qzone", "Qzone", "https://qzone.qq.com/", QzoneSignIn, "Q", "#8A5A00", "qzone.qq.com", "i.qq.com", "qzone.com"),
         new("weibo", "Weibo", "https://weibo.com/", WeiboSignIn, "Wb", "#B83A12", "weibo.com", "weibo.cn"),
         new("xiaohongshu", "Xiaohongshu", "https://www.xiaohongshu.com/explore", "https://www.xiaohongshu.com/login", "Xh", "#C41E3A", "xiaohongshu.com", "rednote.com", "xhslink.com"),
@@ -43,6 +47,9 @@ public sealed record Platform(
 
     /// <summary>What a new installation opens. More at once would only be slow; the others are one click away in "Add column".</summary>
     public static IEnumerable<Platform> OpenedAtFirst => All.Take(5);
+
+    /// <summary>False where everything can be read without an account.</summary>
+    public bool HasSignIn => Site != WeChatArticles;
 
     public static Platform? BySite(string site) => All.FirstOrDefault(p => p.Site == site);
 

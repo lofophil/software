@@ -1127,14 +1127,14 @@ public sealed class WorkspaceTests
 
     // ---- All platforms in one workspace ----
 
-    /// <summary>One column for each of the 16 built-in platforms is the most to expect. Every column has an account of its own here.</summary>
+    /// <summary>One column for each of the 17 built-in platforms is the most to expect. Every column has an account of its own here.</summary>
     [TestMethod]
-    public Task SixteenColumns_EveryLayoutSwitchAndPauseStillWorks() => With(
+    public Task SeventeenColumns_EveryLayoutSwitchAndPauseStillWorks() => With(
         [.. Enumerable.Range(0, Platform.All.Count).Select(i => ($"{"abcdef"[i % 6]}.omnideck.test", $"账号 {i}", $"https://{"abcdef"[i % 6]}.omnideck.test/index.html"))],
         async (app, manager, second) =>
         {
             var deck = app.Deck;
-            Assert.HasCount(16, deck.Views);
+            Assert.HasCount(17, deck.Views);
             var last = deck.Views[^1];
             await app.Js(last, "text.value='草稿'");
             foreach (var kind in new[] { LayoutKind.Main, LayoutKind.Grid, LayoutKind.Columns })
@@ -1143,7 +1143,7 @@ public sealed class WorkspaceTests
                 deck.SetLayout(kind);
                 Assert.AreEqual(Visibility.Visible, last.Visibility, $"{kind}");
                 app.Window.UpdateLayout();
-                Shots.Save(app.Window, "sixteen-" + kind);
+                Shots.Save(app.Window, "seventeen-" + kind);
                 deck.ScrollTo(0);
                 Assert.AreEqual(Visibility.Visible, deck.Views[0].Visibility, $"{kind}");
                 Assert.AreEqual(Visibility.Hidden, last.Visibility, $"{kind}");

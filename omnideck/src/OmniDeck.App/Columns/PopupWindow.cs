@@ -64,8 +64,14 @@ public sealed class PopupWindow : Window
         var open = services.Popups.Count(p => p.ColumnId == column.Column.Id);
         try
         {
-            switch (NewWindowRule.Decide(e.Uri, features.HasSize || features.HasPosition, e.IsUserInitiated, open))
+            switch (NewWindowRule.Decide(e.Uri, features.HasSize || features.HasPosition, e.IsUserInitiated, open, column.Account.Site))
             {
+                case NewWindowAction.Column:
+                    column.OpenBeside(NewWindowRule.Secure(e.Uri));
+                    break;
+                case NewWindowAction.Here:
+                    column.Visit(NewWindowRule.Secure(e.Uri).AbsoluteUri);
+                    break;
                 case NewWindowAction.External:
                     services.System.OpenExternal(e.Uri);
                     break;

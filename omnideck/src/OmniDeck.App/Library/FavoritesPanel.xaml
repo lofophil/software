@@ -48,7 +48,7 @@
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" ToolTip="{Binding FullTime}" FontSize="12" Margin="10,2,0,0"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding Title}" ToolTip="{Binding Url}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42"
+                        <TextBlock Text="{Binding Title}" ToolTip="{Binding Address}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42"
                                    TextTrimming="CharacterEllipsis" />
                     </DockPanel>
                     <Border Margin="0,8,0,0" Padding="8,0,0,0" BorderThickness="2,0,0,0" BorderBrush="{DynamicResource TextFillColorSecondaryBrush}"
@@ -91,6 +91,9 @@
                 </StackPanel>
             </DockPanel>
             <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding HasUrl}" Value="False">
+                    <Setter TargetName="OpenButton" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding OpensInColumn}" Value="False">
                     <Setter TargetName="OpenButton" Property="Content" Value="{DynamicResource Library.OpenExternal}" />
                 </DataTrigger>

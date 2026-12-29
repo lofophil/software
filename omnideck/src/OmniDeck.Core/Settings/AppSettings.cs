@@ -32,4 +32,18 @@ public sealed class AppSettings(Database db)
         get => db.GetSetting("close_to_tray") == "1";
         set => db.SetSetting("close_to_tray", value ? "1" : "0");
     }
+
+    /// <summary>A search puts its keywords on the clipboard where the user has to paste them. That replaces what was there.</summary>
+    public bool CopiesWords
+    {
+        get => db.GetSetting("copy_words") != "0";
+        set => db.SetSetting("copy_words", value ? "1" : "0");
+    }
+
+    /// <summary>A search adds the column for articles of WeChat accounts as long as there is none.</summary>
+    public bool AddsArticles
+    {
+        get => db.GetSetting("ask_articles") != "0";
+        set => db.SetSetting("ask_articles", value ? "1" : "0");
+    }
 }

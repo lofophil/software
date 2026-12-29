@@ -11,6 +11,7 @@
                 <ResourceDictionary Source="/OmniDeck;component/Themes/Controls.xaml" />
                 <ResourceDictionary Source="/OmniDeck;component/Assistant/Answer.xaml" />
                 <ResourceDictionary Source="/OmniDeck;component/Trends/Styles.xaml" />
+                <ResourceDictionary Source="/OmniDeck;component/WeChat/Icons.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

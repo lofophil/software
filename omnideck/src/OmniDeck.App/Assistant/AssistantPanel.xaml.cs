@@ -57,6 +57,12 @@ public partial class AssistantPanel : UserControl
         return Translate.TranslateAsync(text, origin);
     }
 
+    internal Task SummarizeAsync(string text, string source, string site)
+    {
+        AskTab.IsChecked = true;
+        return Ask.SummarizeTextAsync(text, source, site);
+    }
+
     private void Fill()
     {
         _filling = true;

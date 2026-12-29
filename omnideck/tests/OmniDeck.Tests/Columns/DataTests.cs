@@ -11,6 +11,10 @@ namespace OmniDeck.Tests.Columns;
 [TestClass]
 public static class Assembly
 {
+    /// <summary>No test may ever find the real WeChat of this computer.</summary>
+    [AssemblyInitialize]
+    public static void Start(TestContext _) => WeChat.StandIn.Offer();
+
     [AssemblyCleanup]
     public static void Cleanup() => TestApp.DeleteFolders();
 }

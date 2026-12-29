@@ -65,7 +65,7 @@ public sealed class WebViewHost(string userDataFolder, AppLog log) : IProfileEra
     public async Task<WebView2> CreateAsync(string profile, Action<WebView2> attach)
     {
         var environment = await EnvironmentAsync();
-        var view = new WebView2();
+        var view = new PageView();
         try
         {
             attach(view);

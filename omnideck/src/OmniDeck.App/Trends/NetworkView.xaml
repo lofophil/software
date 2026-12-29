@@ -39,11 +39,11 @@
                         ToolTip="{DynamicResource Trends.Fit}" AutomationProperties.Name="{DynamicResource Trends.Fit}" />
             </StackPanel>
             <Border Style="{StaticResource Segments}" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal">
+                <WrapPanel>
                     <RadioButton x:Name="FlowButton" Style="{StaticResource Segment}" Content="{DynamicResource Trends.Shape.Flow}" ToolTip="{DynamicResource Trends.ShapeTip.Flow}" Checked="OnShape" />
                     <RadioButton x:Name="RingsButton" Style="{StaticResource Segment}" Content="{DynamicResource Trends.Shape.Rings}" ToolTip="{DynamicResource Trends.ShapeTip.Rings}" Checked="OnShape" />
                     <RadioButton x:Name="GroupsButton" Style="{StaticResource Segment}" Content="{DynamicResource Trends.Shape.Groups}" ToolTip="{DynamicResource Trends.ShapeTip.Groups}" Checked="OnShape" />
-                </StackPanel>
+                </WrapPanel>
             </Border>
         </DockPanel>
 

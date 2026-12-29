@@ -64,21 +64,32 @@ public static class NetworkLayout
     /// <summary>Nodes are wider than high, and so are windows.</summary>
     private const double Stretch = 1.6;
 
+    /// <summary>Other proportions a group can have, so that all groups together fit the window.</summary>
+    private static readonly double[] Stretches = [Stretch, 0.6, 1, 2.4];
+
+    /// <summary>An area gets a readable heading also when it holds a single small node.</summary>
+    private const double NarrowestArea = 150;
+
+    /// <summary>With more groups than this, not every way to arrange them is tried.</summary>
+    private const int MostToTry = 9;
+
     private const double Edge = 16, Distance = 100, LinkLength = 170, PullToMiddle = 1.2;
     private const int Rounds = 400;
 
-    /// <param name="aspect">Width of the window divided by its height. Only <see cref="NetworkShape.Flow"/> can follow it.</param>
-    public static NetworkPlan Place(NetworkShape shape, EventNetwork network, IReadOnlyList<NodeSize> sizes, double aspect) =>
+    /// <param name="aspect">Width of the window divided by its height. <see cref="NetworkShape.Rings"/> cannot follow it.</param>
+    /// <param name="heading">Room for the headings.</param>
+    /// <param name="headingWidth">What the heading of a step needs in <see cref="NetworkShape.Flow"/>.</param>
+    public static NetworkPlan Place(NetworkShape shape, EventNetwork network, IReadOnlyList<NodeSize> sizes, double aspect, double heading = Heading, Func<int?, double>? headingWidth = null) =>
         sizes.Count == 0 ? new NetworkPlan([], 0, 0) : shape switch
         {
-            NetworkShape.Flow => PlaceInColumns(network, sizes, aspect),
+            NetworkShape.Flow => PlaceInColumns(network, sizes, aspect, heading, headingWidth ?? (_ => 0)),
             NetworkShape.Rings => PlaceOnRings(network, sizes),
-            _ => PlaceInGroups(network, sizes),
+            _ => PlaceInGroups(network, sizes, aspect, heading),
         };
 
     // ---- From left to right ----
 
-    private static NetworkPlan PlaceInColumns(EventNetwork network, IReadOnlyList<NodeSize> sizes, double aspect)
+    private static NetworkPlan PlaceInColumns(EventNetwork network, IReadOnlyList<NodeSize> sizes, double aspect, double heading, Func<int?, double> headingWidth)
     {
         var (nodes, count) = (network.Nodes, sizes.Count);
         var columns = Enumerable.Range(0, count).GroupBy(i => nodes[i].Step).OrderBy(g => g.Key ?? int.MaxValue)
@@ -86,7 +97,7 @@ public static class NetworkLayout
 
         // Many nodes of one time stand in several stacks side by side, as many as suit the window.
         var (wide, high, most) = (sizes.Max(s => s.Width) + Gap, sizes.Max(s => s.Height) + RowGap, columns.Max(c => c.Nodes.Count));
-        var rows = Enumerable.Range(1, most).MinBy(r => Math.Abs(Math.Log(columns.Sum(c => StacksFor(c.Nodes, r)) * wide / (r * high + Heading) / aspect)));
+        var rows = Enumerable.Range(1, most).MinBy(r => Math.Abs(Math.Log(columns.Sum(c => StacksFor(c.Nodes, r)) * wide / (r * high + heading) / aspect)));
 
         // Neighbours at the same height, and groups together, so that few lines cross.
         var level = new double[count];
@@ -121,15 +132,16 @@ public static class NetworkLayout
         foreach (var column in stacks.GroupBy(s => s.Step))
         {
             var left = x;
+            var needed = headingWidth(column.Key) / column.Count() - Gap; // the heading reaches over all stacks and the gaps beside them
             foreach (var (_, inside) in column)
             {
-                var width = Math.Max(NarrowestColumn, inside.Max(i => sizes[i].Width));
-                foreach (var i in inside) boxes[i] = new Box(x + (width - sizes[i].Width) / 2, Edge + Heading + y[i] - sizes[i].Height / 2, sizes[i].Width, sizes[i].Height);
+                var width = Math.Max(Math.Max(NarrowestColumn, needed), inside.Max(i => sizes[i].Width));
+                foreach (var i in inside) boxes[i] = new Box(x + (width - sizes[i].Width) / 2, Edge + heading + y[i] - sizes[i].Height / 2, sizes[i].Width, sizes[i].Height);
                 x += width + Gap;
             }
-            areas.Add(new PlanArea(new Box(left - Gap / 2, 0, x - left, height + Heading + 2 * Edge), column.Key));
+            areas.Add(new PlanArea(new Box(left - Gap / 2, 0, x - left, height + heading + 2 * Edge), column.Key));
         }
-        return new NetworkPlan(boxes, x - Gap + Edge, height + Heading + 2 * Edge) { Areas = areas };
+        return new NetworkPlan(boxes, x - Gap + Edge, height + heading + 2 * Edge) { Areas = areas };
 
         static int StacksFor(List<int> inside, int rows) => (inside.Count + rows - 1) / rows;
 
@@ -246,28 +258,79 @@ public static class NetworkLayout
 
     // ---- In groups ----
 
-    private static NetworkPlan PlaceInGroups(EventNetwork network, IReadOnlyList<NodeSize> sizes)
+    /// <summary>
+    /// The groups stand in rows or in columns, whatever makes the drawing largest in the window. The most influential one comes first.
+    /// </summary>
+    private static NetworkPlan PlaceInGroups(EventNetwork network, IReadOnlyList<NodeSize> sizes, double aspect, double heading)
     {
         var areas = Enumerable.Range(0, sizes.Count).GroupBy(i => network.Nodes[i].Group).OrderBy(g => g.Key ?? int.MaxValue).Select(g => (Group: g.Key, Nodes: g.ToList())).ToList();
-        var plans = areas.ConvertAll(area => Place([.. area.Nodes.Select(i => (sizes[i].Width, sizes[i].Height))],
-            [.. network.Ties.Where(t => area.Nodes.Contains(t.First) && area.Nodes.Contains(t.Second)).Select(t => (area.Nodes.IndexOf(t.First), area.Nodes.IndexOf(t.Second)))]));
-        int AreaOf(int node) => areas.FindIndex(area => area.Nodes.Contains(node));
-        var whole = Place([.. plans.Select(p => (Math.Max(p.Width, 150), p.Height + Heading))],
-            [.. network.Ties.Select(t => (AreaOf(t.First), AreaOf(t.Second))).Where(t => t.Item1 != t.Item2).Distinct()]);
+        var (plans, whole) = Stretches.Select(stretch =>
+        {
+            var plans = areas.ConvertAll(area => Place([.. area.Nodes.Select(i => (sizes[i].Width, sizes[i].Height))],
+                [.. network.Ties.Where(t => area.Nodes.Contains(t.First) && area.Nodes.Contains(t.Second)).Select(t => (area.Nodes.IndexOf(t.First), area.Nodes.IndexOf(t.Second)))], stretch));
+            return (Plans: plans, Whole: Pack([.. plans.Select(p => (Math.Max(p.Width, NarrowestArea), p.Height + heading))], aspect));
+        }).MinBy(p => Needs(p.Whole.Width, p.Whole.Height, aspect));
 
         var boxes = new Box[sizes.Count];
         for (var g = 0; g < areas.Count; g++)
         {
             var (area, plan) = (whole.Boxes[g], plans[g]);
             for (var i = 0; i < plan.Boxes.Count; i++)
-                boxes[areas[g].Nodes[i]] = plan.Boxes[i] with { X = plan.Boxes[i].X + area.X + (area.Width - plan.Width) / 2, Y = plan.Boxes[i].Y + area.Y + Heading };
+                boxes[areas[g].Nodes[i]] = plan.Boxes[i] with { X = plan.Boxes[i].X + area.X + (area.Width - plan.Width) / 2, Y = plan.Boxes[i].Y + area.Y + heading + (area.Height - heading - plan.Height) / 2 };
         }
         return new NetworkPlan(boxes, whole.Width, whole.Height) { Areas = [.. areas.Select((area, g) => new PlanArea(whole.Boxes[g], area.Group))] };
     }
 
+    /// <summary>The height of a window of this shape that shows all of it. The smaller, the larger everything appears.</summary>
+    private static double Needs(double width, double height, double aspect) => Math.Max(width / aspect, height);
+
+    /// <summary>Puts boxes into rows, or into columns, in their order. They become larger where a row would end early.</summary>
+    internal static NetworkPlan Pack(IReadOnlyList<(double Width, double Height)> sizes, double aspect)
+    {
+        var turned = sizes.Select(s => (s.Height, s.Width)).ToList();
+        var (rows, columns) = (InLines(sizes, aspect), InLines(turned, 1 / aspect));
+        return Needs(rows.Width, rows.Height, aspect) <= Needs(columns.Height, columns.Width, aspect)
+            ? rows
+            : new NetworkPlan([.. columns.Boxes.Select(b => new Box(b.Y, b.X, b.Height, b.Width))], columns.Height, columns.Width);
+    }
+
+    private static NetworkPlan InLines(IReadOnlyList<(double Width, double Height)> sizes, double aspect)
+    {
+        var best = Ways(sizes.Count).Select(ends =>
+        {
+            var lines = new List<List<int>>();
+            for (var (i, start) = (0, 0); i < sizes.Count; i++)
+                if (i == sizes.Count - 1 || ends(i)) (lines, start) = ([.. lines, [.. Enumerable.Range(start, i + 1 - start)]], i + 1);
+            var width = lines.Max(l => l.Sum(i => sizes[i].Width) + Gap * (l.Count - 1));
+            var height = lines.Sum(l => l.Max(i => sizes[i].Height)) + Gap * (lines.Count - 1);
+            return (Lines: lines, Width: width, Height: height);
+        }).MinBy(w => Needs(w.Width + 2 * Edge, w.Height + 2 * Edge, aspect));
+
+        var boxes = new Box[sizes.Count];
+        var y = Edge;
+        foreach (var line in best.Lines)
+        {
+            var (x, height) = (Edge, line.Max(i => sizes[i].Height));
+            var more = (best.Width - Gap * (line.Count - 1)) / line.Sum(i => sizes[i].Width);
+            foreach (var i in line)
+            {
+                boxes[i] = new Box(x, y, sizes[i].Width * more, height);
+                x += sizes[i].Width * more + Gap;
+            }
+            y += height + Gap;
+        }
+        return new NetworkPlan(boxes, best.Width + 2 * Edge, best.Height + 2 * Edge);
+
+        // Each way says after which box a line ends.
+        static IEnumerable<Func<int, bool>> Ways(int count) => count <= MostToTry
+            ? Enumerable.Range(0, 1 << (count - 1)).Select(way => (Func<int, bool>)(i => (way >> i & 1) == 1))
+            : Enumerable.Range(1, count).Select(perLine => (Func<int, bool>)(i => (i + 1) % perLine == 0));
+    }
+
     // ---- By forces ----
 
-    public static NetworkPlan Place(IReadOnlyList<(double Width, double Height)> sizes, IReadOnlyList<(int From, int To)> links)
+    /// <param name="stretch">How much wider than high the drawing becomes, as far as the nodes allow it.</param>
+    public static NetworkPlan Place(IReadOnlyList<(double Width, double Height)> sizes, IReadOnlyList<(int From, int To)> links, double stretch = Stretch)
     {
         var count = sizes.Count;
         if (count == 0) return new NetworkPlan([], 0, 0);
@@ -282,7 +345,7 @@ public static class NetworkLayout
         }
 
         Balance(x, y, links);
-        for (var i = 0; i < count; i++) x[i] *= Stretch;
+        for (var i = 0; i < count; i++) x[i] *= stretch;
         if (!Separate(x, y, sizes)) PutInRows(x, y, sizes);
         return Framed(x, y, sizes, out _, out _);
     }

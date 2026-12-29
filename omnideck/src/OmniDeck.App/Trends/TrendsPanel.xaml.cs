@@ -38,6 +38,7 @@ public partial class TrendsPanel : UserControl
     private readonly Dictionary<Border, PanelWindow> _out = []; // by the place the diagram comes from
     private AiProvider? _provider;
     private Findings? _findings;
+    private int _fromPlatforms; // so many of the sources, the first ones, came from the assistant
     private EventMap? _map;
     private Func<string>? _status;
     private bool _isProblem;
@@ -66,6 +67,27 @@ public partial class TrendsPanel : UserControl
 
     internal IReadOnlyList<EventRow> Rows => (IReadOnlyList<EventRow>?)Events.ItemsSource ?? [];
     internal bool IsWorking => _work.IsRunning;
+
+    /// <summary>What the diagrams on screen are made from.</summary>
+    internal IReadOnlyList<string> SourceNames => [.. (_findings?.Sources ?? []).Select(s => s.Title)];
+
+    /// <summary>Makes the diagrams again with one more source, or the first ones.</summary>
+    /// <param name="question">Only used when there is nothing to add to.</param>
+    internal Task AddAsync(AiProvider provider, string question, Finding source) => MakeAsync(provider, _findings is { } known
+        ? known with { Sources = [.. known.Sources, source] }
+        : new Findings(question, DateTime.Now, [source], []));
+
+    /// <summary>
+    /// The assistant has finished a question, or has added one more platform to the same one. Texts the user has added meanwhile stay
+    /// part of it, but they go only to the company to which the user has agreed to send them.
+    /// </summary>
+    internal Task ShowAsync(AiProvider provider, Findings findings)
+    {
+        var isSame = _findings is { } known && _provider == provider && known.Question == findings.Question && known.ReadAt == findings.ReadAt;
+        IReadOnlyList<Finding> added = isSame ? [.. _findings!.Sources.Skip(_fromPlatforms)] : [];
+        _fromPlatforms = findings.Sources.Count;
+        return MakeAsync(provider, findings with { Sources = [.. findings.Sources, .. added] });
+    }
 
     /// <summary>Makes the diagrams for a finished question. Those of the question before go away.</summary>
     internal async Task MakeAsync(AiProvider provider, Findings findings)
@@ -122,8 +144,9 @@ public partial class TrendsPanel : UserControl
 
         QuestionText.Text = findings.Question;
         var basis = Texts.Format("Trends.Basis", findings.Sources.Count, Join(findings.Sources.Select(s => s.Title)), $"{findings.ReadAt:yyyy-MM-dd HH:mm}");
-        BasisText.Text = findings.Missing.Count == 0 ? basis : basis + Environment.NewLine + Texts.Format("Trends.Missing", Join(findings.Missing));
-        BasisText.ToolTip = BasisText.Text;
+        BasisText.ToolTip = BasisText.Text = basis;
+        MissingText.ToolTip = MissingText.Text = findings.Missing.Count == 0 ? "" : Texts.Format("Trends.Missing", findings.Missing.Count, Join(findings.Missing));
+        MissingText.Visibility = findings.Missing.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         if (_map is not { } map)
         {
             Events.ItemsSource = null;

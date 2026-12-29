@@ -116,6 +116,12 @@ public sealed class SettingsInputTests
         await Click(settings.PointToScreen(new Point(400, 20)));
         settings.LightButton.Focus();
         await Press(Tab);
+        Assert.IsTrue(settings.CopySwitch.IsKeyboardFocused);
+        await Press(Space);
+        Assert.IsFalse(Preferences.Of(app.Services).CopiesWords);
+        await Press(Space);
+        Assert.IsTrue(Preferences.Of(app.Services).CopiesWords);
+        await Press(Tab);
         Assert.IsTrue(settings.TraySwitch.IsKeyboardFocused);
         await Press(Space);
         Shots.Screen(settings, "settings-keyboard");

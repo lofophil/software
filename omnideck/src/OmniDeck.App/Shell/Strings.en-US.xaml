@@ -7,6 +7,7 @@
         <ResourceDictionary Source="/OmniDeck;component/Localization/Strings.en-US.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Assistant/Strings.en-US.xaml" />
         <ResourceDictionary Source="/OmniDeck;component/Trends/Strings.en-US.xaml" />
+        <ResourceDictionary Source="/OmniDeck;component/WeChat/Strings.en-US.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <s:String x:Key="Default.Workspace">My sites</s:String>
     <s:String x:Key="Default.Account">Main</s:String>
@@ -14,6 +15,8 @@
 
     <!-- Platforms that have a Chinese name; the others use Platform.DisplayName -->
     <s:String x:Key="Site.wechat">WeChat</s:String>
+    <s:String x:Key="Site.wechat_articles">WeChat Articles</s:String>
+    <s:String x:Key="Site.wechat_articles.One">WeChat article</s:String>
     <s:String x:Key="Site.qzone">Qzone</s:String>
     <s:String x:Key="Site.weibo">Weibo</s:String>
     <s:String x:Key="Site.xiaohongshu">Xiaohongshu</s:String>

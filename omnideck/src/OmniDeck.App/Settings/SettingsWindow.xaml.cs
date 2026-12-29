@@ -32,6 +32,7 @@ public partial class SettingsWindow : Window
         LightButton.IsChecked = _preferences.Theme == AppTheme.Light;
         DarkButton.IsChecked = _preferences.Theme == AppTheme.Dark;
         TraySwitch.IsChecked = _preferences.CloseToTray;
+        CopySwitch.IsChecked = _preferences.CopiesWords;
 
         AccountsHost.Content = Accounts = new AccountsPanel(services);
         AiHost.Content = Ai = new AiPanel(services);
@@ -77,6 +78,7 @@ public partial class SettingsWindow : Window
     private void OnLanguage(object sender, RoutedEventArgs e) => _preferences.SetLanguage((string)((RadioButton)sender).Tag);
     private void OnTheme(object sender, RoutedEventArgs e) => _preferences.SetTheme(sender == DarkButton ? AppTheme.Dark : AppTheme.Light);
     private void OnTray(object sender, RoutedEventArgs e) => _preferences.SetCloseToTray(TraySwitch.IsChecked == true);
+    private void OnCopyWords(object sender, RoutedEventArgs e) => _preferences.CopiesWords = CopySwitch.IsChecked == true;
     private void OnFolder(object sender, RoutedEventArgs e) => OpenPath(_services.Paths.Root);
     private void OnLicenses(object sender, RoutedEventArgs e) => OpenPath(Path.Combine(AppContext.BaseDirectory, LicensesFile));
     private void OnClose(object sender, RoutedEventArgs e) => Close();

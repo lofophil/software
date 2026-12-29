@@ -24,10 +24,18 @@ internal static class Shots
         Write(bitmap, name);
     }
 
-    /// <summary>The window as it is on screen, web pages included.</summary>
+    /// <summary>
+    /// The window as it is on screen, web pages included. No picture is made while a window of another program lies over it: that could
+    /// be anything the user is working with, for example the real WeChat.
+    /// </summary>
     public static void Screen(Window window, string name)
     {
         if (Folder is null) return;
+        if (WeChat.Native.StrangerOver(new WindowInteropHelper(window).Handle) is { } stranger)
+        {
+            Console.WriteLine($"No picture {name}: {stranger} lies over the window.");
+            return;
+        }
         GetWindowRect(new WindowInteropHelper(window).Handle, out var r);
         var (width, height) = (r.Right - r.Left, r.Bottom - r.Top);
         var screen = GetDC(IntPtr.Zero);

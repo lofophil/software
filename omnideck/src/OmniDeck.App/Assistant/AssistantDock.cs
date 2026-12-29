@@ -10,8 +10,9 @@ using OmniDeck.Core.Library;
 
 namespace OmniDeck.App.Assistant
 {
+    /// <param name="Url">Null for a text from WeChat, which has no address.</param>
     /// <param name="Name">The column, as the user sees it.</param>
-    internal sealed record TextOrigin(Uri Url, string Title, long AccountId, string Name)
+    internal sealed record TextOrigin(Uri? Url, string Title, long? AccountId, string Name)
     {
         /// <summary>Null when the page has no address that may be saved.</summary>
         public static TextOrigin? Of(ColumnView column) => Favorite.TryParseUrl(column.CurrentUrl, out var url)
@@ -34,6 +35,13 @@ namespace OmniDeck.App.Assistant
         {
             Show();
             return Panel.TranslateAsync(text, origin);
+        }
+
+        /// <summary>Opens the panel and summarises a text that was not read from a column.</summary>
+        internal Task SummarizeAsync(string text, string source, string site)
+        {
+            Show();
+            return Panel.SummarizeAsync(text, source, site);
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using OmniDeck.App.Settings;
 using OmniDeck.App.Shell;
 using OmniDeck.Core.Data;
@@ -57,12 +58,26 @@ public sealed class AnswerRow(string site, Func<string> title) : ObservableObjec
     public bool HasText => Text.Length > 0;
     public bool HasState => _state is not null;
 
+    /// <summary>The user has to do something on the page first. The buttons below appear then.</summary>
+    public bool IsWaiting { get; private set; }
+    public ICommand? GoOn { get; private set; }
+    public ICommand? ShowColumn { get; private set; }
+    public ICommand? CopyWords { get; private set; }
+
     /// <summary>A screen reader reads this for the entry in the list.</summary>
     public override string ToString() => Title;
 
     public void Say(Func<string>? state, bool isProblem = false)
     {
-        (_state, IsProblem) = (state, isProblem);
+        (_state, IsProblem, IsWaiting) = (state, isProblem, false);
+        Refresh();
+    }
+
+    /// <summary>Says what the user has to do, and offers what helps with it.</summary>
+    internal void Wait(Func<string> steps, Action goOn, Action showColumn, Action copyWords)
+    {
+        (GoOn, ShowColumn, CopyWords) = (new RelayCommand(_ => goOn()), new RelayCommand(_ => showColumn()), new RelayCommand(_ => copyWords()));
+        (_state, IsProblem, IsWaiting) = (steps, false, true);
         Refresh();
     }
 

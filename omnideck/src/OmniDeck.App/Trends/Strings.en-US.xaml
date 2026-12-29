@@ -13,7 +13,7 @@
     <s:String x:Key="Trends.Nothing">No particular news or events were found in what was read this time.</s:String>
     <s:String x:Key="Trends.CutOff">The answer of the AI was cut off. Some events and connections may be missing.</s:String>
     <s:String x:Key="Trends.Basis">Based on {0} columns: {1}. Read at {2}.</s:String>
-    <s:String x:Key="Trends.Missing">Could not be read: {0}.</s:String>
+    <s:String x:Key="Trends.Missing">Columns not read: {0} ({1}).</s:String>
     <s:String x:Key="Trends.Limits">Shows only what the columns had loaded when they were summarized. These are not statistics of whole platforms. The AI found the events and connections and can be wrong. Check important points against the original.</s:String>
 
     <s:String x:Key="Trends.Events">Timeline</s:String>

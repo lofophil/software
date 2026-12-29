@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md) · [Manual](docs/manual.md) · [Changelog](CHANGELOG.md)
 
-A Windows desktop app that shows the official web pages of your social platforms side by side, saves your layouts as workspaces, and keeps your favorites on your own computer. With your own AI service, it can also summarize what your platforms say about a question, turn the news and events into a trend chart and a network diagram, and explain sentences in Chinese.
+Use OmniDeck on Windows to view official platform pages side by side. Group columns into workspaces and keep favorites on your PC. Search public WeChat articles through Sogou, or connect an AI service to compare loaded results, chart events and explain sentences in Chinese.
 
 ![Platforms in columns, signed out](screenshots/main.png)
 
@@ -10,20 +10,22 @@ A Windows desktop app that shows the official web pages of your social platforms
 
 ## Features
 
-- **16 platforms**: X, Facebook, Instagram, Truth Social, TikTok, YouTube, WeChat, Qzone, Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu, Threads, Reddit and LinkedIn, plus any `https` address.
+- **Platform columns** include X, Facebook, Instagram, Truth Social, TikTok, YouTube, WeChat, WeChat Articles, Qzone, Weibo, Xiaohongshu, Douyin, Bilibili, Zhihu, Threads, Reddit and LinkedIn. Add a custom `https` address or use WeChat Files for file transfer only.
+- **Dock WeChat for Windows**: keep the official WeChat, already signed in on your computer, on the right side of the window. Copy text in WeChat to translate, summarize or save it, add it to the trend charts, or open a link. Docking the real WeChat is not yet confirmed on a real PC.
 - **Columns**: reorder, resize, maximize, zoom and mute each one.
 - **Several accounts**: use two accounts of the same platform side by side. Their sign-ins are kept apart and can be cleared one at a time.
 - **Three layouts**: Columns, Main and Grid. Pages do not reload when you switch. In Main and Grid you can also drag the line between upper and lower pages.
 - **Workspaces**: each keeps its own columns, sizes, zoom and accounts, and comes back after a normal close or a crash. Different workspaces can be open in separate windows.
 - **Favorites**: save a page, a link or selected text with tags and a note. Search in Chinese or English, export to CSV, and restore deleted items from the recycle bin.
-- **Ask platforms** (optional AI): ask with a sentence, which the AI turns into keywords, or type your own keywords. OmniDeck searches the platforms you check in all workspaces and gives you an overall answer plus a summary for each platform.
+- **Search across workspaces** using your own keywords or let AI turn a question into search terms. Choose **Only search** with keywords to skip AI. Choose **Search and summarize** for per-platform summaries and a comparison.
+- **[WeChat Articles](docs/manual.md#3-search-wechat-articles)** is selected by default. It searches public articles through Sogou without signing in to WeChat. If prompted, complete verification, paste the keywords, search, select **微信** and wait for the list before clicking **Continue** once. Other sources can finish while you wait. Chats and Moments are excluded.
 - **Trends and network** (optional AI): made after each summary. One chart shows when platforms mention events. The network diagram uses color for time, dot size for influence, and line width and arrows for connections, in three layouts.
 - **Translate and explain** (optional AI): right-click a sentence to get a Chinese translation with its structure, grammar and vocabulary.
 - **Flexible panels**: make the Favorites, Assistant and Trends panels wider, or open them in their own windows. Each chart can have its own window too.
 - **Saves resources**: workspaces you cannot see are paused. If one page crashes, the others keep running.
 - **Chinese and English, light and dark.**
 
-The AI features work with your own API key for ChatGPT, Claude, DeepSeek, Gemini, Kimi, Qwen, Zhipu GLM or a custom service that follows the OpenAI format. Your API account pays for their use.
+For optional AI features, choose ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Gemini (Google), Kimi, Qwen (Alibaba), GLM (Zhipu) or a custom service compatible with the OpenAI format. [Set up your own API key](docs/manual.md#1-set-up-an-ai-service). Your provider bills your API account.
 
 ![Network diagram in its own window: events from left to right in the order of time, colored from purple to yellow, with larger dots for more influence](screenshots/network-window.png)
 
@@ -41,7 +43,7 @@ The AI features work with your own API key for ChatGPT, Claude, DeepSeek, Gemini
 |---|---|
 | ![Main layout with test pages; the upper pages are taller than the lower ones](screenshots/layout.png) | ![Favorites panel with test pages](screenshots/favorites-en.png) |
 
-*The pictures of Translate and explain and Favorites were taken with 2.0.0, before the Trends button and the button for a separate window were added.*
+*Some pictures are from earlier versions and do not show the WeChat button at the top: Translate and explain and Favorites are from 2.0.0; Network in the panel, Over time, Ask platforms and Main layout are from 2.1.1.*
 
 ## Requirements
 
@@ -49,13 +51,15 @@ The AI features work with your own API key for ChatGPT, Claude, DeepSeek, Gemini
 - [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/consumer/), included in Windows 11 and already on most Windows 10 computers
 - .NET is included; you do not need to install it
 - Memory: about 520–530 MB on average with five simple test pages open for 2 hours, measured with an earlier version. Real platform pages may use more
+- Platform pages require internet access. For AI summaries, charts and translation, use your own API key unless your custom service requires none.
+- To dock WeChat: the official WeChat for Windows, installed and signed in by you
 
 ## Download
 
-Get the files from the [2.1.1 release](https://github.com/lofophil/software/releases/tag/omnideck-v2.1.1):
+For personal use. This copy includes the following files. The [2.2.0 release link](https://github.com/lofophil/software/releases/tag/omnideck-v2.2.0) requires a published release.
 
-- `OmniDeck-2.1.1-setup.exe`: installer
-- `OmniDeck-2.1.1-win-x64-portable.zip`: portable version, keeps its data next to the program
+- `OmniDeck-2.2.0-setup.exe`: installer
+- `OmniDeck-2.2.0-win-x64-portable.zip`: portable version, keeps its data next to the program
 - `SHA256SUMS.txt`: checksums
 
 The installer is not digitally signed, so Windows may show an "Unknown publisher" warning. [Check the download](docs/manual.md#check-the-download) before you run it.
@@ -67,7 +71,9 @@ After an upgrade, 2.1.0 and older versions can no longer open your data. [Copy y
 Testing used test pages and signed-out public pages on 64-bit Windows Server 2022. The AI features were tested with a stand-in service only. These points are still open:
 
 - Windows 10 and 11
-- Signing in to the real platforms and playing their videos
+- [Docking WeChat for Windows](docs/manual.md#use-wechat), switching windows, resizing, recovery, typing, file transfer, dock buttons, automatic copying and 125% or 150% display scaling
+- Live Sogou searches, verification, blank or empty results, continuing after verification and opening articles. A direct result list was read once with summaries provided by a local test service.
+- Signing in, staying signed in, using separate accounts and playing videos on real platforms
 - Every real AI company: connection, quality of answers and keywords, speed and cost
 - The accuracy of the events, dates and connections in the charts
 - How much the assistant can read from each platform once you are signed in
@@ -78,19 +84,26 @@ Testing used test pages and signed-out public pages on 64-bit Windows Server 202
 ## Known issues
 
 - Google may refuse "Sign in with Google" in embedded pages. Use the platform's own password, or open the page in your browser.
-- WeChat, Qzone and custom addresses can be summarized but not searched.
-- A platform's own error page, such as the one TikTok sometimes shows, may be summarized as if it were content.
-- With many dots in the network diagram, the text is very small when everything is shown, most of all in Clusters. Zoom in, or use a separate window.
-- In Through time, the date range above a narrow column may be cut off.
-- When the Trends panel is very narrow, it does not show which columns could not be read, and a date in the legend is cut off. Make the panel wider.
-- After the AI has made keywords, changing the question also removes keywords you changed yourself.
+- WeChat does not allow its web version for every account. Dock WeChat for Windows instead.
+- The web version of WeChat, WeChat Files, Qzone and custom addresses can be summarized but not searched.
+- Some error pages of platforms, such as "access denied" on TikTok, may be summarized as if they were content.
+- Adding WeChat Articles shows a sign-in hint, although no sign-in is needed.
+- Unchecking WeChat Articles with a screen reader or a similar tool is not saved. Use the mouse instead.
+- Clicking **Continue** to summarize WeChat articles incurs API charges. Clicking again while the list is loading may trigger another paid request.
+- With many dots in a narrow Trends panel, the text in the network diagram is very small. Make the panel wider, zoom in, or use a separate window.
 - The charts are not kept when you close OmniDeck or summarize a new question.
 
 ## Privacy
 
 OmniDeck does not collect the passwords of sites. It does not scroll, click or post for you, block ads, or change platform pages.
 
-No AI service is set up at first. Once you set one up, text is sent to the company you chose only when you ask: your question, the text of the columns you checked, or the sentence you picked. Asking with a sentence takes one more request to make the keywords, and each summary is followed by one more to make the charts. Searching with your own keywords sends nothing to the AI company. API keys are encrypted by Windows on your computer. Some platforms may restrict reading their pages with software, so check their terms.
+Windows encrypts your API key and stores it on this PC. If you change PCs or Windows users, enter the key again.
+
+Check the selected columns, including background workspaces, before requesting a summary. The provider receives your question and the loaded text from those columns. Translation sends the selected passage. Generating keywords and charts can add requests. With **Only search** and your own keywords, the search sites receive the keywords and AI is skipped.
+
+Docking keeps the official WeChat window separate. OmniDeck does not read chats or operate WeChat. Each content button reads the clipboard once. Check the text and recipient before confirming an AI request. **Add to trends** also resends existing sources from **Trends**.
+
+**By default, OmniDeck automatically copies keywords and replaces the clipboard contents when WeChat is docked or when Sogou requires a manual search.** To keep your clipboard intact, turn off **Copy the keywords after a search** in **Settings** before searching. With WeChat docked, click **To WeChat**, then paste the keywords and press Enter yourself.
 
 Microsoft SmartScreen is on, so some addresses are sent to Microsoft to be checked. The WebView2 component also sends required diagnostic data to Microsoft.
 
@@ -110,4 +123,4 @@ The test command leaves out the tests that need a real mouse and keyboard; `test
 
 OmniDeck's own code is under the MIT License. Third-party components keep their own licenses; see `THIRD-PARTY-NOTICES.txt` and the `licenses` folder that come with the program.
 
-OmniDeck is not affiliated with the platforms it shows or the AI companies it can connect to. Their names and logos belong to their owners.
+OmniDeck is not affiliated with Tencent, Sogou, the other platforms it shows or the AI companies it can connect to. Their names and logos belong to their owners.

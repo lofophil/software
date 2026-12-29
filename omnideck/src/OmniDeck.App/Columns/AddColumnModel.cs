@@ -1,11 +1,13 @@
 using OmniDeck.App.Shell;
+using OmniDeck.App.WeChat;
 using OmniDeck.Core.Accounts;
 using OmniDeck.Core.Data;
 
 namespace OmniDeck.App.Columns;
 
 /// <param name="Site">Empty for "custom address".</param>
-public sealed record SiteChoice(string Site, string Name)
+/// <param name="Url">For another page of the platform than its start page.</param>
+public sealed record SiteChoice(string Site, string Name, string? Url = null)
 {
     /// <summary>A screen reader reads this for the entry in the list.</summary>
     public override string ToString() => Name;
@@ -22,6 +24,7 @@ public sealed class AddColumnModel : ObservableObject
     private string _suggestedName = "";
     private bool _useNew;
     private bool _signInFirst = true;
+    private bool _usesDock = true;
     private string? _site;
     private Uri? _url;
     private Account? _selectedAccount;
@@ -32,12 +35,22 @@ public sealed class AddColumnModel : ObservableObject
     {
         _accounts = accounts;
         _text = text;
-        Choices = [.. Platform.All.Select(p => new SiteChoice(p.Site, (siteName ?? Platform.DisplayNameOf)(p.Site))), new SiteChoice("", text("Add.Custom"))];
+        Choices =
+        [
+            .. Platform.All.SelectMany(p => PagesOf(p, (siteName ?? Platform.DisplayNameOf)(p.Site))),
+            new SiteChoice("", text("Add.Custom")),
+        ];
         _choice = Choices[0];
         Evaluate();
     }
 
     public IReadOnlyList<SiteChoice> Choices { get; }
+
+    private IEnumerable<SiteChoice> PagesOf(Platform platform, string name)
+    {
+        yield return new SiteChoice(platform.Site, name);
+        if (platform.Site == WeChatTools.Site) yield return new SiteChoice(platform.Site, _text("WeChat.FileHelper"), WeChatPages.FileHelper);
+    }
 
     public SiteChoice Choice
     {
@@ -48,15 +61,46 @@ public sealed class AddColumnModel : ObservableObject
             Raise(nameof(IsCustom));
             Raise(nameof(CanSignInFirst));
             Raise(nameof(UrlText));
+            Raise(nameof(CanDock));
+            Raise(nameof(IsFileHelper));
+            ShowDocks();
             Evaluate();
         }
     }
 
     public bool IsCustom => Choice.Site.Length == 0;
 
+    /// <summary>WeChat can also be used with the program that is running on this computer.</summary>
+    public bool CanDock => Choice is { Site: WeChatTools.Site, Url: null };
+
+    public bool IsFileHelper => Choice.Url == WeChatPages.FileHelper;
+
+    /// <summary>No column is added; WeChat gets its place at the side of the window.</summary>
+    public bool Docks
+    {
+        get => CanDock && _usesDock;
+        set
+        {
+            if (Set(ref _usesDock, value)) ShowDocks();
+        }
+    }
+
+    public bool AddsColumn
+    {
+        get => !Docks;
+        set => Docks = !value;
+    }
+
+    private void ShowDocks()
+    {
+        Raise(nameof(Docks));
+        Raise(nameof(AddsColumn));
+        Raise(nameof(CanAdd));
+    }
+
     public string UrlText
     {
-        get => IsCustom ? _customUrl : Platform.BySite(Choice.Site)!.HomeUrl;
+        get => IsCustom ? _customUrl : Choice.Url ?? Platform.BySite(Choice.Site)!.HomeUrl;
         set
         {
             if (IsCustom && Set(ref _customUrl, value)) Evaluate();
@@ -94,8 +138,8 @@ public sealed class AddColumnModel : ObservableObject
         set => UseNew = !value;
     }
 
-    /// <summary>A new account is not signed in yet, so its sign-in page is offered. For a custom address none is known.</summary>
-    public bool CanSignInFirst => UseNew && !IsCustom;
+    /// <summary>A new account is not signed in yet, so its sign-in page is offered. For a custom address none is known, and some platforms have none.</summary>
+    public bool CanSignInFirst => UseNew && Choice.Url is null && Platform.BySite(Choice.Site) is { HasSignIn: true };
 
     public bool SignInFirst
     {
@@ -116,12 +160,12 @@ public sealed class AddColumnModel : ObservableObject
 
     public string NameError { get; private set; } = "";
 
-    public bool CanAdd => _url is not null && (UseNew ? NameError.Length == 0 : SelectedAccount is not null);
+    public bool CanAdd => Docks || (_url is not null && (UseNew ? NameError.Length == 0 : SelectedAccount is not null));
 
-    /// <summary>Creates the account when a new one was asked for. Call only while <see cref="CanAdd"/> is true.</summary>
+    /// <summary>Creates the account when a new one was asked for. Call only while <see cref="CanAdd"/> is true and <see cref="Docks"/> is not.</summary>
     public (Account Account, Uri Url) Commit()
     {
-        if (!CanAdd) throw new InvalidOperationException("The dialog is not complete");
+        if (!CanAdd || Docks) throw new InvalidOperationException("The dialog is not complete");
         return (UseNew ? _accounts.Create(_site!, NewName) : SelectedAccount!, _url!);
     }
 

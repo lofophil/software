@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <s:String x:Key="WeChat.Title">微信电脑版</s:String>
+    <s:String x:Key="WeChat.Short">微信</s:String>
+    <s:String x:Key="WeChat.Open">展开微信区，停靠电脑上已登录的微信</s:String>
+    <s:String x:Key="WeChat.Collapse">收起微信区，微信最小化</s:String>
+    <s:String x:Key="WeChat.Undock">取消停靠，微信恢复原来的位置和大小</s:String>
+    <s:String x:Key="WeChat.Resize">左右拖动，调整微信区宽度</s:String>
+    <s:String x:Key="WeChat.About">这里只是停靠腾讯官方的微信电脑版。OmniDeck 不读取聊天记录，也不代替你操作微信。聊天记录和朋友圈不参加检索。OmniDeck 与腾讯没有关联。</s:String>
+
+    <!-- The buttons above WeChat -->
+    <s:String x:Key="WeChat.Translate">翻译解释</s:String>
+    <s:String x:Key="WeChat.Summarize">AI 总结</s:String>
+    <s:String x:Key="WeChat.Save">收藏</s:String>
+    <s:String x:Key="WeChat.AddToTrends">加入趋势分析</s:String>
+    <s:String x:Key="WeChat.OpenLink">打开链接</s:String>
+    <s:String x:Key="WeChat.CopyFirst">先在微信中选中并复制文字或链接，再点上面的按钮。只在点按钮时读取一次剪贴板。</s:String>
+    <s:String x:Key="WeChat.NothingCopied">剪贴板中没有文字。请先在微信中选中并复制，再点按钮。</s:String>
+    <s:String x:Key="WeChat.NoLink">复制的内容中没有以 https:// 开头的链接。</s:String>
+    <s:String x:Key="WeChat.LinkOpened">已在新栏目中打开链接。</s:String>
+    <s:String x:Key="WeChat.FirstLinkOpened">复制的内容中有 {0} 个链接，已打开第一个。</s:String>
+    <s:String x:Key="WeChat.CannotSaveLink">登录链接不能收藏，因为网址中可能有登录信息。</s:String>
+    <s:String x:Key="WeChat.SearchHere">已复制关键词。在微信搜索框按 Ctrl+V 和回车。</s:String>
+    <s:String x:Key="WeChat.ToFront">切到微信</s:String>
+    <s:String x:Key="WeChat.Narrowest">已到最小宽度，不能再窄了。</s:String>
+    <s:String x:Key="WeChat.Widest">已到最大宽度。要更宽，请先加宽或最大化 OmniDeck 窗口。</s:String>
+
+    <!-- While WeChat is not there -->
+    <s:String x:Key="WeChat.MainClosed">微信主窗口已关闭</s:String>
+    <s:String x:Key="WeChat.MainClosed.Text">微信还在运行。请点任务栏右侧的微信图标打开主窗口，再点“重新停靠”并选择它。微信的其他窗口不会自动停靠。</s:String>
+    <s:String x:Key="WeChat.One">找到一个微信窗口</s:String>
+    <s:String x:Key="WeChat.One.Text">它可能不是主窗口。点“显示”看一看，是主窗口再停靠。</s:String>
+    <s:String x:Key="WeChat.IsHere">微信停靠在这里</s:String>
+    <s:String x:Key="WeChat.IsHere.Text">如果没有看到微信，请点“重新停靠”。</s:String>
+    <s:String x:Key="WeChat.DockAgain">重新停靠</s:String>
+    <s:String x:Key="WeChat.NotFound">没有找到微信窗口</s:String>
+    <s:String x:Key="WeChat.NotFound.Text">请自己打开并登录微信电脑版。如果微信收在任务栏右侧的托盘中，请点它的图标。窗口出现后会自动停靠在这里。</s:String>
+    <s:String x:Key="WeChat.Closed">微信已关闭</s:String>
+    <s:String x:Key="WeChat.Closed.Text">要继续使用，请自己打开微信。窗口出现后会自动停靠在这里。</s:String>
+    <s:String x:Key="WeChat.Hidden">微信已收到托盘</s:String>
+    <s:String x:Key="WeChat.Hidden.Text">请点任务栏右侧的微信图标。窗口出现后会自动停靠在这里。</s:String>
+    <s:String x:Key="WeChat.Minimized">微信已最小化</s:String>
+    <s:String x:Key="WeChat.Minimized.Text">点“重新停靠”，或点任务栏上的微信，它会回到这里。</s:String>
+    <s:String x:Key="WeChat.Hung">微信没有响应</s:String>
+    <s:String x:Key="WeChat.Hung.Text">可以继续使用 OmniDeck 的其他部分。微信恢复后会自动对齐。</s:String>
+    <s:String x:Key="WeChat.Recovered">微信已恢复原来的位置</s:String>
+    <s:String x:Key="WeChat.Recovered.Text">上次 OmniDeck 没有正常退出，所以先把微信放回了停靠以前的位置。要再次停靠，请点“重新停靠”。</s:String>
+    <s:String x:Key="WeChat.NotAllowed">不能移动微信窗口</s:String>
+    <s:String x:Key="WeChat.NotAllowed.Text">微信可能正以管理员身份运行。请退出微信，按平常的方式重新打开，再点“重新停靠”。</s:String>
+    <s:String x:Key="WeChat.NoRoom">窗口放不下微信</s:String>
+    <s:String x:Key="WeChat.NoRoom.Text">微信现在需要的宽度超过了 OmniDeck 窗口。请加宽或最大化 OmniDeck，或在微信中关闭搜索等界面，再点“重新停靠”。</s:String>
+    <s:String x:Key="WeChat.Several">找到 {0} 个微信窗口</s:String>
+    <s:String x:Key="WeChat.Several.Text">请选择要停靠的微信主窗口。不确定是哪一个时，点“显示”，它会出现在最前面。</s:String>
+    <s:String x:Key="WeChat.Choice">窗口 {0}：{1} × {2} 像素，微信于 {3} 启动</s:String>
+    <s:String x:Key="WeChat.ChooseShow">显示</s:String>
+    <s:String x:Key="WeChat.ChooseDock">停靠这个</s:String>
+
+    <!-- Before anything is sent to a company -->
+    <s:String x:Key="WeChat.Send.Translate">翻译解释这段微信内容</s:String>
+    <s:String x:Key="WeChat.Send.Summarize">总结这段微信内容</s:String>
+    <s:String x:Key="WeChat.Send.Trends">把这段微信内容加入趋势分析</s:String>
+    <s:String x:Key="WeChat.Send.Text">要发送的文字（可以删改）</s:String>
+    <s:String x:Key="WeChat.Send.Company">发给</s:String>
+    <s:String x:Key="WeChat.Send.CompanyIs">{0}，模型 {1}</s:String>
+    <s:String x:Key="WeChat.Send.Privacy">点“发送”后，上面的文字才会发给这家公司，费用由你的 API 账号承担。其中如有别人的隐私，请先删去。要换公司，请先在“AI 助手”中选择。</s:String>
+    <s:String x:Key="WeChat.Send.TooLong">复制的文字太长，只保留了前 {0} 个字。</s:String>
+    <s:String x:Key="WeChat.Send.WithSources">“趋势图谱”中现有的 {0} 个来源会一起再发送一次：{1}。</s:String>
+    <s:String x:Key="WeChat.Send.Confirm">发送</s:String>
+    <s:String x:Key="WeChat.Source">微信 · {0}</s:String>
+    <s:String x:Key="WeChat.SummaryOf">微信内容总结</s:String>
+    <s:String x:Key="WeChat.TrendsOf">微信内容</s:String>
+
+    <!-- The web pages of WeChat -->
+    <s:String x:Key="WeChat.WebNote">部分微信账号不能使用网页版，这是微信的限制。</s:String>
+    <s:String x:Key="WeChat.DockInstead">停靠微信电脑版</s:String>
+    <s:String x:Key="WeChat.FilesNote">这是微信官方的文件传输助手网页版，只能传文件和文字，不能和好友聊天。</s:String>
+    <s:String x:Key="WeChat.FileHelper">微信文件传输助手</s:String>
+    <s:String x:Key="Add.WeChat">使用方式</s:String>
+    <s:String x:Key="Add.WeChatDock">停靠电脑上已登录的微信电脑版</s:String>
+    <s:String x:Key="Add.WeChatWeb">使用网页版（部分账号不能用）</s:String>
+    <s:String x:Key="Add.WeChatHint">微信会停靠在窗口右侧，不占用栏目，也不随栏目滚动。请先自己打开并登录微信。OmniDeck 不会启动微信。</s:String>
+    <s:String x:Key="Add.FilesHint">只能在电脑和手机之间传文件和文字，不能和好友聊天。打开后用手机微信扫码登录。</s:String>
+    <s:String x:Key="Settings.CopyWords">搜索后自动复制关键词</s:String>
+    <s:String x:Key="Settings.CopyWordsHint">在停靠的微信或搜狗中要手动搜索时使用，会替换剪贴板中原来的内容。</s:String>
+    <s:String x:Key="Settings.PrivacyWeChat">停靠微信时，只读取它的窗口位置、大小和状态，不读取聊天记录，聊天记录和朋友圈也不参加检索。点微信区上方的按钮时才读取一次剪贴板，经你确认后才发给 AI 公司，不写入日志。</s:String>
+    <s:String x:Key="Add.DockConfirm">停靠</s:String>
+</ResourceDictionary>

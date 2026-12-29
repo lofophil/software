@@ -2,7 +2,8 @@ namespace OmniDeck.Core.Accounts;
 
 /// <summary>
 /// The search page of each platform, as its own search box opens it. The assistant shows these pages in the columns when the user
-/// asks for it. WeChat and Qzone are missing on purpose: they have no public search page and show private messages.
+/// asks for it. WeChat and Qzone are missing on purpose: they have no public search page and show private messages. The public articles
+/// of WeChat accounts are a platform of their own, see <see cref="ArticleSearch"/>.
 /// </summary>
 public static class SearchPages
 {
@@ -17,6 +18,7 @@ public static class SearchPages
         ["truthsocial"] = "https://truthsocial.com/search?q=",
         ["tiktok"] = "https://www.tiktok.com/search?q=",
         ["youtube"] = "https://www.youtube.com/results?search_query=",
+        [Platform.WeChatArticles] = "https://www.sogou.com/iweixin?tab=weixin_vertical&query=",
         ["weibo"] = "https://s.weibo.com/weibo?q=",
         ["xiaohongshu"] = "https://www.xiaohongshu.com/search_result?keyword=",
         ["douyin"] = "https://www.douyin.com/search/",
@@ -27,18 +29,24 @@ public static class SearchPages
         ["linkedin"] = "https://www.linkedin.com/search/results/content/?keywords=",
     };
 
-    private static readonly HashSet<string> Chinese = ["weibo", "xiaohongshu", "douyin", "bilibili", "zhihu"];
+    private static readonly HashSet<string> Chinese = [Platform.WeChatArticles, "weibo", "xiaohongshu", "douyin", "bilibili", "zhihu"];
 
     public static bool Has(string site) => Addresses.ContainsKey(site);
 
     /// <summary>Whether most posts there are in Chinese. Elsewhere Chinese words find little.</summary>
     public static bool IsChinese(string site) => Chinese.Contains(site);
 
+    /// <summary>The words as they go into the address, on one line and not too long.</summary>
+    public static string Tidy(string words)
+    {
+        words = string.Join(' ', words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return words.Length <= LongestWords ? words : words[..(char.IsHighSurrogate(words[LongestWords - 1]) ? LongestWords - 1 : LongestWords)].TrimEnd();
+    }
+
     /// <summary>Null for a site without a known search page, or without words.</summary>
     public static string? For(string site, string words)
     {
-        words = string.Join(' ', words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (words.Length > LongestWords) words = words[..(char.IsHighSurrogate(words[LongestWords - 1]) ? LongestWords - 1 : LongestWords)].TrimEnd();
+        words = Tidy(words);
         return words.Length > 0 && Addresses.TryGetValue(site, out var address) ? address + Uri.EscapeDataString(words) : null;
     }
 }

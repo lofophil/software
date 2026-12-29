@@ -16,7 +16,7 @@
     <s:String x:Key="Ask.Tab">提问总结</s:String>
     <s:String x:Key="Ask.Question">问题或关键词</s:String>
     <s:String x:Key="Ask.Words">关键词（可不填）</s:String>
-    <s:String x:Key="Ask.WordsChinese">关键词（微博、小红书、抖音、哔哩哔哩、知乎）</s:String>
+    <s:String x:Key="Ask.WordsChinese">关键词（微信公众号、微博、小红书、抖音、哔哩哔哩、知乎）</s:String>
     <s:String x:Key="Ask.WordsInternational">关键词（其他平台）</s:String>
     <s:String x:Key="Ask.Go">搜索并总结</s:String>
     <s:String x:Key="Ask.Going">已在 {0} 个栏目中打开搜索页，正在等网页载入，然后总结…</s:String>
@@ -34,7 +34,7 @@
     <s:String x:Key="Ask.CustomSite">自定义网址，默认不勾选。只能总结它当前的网页，不能搜索。</s:String>
     <s:String x:Key="Ask.Search">只搜索</s:String>
     <s:String x:Key="Ask.Summarize">只总结</s:String>
-    <s:String x:Key="Ask.Hint" xml:space="preserve">用句子提问时，先请 AI 把问题转成关键词，再搜索。直接输入关键词时按原样搜索，不请求 AI。如果一句话被当成了关键词，搜索后可以点“转成关键词再搜索”。转换后的关键词会显示在上面，可以修改后再搜索。&#10;“搜索”在勾选的栏目中打开平台自己的搜索页，其他工作空间的栏目在后台打开，不用切换。有的平台要先登录。&#10;“总结”先打开还没有打开的栏目，再读取各栏已经载入的文字，和问题一起发给上面所选的公司。想让总结的内容更多，请先在栏目中往下滚动，再点“只总结”。总结完成后会再请求一次，自动生成“趋势图谱”。费用由你的 API 账号承担。</s:String>
+    <s:String x:Key="Ask.Hint" xml:space="preserve">用句子提问时，先请 AI 把问题转成关键词，再搜索。直接输入关键词时按原样搜索，不请求 AI。如果一句话被当成了关键词，搜索后可以点“转成关键词再搜索”。转换后的关键词会显示在上面，可以修改后再搜索。&#10;“搜索”在勾选的栏目中打开平台自己的搜索页，其他工作空间的栏目在后台打开，不用切换。有的平台要先登录。&#10;“微信公众号”用搜狗搜索公开的文章，不登录微信。搜狗要求验证时，请按提示自己完成，再点“继续”。微信聊天记录和朋友圈不参加检索。&#10;“总结”先打开还没有打开的栏目，再读取各栏已经载入的文字，和问题一起发给上面所选的公司。想让总结的内容更多，请先在栏目中往下滚动，再点“只总结”。总结完成后会再请求一次，自动生成“趋势图谱”。费用由你的 API 账号承担。</s:String>
     <s:String x:Key="Ask.Results">总结</s:String>
     <s:String x:Key="Ask.Combined">综合结论</s:String>
     <s:String x:Key="Ask.NeedsQuestion">请先输入问题或关键词。</s:String>
@@ -52,6 +52,24 @@
     <s:String x:Key="Ask.SignInPage">正在显示登录页，没有读取。请先登录，再搜索一次。</s:String>
     <s:String x:Key="Ask.NoReply">网页没有回应，请刷新这个栏目后再试。</s:String>
     <s:String x:Key="Ask.NoText">网页上还没有文字，请等它载入后再试。</s:String>
+    <s:String x:Key="Ask.AddArticles">微信公众号（还没有栏目，搜索时自动新增）</s:String>
+    <s:String x:Key="Ask.ArticleSite">一篇打开的公众号文章，默认不勾选。只能总结它当前的网页，不能搜索。</s:String>
+    <s:String x:Key="Ask.PlatformError">平台显示出错，没有给出结果，所以没有总结。请刷新这个栏目，看到内容后再点“只总结”。</s:String>
+    <s:String x:Key="Ask.NoArticles">搜狗没有找到公众号文章，没有总结。可以换个关键词再搜索。</s:String>
+    <s:String x:Key="Ask.Captcha">网页正在要求验证，没有读取。请先在栏目中完成验证。</s:String>
+    <s:String x:Key="Ask.GoOn">继续</s:String>
+    <s:String x:Key="Ask.ShowColumn">显示栏目</s:String>
+    <s:String x:Key="Ask.CopyWords">复制关键词</s:String>
+    <s:String x:Key="Ask.ByHand.Captcha">搜狗要求验证，还没有得到文章，没有总结。</s:String>
+    <s:String x:Key="Ask.ByHand.Blank">搜狗没有显示文章列表，没有总结。</s:String>
+    <s:String x:Key="Ask.ByHand.Other">这个栏目现在显示的不是“微信”文章列表，没有总结。</s:String>
+    <s:String x:Key="Ask.ByHand.Copied">已复制关键词：{0}</s:String>
+    <s:String x:Key="Ask.ByHand.NotCopied">关键词：{0}</s:String>
+    <s:String x:Key="Ask.ByHand.Steps" xml:space="preserve">请在“{0}”栏目中完成：&#10;1. 如果出现验证，请先完成。&#10;2. 在搜狗的搜索框中按 Ctrl+V 粘贴关键词，再搜索。&#10;3. 切换到“{2}”。&#10;看到文章列表后，点“{1}”。</s:String>
+    <s:String x:Key="Ask.Waiting">“{0}”在等你完成搜索，步骤见对应的栏目。</s:String>
+    <s:String x:Key="Ask.WaitingSearch">“{0}”要请你自己搜索。步骤写在这个栏目的上方。</s:String>
+    <s:String x:Key="Ask.Queued">其他平台总结完后，马上读取这个栏目。</s:String>
+    <s:String x:Key="Ask.Replaced">已开始新的搜索，没有总结。</s:String>
 
     <s:String x:Key="Translate.Tab">翻译讲解</s:String>
     <s:String x:Key="Translate.Selection">翻译并讲解选中的文字</s:String>

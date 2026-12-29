@@ -10,7 +10,7 @@ namespace OmniDeck.App.Trends
             : base(window, new TrendsPanel(window, services), width: 760, "Icon.Trends", "Trends.Short")
         {
             Panel.CloseRequested += Toggle;
-            window.Assistant.Panel.Ask.Summarized += async (provider, findings) => await Panel.MakeAsync(provider, findings);
+            window.Assistant.Panel.Ask.Summarized += async (provider, findings) => await Panel.ShowAsync(provider, findings);
         }
     }
 }

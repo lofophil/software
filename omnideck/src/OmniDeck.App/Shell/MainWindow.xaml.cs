@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         Favorites = new Library.FavoritesDock(this, services);
         Assistant = new Assistant.AssistantDock(this, services);
         Trends = new Trends.TrendsDock(this, services); // after the assistant, whose summaries it draws
+        WeChat = new WeChat.WeChatDock(this, services);
         Tray.Of(services).Attach(this);
         _ = new ClosingGuard(this, () => Decks.All.SelectMany(d => d.Creating)
             .Concat(services.Popups.Where(p => p.Owner == this).Select(p => p.Creating))); // they are closed together with this window

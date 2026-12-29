@@ -302,6 +302,187 @@ public sealed class TrendsTests
         await Picture(place, "trends-time-small");
     });
 
+    // ---- Large networks in small places ----
+
+    /// <summary>Events and things that belong to three stories, with times as different as real ones.</summary>
+    private static string Stories(int events, int things, int platforms = 2)
+    {
+        static string Time(int i) => (i % 6) switch { 0 => "2026", 1 => "2026-03", _ => $"2026-{i * 5 % 12 + 1:00}-{i * 7 % 27 + 1:00}" };
+        JsonObject Entry(int i, string id, string text) => new() { ["id"] = id + i, [text] = $"编号 {i} 的一个比较长的名称", ["time"] = Time(i), ["sources"] = new JsonArray(i % platforms + 1) };
+        JsonObject Link(string from, string to) => new() { ["from"] = from, ["to"] = to, ["label"] = "相关", ["sources"] = new JsonArray(1) };
+        return new JsonObject
+        {
+            ["events"] = new JsonArray([.. Enumerable.Range(0, events).Select(i => Entry(i, "e", "title"))]),
+            ["things"] = new JsonArray([.. Enumerable.Range(0, things).Select(i => Entry(i, "t", "name"))]),
+            ["links"] = new JsonArray([.. Enumerable.Range(3, events - 3).Select(i => Link($"e{i % 3}", $"e{i}")), .. Enumerable.Range(0, things).Select(i => Link($"t{i}", $"e{i % 3}"))]),
+        }.ToJsonString();
+    }
+
+    private static async Task<NetworkView> Large(Place place, TrendsPanel panel, int events, int things, NetworkShape shape)
+    {
+        AnswerMap(place, () => AssistantRuleTests.Reply(Stories(events, things)));
+        await Summarized(place, panel);
+        Open(place);
+        panel.NetworkTab.IsChecked = true;
+        panel.Network.Shape = shape;
+        place.App.Window.UpdateLayout();
+        await Settled(panel.Network, events + things);
+        return panel.Network;
+    }
+
+    private static async Task Settled(NetworkView network, int nodes)
+    {
+        await Ui.Until(() => network.Drawing.Boxes.Count == nodes, "places");
+        await Task.Delay(400);
+        Assert.IsTrue(network.Scroll.ScrollableWidth < 1 && network.Scroll.ScrollableHeight < 1, $"the whole network is in sight ({network.Zoom:P0})");
+    }
+
+    private static Rect In(FrameworkElement element, Visual parent) => element.TransformToAncestor(parent).TransformBounds(new Rect(element.RenderSize));
+
+    /// <summary>What is shown of the names can be read and covers neither another name nor a dot.</summary>
+    private static int ReadableNames(NetworkView network)
+    {
+        if (network.Zoom >= NetworkPanel.SmallestReadable)
+        {
+            Assert.IsFalse(network.Drawing.Names.Any(n => n.IsVisible), "the nodes show their own words");
+            return network.Nodes.Count;
+        }
+        var shown = Enumerable.Range(0, network.Nodes.Count).Where(i => network.Drawing.Names[i].IsVisible).ToList();
+        // Everything stands on whole pixels of the screen, and at a small scale one of them is several units of the drawing.
+        var pixel = 1 / network.Zoom;
+        var places = shown.Select(i => Rect.Inflate(In(network.Drawing.Names[i], network.Drawing), -pixel, -pixel)).ToList();
+        var dots = network.Nodes.Select((n, i) => (Radius: ((NodeLook)n.DataContext).Radius, Box: network.Drawing.Boxes[i])).Select(n => new Rect(n.Box.Center.X - n.Radius, n.Box.Y, 2 * n.Radius, 2 * n.Radius)).ToList();
+        // One name is shown in any case: that of the chosen node, or else of the most influential one.
+        var first = network.Nodes.ToList().FindIndex(n => n.IsChecked == true) is >= 0 and var chosen ? chosen : Enumerable.Range(0, dots.Count).MaxBy(i => dots[i].Width);
+        Assert.Contains(first, shown);
+        for (var a = 0; a < places.Count; a++)
+        {
+            Assert.AreEqual(NetworkPanel.ReadableFont, ((TextBlock)network.Drawing.Names[shown[a]].Child).FontSize * network.Zoom, 0.2, "on screen");
+            Assert.IsTrue(new Rect(network.Drawing.RenderSize).Contains(places[a]), $"{places[a]} stands out");
+            for (var b = a + 1; b < places.Count; b++) Assert.IsFalse(places[a].IntersectsWith(places[b]), $"names {shown[a]} and {shown[b]}");
+            if (shown[a] != first) Assert.IsFalse(dots.Exists(places[a].IntersectsWith), $"{network.Shape} {network.Zoom:P0}: name {shown[a]} at {places[a]} covers a dot at {dots.Find(places[a].IntersectsWith)}, focus {network.Nodes[shown[a]].IsKeyboardFocused}");
+        }
+        return shown.Count;
+    }
+
+    [TestMethod]
+    [DataRow(13, 13)]
+    [DataRow(30, 30)]
+    public Task Groups_ShowReadableNames(int events, int things) => With(async (place, panel) =>
+    {
+        (place.App.Window.Width, place.App.Window.Height) = (1400, 860);
+        var network = await Large(place, panel, events, things, NetworkShape.Groups);
+        Assert.HasCount(3, network.Drawing.Plan.Areas);
+        await Picture(place, $"large-groups-{events + things}");
+        Assert.IsGreaterThanOrEqualTo(8, ReadableNames(network), "names");
+        if (network.Zoom < NetworkPanel.SmallestReadable)
+        {
+            // The hubs of the three stories come first, and the node the user has chosen always has its name.
+            for (var hub = 0; hub < 3; hub++) Assert.IsTrue(network.Drawing.Names[hub].IsVisible, $"hub {hub}");
+            var silent = Enumerable.Range(0, network.Nodes.Count).FirstOrDefault(i => !network.Drawing.Names[i].IsVisible, 5);
+            Ui.Click(network.Nodes[silent]);
+            place.App.Window.UpdateLayout();
+            await Task.Delay(300);
+            Assert.IsTrue(network.Drawing.Names[silent].IsVisible, "chosen");
+            ReadableNames(network);
+            await Picture(place, $"large-groups-{events + things}-chosen");
+            network.ChooseNothing();
+        }
+
+        // Large on a screen of its own the groups stand side by side.
+        Ui.Click(panel.DiagramButton);
+        var own = panel.OwnWindow(network: true)!;
+        own.WindowState = WindowState.Maximized;
+        await Ui.Until(() => own.ActualWidth > 1100, "maximised");
+        Ui.Click(network.FitButton);
+        await Settled(network, events + things);
+        Assert.IsGreaterThan(1, network.Drawing.Plan.Areas.Select(a => Math.Round(a.Box.X)).Distinct().Count(), "not only above each other");
+        ReadableNames(network);
+        if (Environment.GetEnvironmentVariable("OMNIDECK_SHOTS") is not null) Shots.Write(Shots.Capture(own).Picture, $"large-groups-{events + things}-maximised");
+    });
+
+    [TestMethod]
+    public Task Flow_HeadingsAreNeverCutOff() => With(async (place, panel) =>
+    {
+        (place.App.Window.Width, place.App.Window.Height) = (1400, 860);
+        var network = await Large(place, panel, 30, 30, NetworkShape.Flow);
+        Assert.Contains(h => h.Words.Text.Contains('\n'), network.Drawing.Headings, "several times in one column stand on two lines");
+        await Picture(place, "large-flow-fitted");
+        Whole();
+        while (network.Zoom < 1.5) Ui.Click(network.LargerButton);
+        await Task.Delay(300);
+        Whole();
+        await Picture(place, "large-flow-150");
+        while (network.Zoom > 0.75) Ui.Click(network.SmallerButton);
+        await Task.Delay(300);
+        Whole();
+
+        void Whole()
+        {
+            place.App.Window.UpdateLayout();
+            foreach (var (index, words) in network.Drawing.Headings)
+            {
+                var free = new TextBlock { Text = words.Text, FontSize = words.FontSize, FontFamily = words.FontFamily, FontWeight = words.FontWeight };
+                free.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var area = network.Drawing.Plan.Areas.Single(a => a.Index == index).Box;
+                var where = $"{words.Text} at {network.Zoom:P0}";
+                Assert.IsLessThanOrEqualTo(area.Width + 0.5, free.DesiredSize.Width, where);
+                Assert.IsGreaterThanOrEqualTo(free.DesiredSize.Height - 0.5, words.ActualHeight, where);
+                Assert.IsLessThanOrEqualTo(network.Drawing.Boxes.Min(b => b.Y), words.TranslatePoint(new Point(0, words.ActualHeight), network.Drawing).Y, where + " covers no node");
+                Assert.IsGreaterThan(8.5, words.FontSize * network.Zoom, where + " can be read");
+            }
+        }
+    });
+
+    /// <summary>The panel as narrow as it gets, with 60 nodes and a column that could not be read.</summary>
+    [TestMethod]
+    [DataRow("zh-CN", "没有读到 1 个栏目")]
+    [DataRow("en-US", "1")]
+    public Task NarrowestPanel_ShowsEverythingThatMatters(string language, string missing) => With(async (place, panel) =>
+    {
+        (place.App.Window.Width, place.App.Window.Height) = (1400, 860);
+        place.Service.Answer = r => AssistantRuleTests.IsMap(r) ? AssistantRuleTests.Reply(Stories(30, 30, platforms: 1))
+            : AssistantRuleTests.Asked(r).Instructions.Contains("X · 主号") ? (429, "", null) : AssistantTests.Answer(r);
+        await Summarized(place, panel);
+        Preferences.Of(place.App.Services).SetLanguage(language);
+        try
+        {
+            Open(place);
+            SidePanelTests.Pull(place.App.Window.Trends, -600);
+            place.App.Window.UpdateLayout();
+            Assert.AreEqual(300, panel.ActualWidth, 1);
+            Assert.IsTrue(panel.MissingText.IsVisible && In(panel.MissingText, panel).Bottom <= panel.ActualHeight);
+            StringAssert.Contains(panel.MissingText.Text, missing);
+            panel.NetworkTab.IsChecked = true;
+            var network = panel.Network;
+            foreach (var shape in new[] { NetworkShape.Flow, NetworkShape.Rings, NetworkShape.Groups })
+            {
+                network.Shape = shape;
+                place.App.Window.UpdateLayout();
+                await Settled(network, 60);
+                ReadableNames(network);
+                await Picture(place, $"narrow-{language}-{shape}");
+            }
+            foreach (var button in new[] { network.FlowButton, network.RingsButton, network.GroupsButton })
+            {
+                Assert.IsLessThanOrEqualTo(network.ActualWidth, In(button, network).Right, $"{button.Content}");
+                Assert.IsGreaterThanOrEqualTo(button.DesiredSize.Width - button.Margin.Left - button.Margin.Right - 0.5, button.ActualWidth, $"{button.Content} is cut off");
+            }
+            foreach (var time in new[] { network.FirstTime, network.LastTime })
+            {
+                var free = new TextBlock { Text = time.Text, FontSize = time.FontSize, FontFamily = time.FontFamily };
+                free.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.IsTrue(time.IsVisible && time.Text.Length >= 4);
+                Assert.IsGreaterThanOrEqualTo(free.DesiredSize.Width - 0.5, time.ActualWidth, time.Text);
+                Assert.IsLessThanOrEqualTo(network.ActualWidth, In(time, network).Right, time.Text);
+            }
+        }
+        finally
+        {
+            Preferences.Of(place.App.Services).SetLanguage("zh-CN");
+        }
+    });
+
     // ---- When something is missing or fails ----
 
     [TestMethod]
@@ -311,7 +492,7 @@ public sealed class TrendsTests
         await Summarized(place, panel);
         Open(place);
         StringAssert.Contains(panel.BasisText.Text, "依据 1 个栏目：微博 · 主号。");
-        Assert.EndsWith("没有读到：X · 主号。", panel.BasisText.Text);
+        Assert.AreEqual((true, "没有读到 1 个栏目：X · 主号。"), (panel.MissingText.IsVisible, panel.MissingText.Text));
         Assert.IsTrue(panel.Rows.All(r => r.From == "微博"));
         Assert.DoesNotContain("X · 主号", AssistantRuleTests.Asked(Maps(place).Single()).Text);
     });

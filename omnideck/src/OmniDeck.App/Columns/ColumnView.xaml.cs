@@ -8,6 +8,7 @@ using System.Windows.Shapes;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using OmniDeck.App.Shell;
+using OmniDeck.App.WeChat;
 using OmniDeck.Core.Accounts;
 using OmniDeck.Core.Data;
 
@@ -38,6 +39,7 @@ public partial class ColumnView : UserControl
         ShowSound();
         ShowMaximized();
         AddFavoriteButton();
+        AddWeChatNote();
         Header.MouseLeftButtonDown += (_, e) => _deck.BeginDrag(this, e);
         // The sound button decides for itself, because its meaning depends on whether the column is current.
         PreviewMouseDown += (_, e) =>
@@ -52,7 +54,7 @@ public partial class ColumnView : UserControl
     /// <summary>The page, or null while it is not open.</summary>
     public WebView2? Web { get; private set; }
 
-    public string DisplayTitle => $"{Texts.SiteName(Account.Site)} · {Account.Name}";
+    public string DisplayTitle => ColumnNames.Of(Account, Column.HomeUrl);
 
     /// <summary>The address on screen, or the start address while no page is open.</summary>
     public string CurrentUrl => Web?.CoreWebView2 is { } core && core.Source.StartsWith("http", StringComparison.Ordinal) ? core.Source : Column.HomeUrl;
@@ -222,8 +224,8 @@ public partial class ColumnView : UserControl
         else if (_opening.IsCompleted) _ = OpenAsync();
     }
 
-    /// <summary>The platform's own sign-in page, or null for a custom address.</summary>
-    public string? SignInUrl => Platform.BySite(Account.Site)?.SignInUrl;
+    /// <summary>The platform's own sign-in page. Null for a custom address and where nobody has to sign in.</summary>
+    public string? SignInUrl => Platform.BySite(Account.Site) is { HasSignIn: true } platform ? platform.SignInUrl : null;
 
     /// <summary>Shows the sign-in page in this column. The start address of the column stays the same.</summary>
     public void SignIn()
@@ -316,6 +318,7 @@ public partial class ColumnView : UserControl
         TitleText.Text = DisplayTitle;
         TitleText.ToolTip = DisplayTitle;
         AutomationProperties.SetName(this, DisplayTitle);
+        WriteSteps();
     }
 
     private void ShowHistory()
@@ -437,6 +440,11 @@ public partial class ColumnView : UserControl
         icon.SetResourceReference(ContentPresenter.ContentProperty, key);
         return icon;
     }
+
+    internal void ShowInDeck() => _deck.Show(this);
+
+    /// <summary>For a link the page wants to open in a window. The browser's event has to end before another page is opened.</summary>
+    internal void OpenBeside(Uri link) => Dispatcher.InvokeAsync(() => _deck.OpenLinkAsync(this, link));
 
     // ---- Right-click menu of the page ----
 
