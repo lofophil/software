@@ -1,0 +1,18 @@
+{
+ "note": "自动同步记录，请勿修改",
+ "files": {
+  "workflow/README.md": "5f28d15537dfaa9b2bc1d124844441b45427e45d",
+  "workflow/templates/00_rules.md": "7f9b29709e1fbf4ef51ba1e6b90e17b12d41de62",
+  "workflow/templates/01_plan.md": "c312c4040826059fd555421588305949ed2cbbce",
+  "workflow/templates/02_design.md": "c9dda5a58c3ed577ae1965c2983661905cb3a0df",
+  "workflow/templates/03_cases.md": "81bce7b2a90115bb3bbda13b171d1100833b6485",
+  "workflow/templates/04_develop.md": "cb9be3a0e601a83f61c35902b992a13c4d7b236c",
+  "workflow/templates/05_build.md": "ff80da76905affd54ea5da689b709daa1f9e1560",
+  "workflow/templates/06_test.md": "76aab031452001bea5627d49ac9a937f468e7159",
+  "workflow/templates/07_review.md": "83ae41be23a8a61a5e77c1e358e0cde5245666bf",
+  "workflow/templates/08_docs.md": "2eb5ee543cc93a0d6f6ae22a0e3a07182258d7c0",
+  "workflow/templates/09_release.md": "b72a808d990bc4ebc86d22b26bd22ae77fa2b436",
+  "workflow/templates/README.md": "29cb80245bfee08fff848dd4847c85b46594f475",
+  "README.md": "e0951f3a2bda8910b8005c81f69acde7c67c8d1a"
+ }
+}
