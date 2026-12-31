@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\OmniPilot.Engine\OmniPilot.Engine.csproj" />
+    <ProjectReference Include="..\..\src\OmniPilot.UI\OmniPilot.UI.csproj" />
+    <ProjectReference Include="..\OmniPilot.Mocks\OmniPilot.Mocks.csproj" />
+    <ProjectReference Include="..\OmniPilot.TestWindow\OmniPilot.TestWindow.csproj" />
+  </ItemGroup>
+
+</Project>

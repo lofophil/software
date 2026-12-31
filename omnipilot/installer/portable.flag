@@ -1,0 +1,2 @@
+OmniPilot 便携版的标记：数据保存在旁边的 Data 文件夹。删除后改为保存在当前用户的 AppData 中。
+Marks the portable version: data is kept in the Data folder next to the program.

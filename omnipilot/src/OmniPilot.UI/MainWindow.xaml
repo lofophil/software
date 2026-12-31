@@ -1,0 +1,191 @@
+<ui:ThemedWindow x:Class="OmniPilot.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:OmniPilot.UI"
+        Title="{ui:Text ui.main.title}" Width="1280" Height="800" MinWidth="860" MinHeight="560" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Show"/>
+
+    <DataTemplate DataType="{x:Type ui:StepView}">
+      <Border x:Name="row" CornerRadius="6" Margin="-10,1" Padding="10,7">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
+          <Path Style="{StaticResource Omni.Icon}" Data="{Binding Icon}" ui:Ink.Stroke="{Binding Color}" HorizontalAlignment="Left"/>
+          <TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" Text="{Binding Side}" FontSize="13" Margin="12,0" Foreground="{DynamicResource Omni.TextMuted}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="time" Grid.Column="3" Text="{Binding Time}" FontSize="13" TextAlignment="Right" Foreground="{DynamicResource Omni.TextMuted}" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Active}" Value="True">
+          <Setter TargetName="row" Property="Background" Value="{DynamicResource Omni.ActiveSoft}"/>
+          <Setter TargetName="time" Property="Foreground" Value="{DynamicResource Omni.Active}"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type ui:TaskView}">
+      <Border BorderBrush="{DynamicResource Omni.Border}" BorderThickness="0,0,0,1" Padding="0,16,0,18" Margin="28,0">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" FontSize="12" Foreground="{DynamicResource Omni.TextMuted}" Margin="16,2,0,0"/>
+            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap"/>
+          </DockPanel>
+          <TextBlock x:Name="more" Text="{Binding More}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+          <ItemsControl ItemsSource="{Binding Steps}" Margin="0,8,0,0" Focusable="False"/>
+          <RichTextBox x:Name="answer" Margin="0,8,0,0" ui:Reading.Text="{Binding Answer, Mode=OneWay}"/>
+          <ItemsControl ItemsSource="{Binding Citations}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Margin="0,6,0,0" FontSize="13" TextTrimming="CharacterEllipsis">
+                  <Hyperlink NavigateUri="{Binding Url}" RequestNavigate="OpenLink" Foreground="{DynamicResource Omni.Accent}"><Run Text="{Binding Title, Mode=OneWay}"/></Hyperlink>
+                </TextBlock>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <StackPanel x:Name="question" Margin="0,10,0,0">
+            <TextBlock Text="{Binding Question}" FontWeight="Bold" TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding Options}" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate><Button Content="{Binding Text}" Margin="0,8,10,0" Click="ChooseOption"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <DockPanel x:Name="status" Margin="0,10,0,0">
+            <Path DockPanel.Dock="Left" Style="{StaticResource Omni.Icon}" Data="{Binding StatusIcon}" ui:Ink.Stroke="{Binding StatusColor}" Margin="0,0,6,0" VerticalAlignment="Top"/>
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"/>
+          </DockPanel>
+
+          <StackPanel x:Name="running" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Style="{StaticResource Omni.StopButton}" Content="{ui:Text ui.stop}" MinWidth="84" Click="StopTask"/>
+            <TextBlock Text="{ui:Text ui.main.stop_hint}" FontSize="13" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Omni.TextMuted}"/>
+          </StackPanel>
+
+          <StackPanel x:Name="background" Margin="0,10,0,0">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="{ui:Text ui.stop}" Click="StopTask"/>
+              <TextBlock Text="{Binding BackgroundText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Border Height="8" CornerRadius="4" Margin="0,8,0,8" MaxWidth="480" HorizontalAlignment="Left" Width="480" Background="{DynamicResource Omni.Track}">
+              <Border x:Name="moving" Width="140" CornerRadius="4" HorizontalAlignment="Left" Background="{DynamicResource Omni.Accent}">
+                <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+                <Border.Triggers>
+                  <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="0" To="340" Duration="0:0:1.8" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard>
+                  </EventTrigger>
+                </Border.Triggers>
+              </Border>
+            </Border>
+            <TextBlock Text="{ui:Text ui.main.background_hint}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+          </StackPanel>
+
+          <Button x:Name="continue" Content="{ui:Text ui.continue}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="ContinueTask"/>
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding More}" Value=""><Setter TargetName="more" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Answer}" Value=""><Setter TargetName="answer" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Question}" Value=""><Setter TargetName="question" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Running}" Value="False"><Setter TargetName="running" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Background}" Value="False"><Setter TargetName="background" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Background}" Value="True"><Setter TargetName="status" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding CanContinue}" Value="False"><Setter TargetName="continue" Property="Visibility" Value="Collapsed"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type ui:LimitView}">
+      <StackPanel Margin="0,0,0,14">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding Left}" FontWeight="Bold"/>
+          <TextBlock Text="{Binding Name}"/>
+        </DockPanel>
+        <ProgressBar Value="{Binding Percent, Mode=OneWay}" Margin="0,7" AutomationProperties.Name="{Binding Name}"/>
+        <TextBlock Text="{Binding Reset}" FontSize="12" Foreground="{DynamicResource Omni.TextMuted}"/>
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="216"/><ColumnDefinition/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+
+    <Border Background="{DynamicResource Omni.Panel}" BorderBrush="{DynamicResource Omni.Border}" BorderThickness="0,0,1,0" Padding="10,15">
+      <DockPanel LastChildFill="False" AutomationProperties.Name="{ui:Text ui.main.navigation}">
+        <StackPanel x:Name="NavBottom" DockPanel.Dock="Bottom"/>
+        <ScrollViewer DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="NavTop"/></ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock x:Name="Empty" Text="{ui:Text ui.main.empty}" TextWrapping="Wrap" Margin="28,32" Foreground="{DynamicResource Omni.TextMuted}"/>
+      <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="Tasks" Focusable="False"/></ScrollViewer>
+      <Border Grid.Row="1" Margin="16,8,16,20" CornerRadius="10" BorderThickness="1.4" BorderBrush="{DynamicResource Omni.Accent}" Padding="8">
+        <StackPanel>
+          <TextBox x:Name="Input" Tag="{ui:Text ui.main.hint}" AutomationProperties.Name="{ui:Text ui.main.hint}" BorderThickness="0" FontSize="15" MaxHeight="150" TextWrapping="Wrap"
+                   VerticalScrollBarVisibility="Auto" MinHeight="42" PreviewKeyDown="InputKey"/>
+          <DockPanel Margin="8,4,4,4">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Omni.Primary}" Content="{ui:Text ui.send}" MinWidth="90" VerticalAlignment="Bottom" Click="Send"/>
+            <WrapPanel x:Name="Quick"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Grid.Column="2" Background="{DynamicResource Omni.Panel}" BorderBrush="{DynamicResource Omni.Border}" BorderThickness="1,0,0,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel x:Name="Side" Margin="24,20" TextElement.FontSize="13">
+          <TextBlock Text="{ui:Text ui.permission}" FontSize="14" FontWeight="Bold" Margin="0,0,0,8"/>
+          <Border CornerRadius="7" Background="{DynamicResource Omni.Track}" Height="34">
+            <Grid VerticalAlignment="Center" AutomationProperties.Name="{ui:Text ui.permission}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="7*"/><ColumnDefinition Width="10*"/><ColumnDefinition Width="8*"/></Grid.ColumnDefinitions>
+              <RadioButton GroupName="permission" Style="{StaticResource Omni.Segment}" Content="{ui:Text ui.permission.view_only}" IsChecked="{Binding ViewOnly}"/>
+              <RadioButton Grid.Column="1" GroupName="permission" Style="{StaticResource Omni.Segment}" Content="{ui:Text ui.permission.ask_each}" IsChecked="{Binding AskEach}"/>
+              <RadioButton Grid.Column="2" GroupName="permission" Style="{StaticResource Omni.Segment}" Content="{ui:Text ui.permission.auto}" IsChecked="{Binding Auto}"/>
+            </Grid>
+          </Border>
+
+          <TextBlock Text="{ui:Text ui.source}" FontSize="14" FontWeight="Bold" Margin="0,22,0,8"/>
+          <Border CornerRadius="7" Background="{DynamicResource Omni.Track}" Height="34">
+            <Grid VerticalAlignment="Center" AutomationProperties.Name="{ui:Text ui.source}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="7*"/><ColumnDefinition Width="11*"/><ColumnDefinition Width="8*"/></Grid.ColumnDefinitions>
+              <RadioButton GroupName="source" Style="{StaticResource Omni.Segment}" Content="{ui:Text ui.source.codex}" IsChecked="{Binding Codex}"/>
+              <RadioButton Grid.Column="1" GroupName="source" Style="{StaticResource Omni.Segment}" Content="{ui:Text ui.source.claude}" IsChecked="{Binding ClaudeCode}"/>
+              <RadioButton Grid.Column="2" GroupName="source" Style="{StaticResource Omni.Segment}" Content="{ui:Text ui.source.api}" IsChecked="{Binding ApiOnly}"/>
+            </Grid>
+          </Border>
+
+          <TextBlock Text="{ui:Text ui.quota}" FontSize="14" FontWeight="Bold" Margin="0,22,0,10"/>
+          <TextBlock Text="{Binding Using}" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource Omni.Accent}" Margin="0,0,0,10"/>
+          <TextBlock Text="{Binding Account}" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}" Margin="0,0,0,10" Visibility="{Binding HasAccount, Converter={StaticResource Show}}"/>
+          <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Foreground="{DynamicResource Omni.Warning}" Margin="0,0,0,10">
+            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Problem}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+          </TextBlock>
+          <Button x:Name="Recheck" Content="{ui:Text ui.quota.recheck}" HorizontalAlignment="Left" Margin="0,0,0,12" Visibility="{Binding CanRecheck, Converter={StaticResource Show}}" Click="RecheckSource"/>
+          <TextBlock Text="{Binding Basics}" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}" Margin="0,0,0,10" Visibility="{Binding HasBasics, Converter={StaticResource Show}}"/>
+          <TextBlock Text="{ui:Text ui.quota.unknown}" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}" Margin="0,0,0,10" Visibility="{Binding NoLimits, Converter={StaticResource Show}}"/>
+          <ItemsControl ItemsSource="{Binding Limits}" Focusable="False"/>
+
+          <Border BorderBrush="{DynamicResource Omni.Border}" BorderThickness="0,1,0,1" Padding="0,14,0,10">
+            <StackPanel>
+              <TextBlock Text="{Binding CostTitle}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,10"/>
+              <DockPanel Margin="0,0,0,9"><TextBlock DockPanel.Dock="Right" Text="{Binding CostTask}"/><TextBlock Text="{ui:Text ui.cost.task}" Foreground="{DynamicResource Omni.TextMuted}"/></DockPanel>
+              <DockPanel Margin="0,0,0,9"><TextBlock DockPanel.Dock="Right" Text="{Binding CostDay}"/><TextBlock Text="{ui:Text ui.cost.day}" Foreground="{DynamicResource Omni.TextMuted}"/></DockPanel>
+              <DockPanel Margin="0,0,0,9"><TextBlock DockPanel.Dock="Right" Text="{Binding CostMonth}"/><TextBlock Text="{ui:Text ui.cost.month}" Foreground="{DynamicResource Omni.TextMuted}"/></DockPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="{ui:Text ui.now}" FontSize="14" FontWeight="Bold" Margin="0,16,0,10"/>
+          <DockPanel Margin="0,0,0,10" ui:Ink.Foreground="{Binding SeeingColor}">
+            <Path Style="{StaticResource Omni.Icon}" Data="{Binding Source={x:Static ui:Icons.Eye}}" Margin="0,0,10,0"/>
+            <TextBlock Text="{Binding Seeing}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          </DockPanel>
+          <DockPanel ui:Ink.Foreground="{Binding HearingColor}">
+            <Path Style="{StaticResource Omni.Icon}" Data="{Binding Source={x:Static ui:Icons.Microphone}}" Margin="0,0,10,0"/>
+            <TextBlock Text="{Binding Hearing}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          </DockPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</ui:ThemedWindow>

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>OmniPilot</AssemblyName>
+    <RootNamespace>OmniPilot.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <!-- 只用它的托盘图标 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>1.1.1</Version>
+    <Product>OmniPilot</Product>
+    <Company>OmniPilot</Company>
+    <AssemblyTitle>OmniPilot</AssemblyTitle>
+    <Copyright>MIT License</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\OmniPilot.ico</ApplicationIcon>
+    <StartupObject>OmniPilot.App.Program</StartupObject>
+    <SatelliteResourceLanguages>en;zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- 发布：dotnet publish src/OmniPilot.App -c Release -r win-x64 -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
+    <!-- 不带其他项目的 pdb 和组件的 xml 说明 -->
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="Assets\OmniPilot.ico" />
+    <!-- 由 installer/make_notices.py 从 NuGet 包生成，不放进源代码 -->
+    <Content Include="obj\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('obj\THIRD-PARTY-NOTICES.txt')" />
+    <Content Include="..\..\installer\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\OmniPilot.Assist\OmniPilot.Assist.csproj" />
+    <ProjectReference Include="..\OmniPilot.Plugins\OmniPilot.Plugins.csproj" />
+    <InternalsVisibleTo Include="OmniPilot.App.Tests" />
+  </ItemGroup>
+
+  <!-- 发布的程序必须带第三方许可全文 -->
+  <Target Name="RequireNotices" BeforeTargets="ComputeResolvedFilesToPublishList" Condition="!Exists('obj\THIRD-PARTY-NOTICES.txt')">
+    <Error Text="没有第三方许可全文，请先运行 python installer/make_notices.py，见 README.md" />
+  </Target>
+
+</Project>

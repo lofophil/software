@@ -1,0 +1,104 @@
+<ui:ThemedWindow x:Class="OmniPilot.Assist.Voice.VoiceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:OmniPilot.UI;assembly=OmniPilot.UI"
+        xmlns:v="clr-namespace:OmniPilot.Assist.Voice"
+        Title="{ui:Text assist.voice}" Width="600" Height="680" MinWidth="460" MinHeight="480" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type v:LineView}">
+      <StackPanel Margin="0,0,0,16">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" FontSize="12" Margin="12,0,0,0" Foreground="{DynamicResource Omni.TextMuted}"/>
+          <TextBlock Text="{Binding Who}" FontSize="12" ui:Ink.Foreground="{Binding Color}"/>
+        </DockPanel>
+        <TextBox Style="{StaticResource Omni.Reading}" Text="{Binding Text, Mode=OneWay}" Margin="0,5,0,0"/>
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" x:Name="StatusBar" Padding="20,11" MinHeight="46">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" x:Name="From" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Omni.TextMuted}"/>
+        <Path Style="{StaticResource Omni.Icon}" Data="{Binding Source={x:Static ui:Icons.Microphone}}" Margin="0,0,9,0"/>
+        <TextBlock x:Name="Status" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <ProgressBar x:Name="Level" Width="56" Height="6" Margin="14,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" AutomationProperties.Name="{ui:Text assist.voice.level}"/>
+      </DockPanel>
+    </Border>
+
+    <Grid>
+      <DockPanel x:Name="Conversation">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Omni.Border}" BorderThickness="0,1,0,0" Padding="20,14,20,16">
+          <StackPanel>
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="MuteButton" Margin="0,0,10,0" Click="ToggleMute"/>
+                <Button x:Name="Start" Style="{StaticResource Omni.Primary}" Content="{ui:Text assist.voice.start}" Click="StartTalk"/>
+                <Button x:Name="End" Style="{StaticResource Omni.StopButton}" Content="{ui:Text assist.voice.end}" Click="EndTalk"/>
+              </StackPanel>
+              <Border CornerRadius="7" Background="{DynamicResource Omni.Track}" Height="34" Width="220" HorizontalAlignment="Left">
+                <UniformGrid Columns="2" VerticalAlignment="Center" AutomationProperties.Name="{ui:Text assist.voice.mode}">
+                  <RadioButton x:Name="HoldMode" GroupName="voice" Style="{StaticResource Omni.Segment}" Content="{ui:Text assist.voice.hold}" Checked="ChooseMode"/>
+                  <RadioButton x:Name="TalkMode" GroupName="voice" Style="{StaticResource Omni.Segment}" Content="{ui:Text assist.voice}" Checked="ChooseMode"/>
+                </UniformGrid>
+              </Border>
+            </DockPanel>
+            <Button x:Name="HoldButton" Style="{StaticResource Omni.Primary}" MinHeight="44" Margin="0,12,0,0" PreviewMouseLeftButtonDown="HoldDown" PreviewMouseLeftButtonUp="HoldUp" LostMouseCapture="HoldLost"
+                    PreviewKeyDown="HoldKeyDown" PreviewKeyUp="HoldKeyUp"/>
+            <TextBlock x:Name="Idle" FontSize="12" Margin="0,11,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="BasicNote" DockPanel.Dock="Top" BorderBrush="{DynamicResource Omni.Border}" BorderThickness="0,0,0,1" Padding="20,13">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
+              <Button x:Name="BasicRetry" Content="{ui:Text assist.voice.retry}" Click="Retry"/>
+              <Button x:Name="BasicChoose" Content="{ui:Text assist.voice.local.other}" Margin="0,8,0,0" Click="ShowChoices"/>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{ui:Text assist.voice.local.ready}" FontWeight="Bold" TextWrapping="Wrap"/>
+              <TextBlock x:Name="BasicText" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="21"/>
+              <TextBlock x:Name="BasicReason" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Grid>
+          <TextBlock x:Name="Empty" Text="{ui:Text assist.voice.empty}" Margin="20,22" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+          <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="List" Margin="20,18,20,4" Focusable="False"/></ScrollViewer>
+        </Grid>
+      </DockPanel>
+
+      <ScrollViewer x:Name="Trouble" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="28,26">
+          <TextBlock x:Name="TroubleTitle" FontSize="18" FontWeight="Bold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Reason" Margin="0,12,0,0" TextWrapping="Wrap" LineHeight="23"/>
+          <TextBlock x:Name="Download" Margin="0,10,0,0"><Hyperlink x:Name="DownloadLink" Click="OpenDownload" Foreground="{DynamicResource Omni.Accent}"><Run Text="{Binding [assist.voice.download], Source={x:Static ui:Texts.Current}, Mode=OneWay}"/></Hyperlink></TextBlock>
+          <TextBlock x:Name="TextWorks" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+          <StackPanel x:Name="Choices" Margin="0,22,0,0">
+            <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Omni.Border}" Padding="18,15" Margin="0,0,0,12">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Omni.Primary}" Content="{ui:Text assist.voice.choose_text}" MinWidth="112" Margin="16,0,0,0" VerticalAlignment="Center" Click="ChooseText"/>
+                <StackPanel>
+                  <TextBlock Text="{ui:Text assist.voice.choose_text}" FontWeight="Bold"/>
+                  <TextBlock x:Name="TextNote" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Omni.Border}" Padding="18,15">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" x:Name="ApiButton" Content="{ui:Text assist.voice.use_api}" MinWidth="112" Margin="16,0,0,0" VerticalAlignment="Center" Click="ChooseApi"/>
+                <StackPanel>
+                  <TextBlock Text="{ui:Text assist.voice.choose_api}" FontWeight="Bold"/>
+                  <TextBlock x:Name="ApiNote" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <TextBlock Text="{ui:Text assist.voice.no_api_before}" FontSize="13" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Omni.TextMuted}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+            <Button Content="{ui:Text assist.voice.retry}" Click="Retry"/>
+            <Button x:Name="Back" Content="{ui:Text assist.voice.local.keep}" Margin="10,0,0,0" Click="KeepBasic"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</ui:ThemedWindow>

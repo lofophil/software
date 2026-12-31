@@ -1,0 +1,162 @@
+namespace OmniPilot.App;
+
+/// <summary>启动程序和设置窗口的中英文文字。</summary>
+internal static class AppText
+{
+    private static readonly (string Key, string Zh, string En)[] All =
+    [
+        ("app.settings", "设置", "Settings"), ("app.change", "更改", "Change"), ("app.delete", "删除", "Delete"), ("app.save", "保存", "Save"), ("app.close", "关闭", "Close"),
+        ("app.edit", "修改", "Edit"), ("app.browse", "选择文件", "Choose file"), ("app.browse_folder", "选择文件夹", "Choose folder"), ("app.choose", "选择", "Choose"),
+
+        ("app.tray", "OmniPilot 菜单", "OmniPilot menu"), ("app.tray.main", "打开主界面", "Open main window"), ("app.tray.bar", "打开输入条", "Open command bar"),
+        ("app.tray.stop", "停止所有任务", "Stop all tasks"), ("app.tray.exit", "退出 OmniPilot", "Exit OmniPilot"),
+        ("app.welcome.title", "OmniPilot 已启动", "OmniPilot is running"),
+        ("app.welcome.text", "按 {0} 打开输入条。连按两次 Esc 停止操作。", "Press {0} to open the command bar. Press Esc twice to stop."),
+        ("app.welcome.text_taken", "打开输入条的快捷键 {0} 已被其他软件占用，请换一个。现在可以右键点托盘图标，选“打开输入条”。连按两次 Esc 停止操作。",
+            "The command bar shortcut {0} is used by another app. Please choose a different one. For now, right-click the tray icon and choose Open command bar. Press Esc twice to stop."),
+        ("app.welcome.hotkey", "更换快捷键", "Change shortcut"),
+        ("app.welcome.voice", "语音监听已打开：平时只在本机判断有没有人说话，听到说话后才连接语音服务并上传声音，不是电脑指令就不操作。可以在设置中关闭。",
+            "Voice listening is on. Normally your PC only checks locally whether someone is speaking. Audio is sent to the voice service only after speech is heard, and nothing is done unless it is a computer command. You can turn this off in Settings."),
+        ("app.welcome.voice_local", "语音监听已打开，由这台电脑识别，声音不会离开电脑。没有可用的模型时只能做基本操作，例如“打开记事本”“音量调低”。可以在设置中关闭。",
+            "Voice listening is on. Speech is recognized on this PC and audio never leaves it. Without a model, only basic actions work, such as “open Notepad” or “volume down”. You can turn this off in Settings."),
+        ("app.welcome.voice_none", "语音现在不能用：Codex 不能使用，这台电脑也没有安装 Windows 语音识别。可以在 Windows 设置的“时间和语言 > 语言”中下载中文的“语音”，或先登录 Codex。文字要求照常使用。",
+            "Voice can't be used now: Codex isn't available and Windows speech recognition isn't installed. Download Speech for your language in Windows Settings under Time & language > Language, or sign in to Codex. Typing works as usual."),
+        ("app.welcome.floater", "桌面上的浮标：点一下展开，里面可以开始或结束对话；按住说话；右键打开主界面和设置；可以拖到别处。", "The small voice button on your desktop: click to expand it, then start or end a conversation there. Hold to talk, right-click for the main window and Settings. Drag it anywhere."),
+        ("app.welcome.no_mic", "没有找到麦克风，所以没有打开语音监听。文字要求照常使用。", "No microphone was found, so voice listening is not on. Typing works as usual."),
+        ("app.welcome.voice_off", "语音监听没有打开。可以在设置中打开。", "Voice listening is not on. You can turn it on in Settings."),
+        ("app.welcome.settings", "语音设置", "Voice settings"),
+        ("app.crash.title", "刚才出错了", "Something went wrong"), ("app.crash.text", "屏幕操作已停止，软件可以继续使用。错误已写入本机日志。", "Screen actions were stopped. You can keep using the app. The error was written to the local log."),
+
+        // 常规
+        ("app.general", "常规", "General"), ("app.hotkey", "快捷键", "Shortcuts"), ("app.hotkey.bar", "打开输入条", "Open command bar"), ("app.hotkey.talk", "按住说话", "Hold to talk"),
+        ("app.hotkey.translate", "翻译选中文字", "Translate selection"), ("app.hotkey.press", "请按新的快捷键…", "Press the new shortcut…"), ("app.hotkey.none", "不使用", "Not used"), ("app.hotkey.clear", "不使用", "Turn off"),
+        ("app.hotkey.note", "点“更改”后按下新的组合，按 Esc 取消。停止操作固定为连按两次 Esc。", "Choose Change, then press the new combination. Esc cancels. Stopping is always Esc twice."),
+        ("app.hotkey.missed", "这个组合可能已被其他软件占用，请换一个。", "Another program may be using that combination. Please choose a different one."),
+        ("app.hotkey.bad", "要包含 Ctrl、Alt 或 Win，再加一个其他键。", "Use Ctrl, Alt or Win together with another key."),
+        ("app.hotkey.own", "{0} 已经用于上面的另一个功能。", "{0} is already used for another function here."), ("app.hotkey.taken", "{0} 已被其他软件占用，请换一个。", "{0} is used by another program. Please choose a different one."),
+        ("app.look", "外观和语言", "Appearance and language"), ("app.language", "语言", "Language"), ("app.language.zh", "中文", "中文"), ("app.language.en", "English", "English"),
+        ("app.theme", "颜色", "Colors"), ("app.theme.system", "跟随系统", "System"), ("app.theme.light", "浅色", "Light"), ("app.theme.dark", "深色", "Dark"),
+        ("app.start", "启动和关闭", "Starting and closing"), ("app.autostart", "登录 Windows 后自动启动", "Start when I sign in to Windows"),
+        ("app.autostart.blocked", "自动启动已在 Windows 任务管理器的“启动应用”中被关闭，需要在那里打开。", "Automatic start is turned off under Startup apps in Windows Task Manager. Turn it on there."),
+        ("app.tray_stay", "关闭主窗口后留在托盘", "Stay in the tray after closing the main window"),
+        ("app.tray_note", "留在托盘时不看屏幕，待命不用额度。语音监听打开时会继续听，可以在“语音”中关闭。", "In the tray the app does not look at the screen, and waiting uses no quota. If voice listening is on it keeps listening; turn it off under Voice."),
+
+        // 额度和费用
+        ("app.quota", "额度和费用", "Limits and costs"), ("app.quota.first", "优先使用", "Use first"), ("app.quota.codex", "Codex 订阅", "Codex subscription"), ("app.quota.claude", "Claude Code 订阅", "Claude Code subscription"),
+        ("app.quota.no_key", "现在没有可用的来源：需要填写 API 密钥。", "No source is available now: an API key is needed."), ("app.quota.wait", "正在等待额度重置。", "Waiting for the limit to reset."),
+        ("app.quota.one_is_enough", "只需要其中一种。没有安装或登录的来源不影响其他来源，可以随时更换。", "You only need one of these. A source that is not installed or signed in does not affect the others, and you can change this at any time."),
+        ("app.quota.account_note", "使用 Codex 和 Claude Code 中现在登录的账号。要换账号，先在它们自己的软件中登录，再点“重新检查”。", "The account signed in to Codex or Claude Code is used. To change it, sign in there first, then choose Check again."),
+        ("app.quota.checking", "正在检查…", "Checking…"), ("app.quota.unchecked", "还没有检查。", "Not checked yet."), ("app.quota.ready", "已登录，检查通过。套餐：{0}，读到 {1} 个模型。", "Signed in and working. Plan: {0}. {1} models found."),
+        ("app.quota.reserve", "给其他软件保留", "Keep for other apps"), ("app.quota.percent", "%", "%"),
+        ("app.quota.reserve_note", "剩余额度不高于这个比例时，按“额度用完”处理。0 表示不保留。", "When this much or less is left, the limit is treated as used up. 0 keeps nothing."),
+        ("app.api", "API（按用量收费）", "API (pay per use)"), ("app.api.backup", "订阅额度用完后改用 API", "Use the API when the subscription limit is used up"), ("app.api.use", "使用哪一家", "Provider"),
+        ("app.api.openai", "OpenAI", "OpenAI"), ("app.api.claude", "Claude", "Claude"), ("app.api.qwen", "千问", "Qwen"), ("app.api.deepseek", "DeepSeek", "DeepSeek"),
+        ("app.api.keys", "API 密钥", "API keys"), ("app.api.keys_note", "密钥保存在 Windows 凭据管理器中，不写入日志和文件，只发给这一家的官方接口。", "Keys are stored in Windows Credential Manager. They are never written to logs or files and are sent only to that provider's official API."),
+        ("app.key.saved", "已保存，不显示内容", "Saved, not shown"), ("app.key.none", "没有填写", "Not set"), ("app.key.replace", "更换", "Replace"), ("app.key.fill", "填写", "Enter"),
+        ("app.key.title", "填写 API 密钥", "Enter API key"), ("app.key.bad", "密钥格式不对。请检查有没有多余的空格或中文字符。", "The key does not look right. Check for spaces or unusual characters."),
+        ("app.key.failed", "Windows 凭据管理器没有保存成功，请再试一次。", "Windows Credential Manager could not save it. Please try again."),
+        ("app.key.delete_ask", "删除 {0} 的 API 密钥？", "Delete the {0} API key?"), ("app.key.delete_text", "删除后不能再使用这一家的 API，除非重新填写。", "This provider's API cannot be used until you enter a key again."),
+        ("app.qwen.region", "千问地区", "Qwen region"), ("app.qwen.beijing", "北京", "Beijing"), ("app.qwen.singapore", "新加坡", "Singapore"), ("app.qwen.workspace", "业务空间编号（可不填）", "Workspace ID (optional)"),
+        ("app.limit", "费用上限", "Cost limits"), ("app.limit.task", "每次任务 $", "Per task $"), ("app.limit.day", "每天 $", "Per day $"), ("app.limit.month", "每月 $", "Per month $"),
+        ("app.limit.note", "各家 API 合计，到上限就停。0 表示没有上限。费用按价格表估算，以各家账单为准。", "All APIs together; work stops at the limit. 0 means no limit. Costs are estimated from the price table; the provider's bill is final."),
+        ("app.spent", "已用费用", "Spent"), ("app.spent.day", "今天", "Today"), ("app.spent.month", "本月", "This month"), ("app.spent.limit", "，上限 {0}", ", limit {0}"), ("app.spent.no_limit", "，没有上限", ", no limit"),
+        ("app.switch", "来源切换", "Switching sources"), ("app.switch.1", "只有订阅返回“额度用完”或到了保留比例，才改用 API，切换时会通知你。", "The API is used only when the subscription reports its limit is used up, or the kept share is reached. You are told when this happens."),
+        ("app.switch.2", "断网、登录失效、限流或程序错误时不切换，会说明原因。", "It does not switch for lost connections, expired sign-in, rate limits or program errors; the reason is shown."),
+        ("app.switch.3", "额度重置后自动改回订阅。不会自动购买额度。", "It returns to the subscription after the limit resets. It never buys more usage."),
+
+        // 价格表
+        ("app.prices", "价格表", "Price table"), ("app.price.note", "每 100 万 token 的美元价格，{0} 按各家官方价格页核对。长输入可能更贵，软件会按较高的价格计算。", "US dollars per 1 million tokens, checked against official price pages on {0}. Long inputs can cost more; the app counts the higher price."),
+        ("app.price.provider", "来源", "Provider"), ("app.price.model", "模型", "Model"), ("app.price.in", "输入", "Input"), ("app.price.cached", "缓存输入", "Cached"), ("app.price.out", "输出", "Output"), ("app.price.own", "（自己填写）", "(entered by you)"),
+        ("app.price.add", "添加或修改价格", "Add or change a price"), ("app.price.vision", "能看图片", "Can read images"), ("app.price.save", "保存价格", "Save price"),
+        ("app.price.bad", "请填写模型名称、输入价和大于 0 的输出价。", "Enter the model name, the input price and an output price above 0."),
+
+        // 模型
+        ("app.model", "模型", "Models"), ("app.model.sub", "订阅的模型", "Subscription models"), ("app.model.tiers", "快速模型用于电脑操作、翻译和简单问题；高级模型用于解题、方案和复杂问题，在后台进行。", "The fast model handles computer actions, translation and simple questions. The advanced model handles problem solving, plans and complex questions in the background."),
+        ("app.model.fast", "快速模型", "Fast model"), ("app.model.strong", "高级模型", "Advanced model"), ("app.model.effort", "思考强度", "Thinking effort"), ("app.effort.low", "低", "Low"), ("app.effort.medium", "中", "Medium"), ("app.effort.high", "高", "High"),
+        ("app.model.default", "自动选择", "Automatic"), ("app.model.unread", "还没有读到全部模型。在“额度和费用”中点“重新检查”后，可以在这里选择。", "Not all models have been read. Choose Check again under Limits and costs, then pick models here."),
+        ("app.model.fast_mode", "Codex 快速模式", "Codex fast mode"), ("app.model.fast_note", "回答更快，但额度消耗也更快。模型不支持时不起作用。", "Answers come faster but use the limit faster. Has no effect if the model does not support it."),
+        ("app.model.api", "API 的模型", "API models"), ("app.model.api_note", "空白时使用灰色显示的模型。没有价格的模型不能使用，因为无法计算费用上限。", "Leave blank to use the model shown in gray. Models without a price cannot be used, because cost limits could not be applied."),
+        ("app.model.no_price", "没有价格，不能使用：{0}。请在价格表中填写。", "No price, so these cannot be used: {0}. Enter them in the price table."),
+        ("app.model.path", "程序位置", "Program locations"), ("app.model.path_note", "空白时自动查找。找不到时，选择安装它的文件夹或程序文件，也可以粘贴路径。Codex 是从微软商店安装的时，会把它的程序复制到 OmniPilot 的数据文件夹再使用，商店更新后自动换成新的。只启动自己使用的进程，不影响其他正在运行的 Codex 和 Claude Code。",
+            "Leave blank to find them automatically. If one is not found, choose the folder it is installed in or its program file, or paste the path. If Codex came from the Microsoft Store, its program is copied to the OmniPilot data folder before use and replaced after a Store update. OmniPilot starts its own processes and does not affect other running Codex or Claude Code."),
+        ("app.model.path_searching", "正在这个位置中查找…", "Searching this place…"),
+        ("app.model.path_wrong", "没有保存：在 {0} 中没有找到可以使用的 {1} 程序。请选择安装它的文件夹，或清空后自动查找。", "Not saved: {0} has no usable {1} program. Choose the folder it is installed in, or clear the box to search automatically."),
+        ("app.model.program_unneeded", "没有找到 {0}。只使用其他来源时不需要它。", "{0} was not found. You do not need it if you only use another source."), ("app.model.program", "正在使用：{0}", "In use: {0}"),
+        ("app.model.program_bad", "找到了但不能使用：{0}。原因见“额度和费用”。", "Found but cannot be used: {0}. See Limits and costs for the reason."), ("app.model.program_none", "没有找到程序。", "The program was not found."),
+        ("app.model.program_checking", "正在检查使用哪一份程序…", "Checking which program is used…"),
+        ("app.model.program_unread", "还没有检查。在“额度和费用”中点“重新检查”后显示正在使用的程序。", "Not checked yet. Choose Check again under Limits and costs to see which program is used."),
+        ("app.model.auto", "自动查找", "Find automatically"),
+
+        // 语音
+        ("app.voice", "语音", "Voice"), ("app.voice.listen", "监听", "Listening"), ("app.voice.listen_on", "随软件启动监听", "Listen while the app is running"),
+        ("app.voice.listen_note", "没有人说话时，声音只在本机判断，不上传，也不用额度。听到说话后才连接，30 秒没有声音就断开。", "While nobody speaks, audio is only checked on this PC: nothing is sent and no quota is used. It connects after speech is heard and disconnects after 30 seconds of silence."),
+        ("app.voice.command_note", "说的是电脑指令才执行；聊天、念文章等不操作，也不出声。锁定屏幕时停止监听。", "Only computer commands are carried out. Chatting or reading aloud does nothing and gets no reply. Listening stops while the screen is locked."),
+        ("app.voice.names", "名字", "Name"), ("app.voice.names_field", "可以叫它的名字", "Names you can call it"),
+        ("app.voice.names_note", "可以写几个，用顿号或逗号隔开，每个至少两个字。名字和命令可以连着说，例如“小言，打开记事本”。名字由这台电脑识别，不用额度。", "Separate several names with commas; each needs at least two characters. Say the name and the command together, for example “Kevin, open Notepad”. This PC recognizes the name, so no quota is used."),
+        ("app.voice.name_only", "只有叫名字才响应", "Respond only to its name"),
+        ("app.voice.name_only_note", "打开后，没有叫名字的话不执行，也不上传。叫过名字可以连续说，安静 30 秒后重新等你叫。确认时直接回答，不用叫名字。", "When on, nothing is done or sent until you say the name. You can then keep talking; after 30 seconds of silence it waits for the name again. Confirmations can be answered without the name."),
+        ("app.voice.latin", "这台电脑没有安装英文的 Windows 语音识别。", "Windows speech recognition for English isn't installed on this PC. "), ("app.voice.latin_can", "这些英文名字要按中文读法叫：{0}。", "These names are recognized only when said the Chinese way: {0}. "), ("app.voice.latin_not", "这些名字听不出来：{0}。", "These names can't be recognized: {0}. "),
+        ("app.voice.latin_how", "要按英文读法叫，可以在 Windows 设置的“时间和语言 > 语言”中添加英语，再下载“语音”。", "To fix this, add English in Windows Settings > Time & language > Language, then download Speech."),
+        ("app.voice.name_blocked", "已经打开“只有叫名字才响应”，但这台电脑没有安装 Windows 语音识别，听不到名字，所以没有监听，也没有上传声音。可以关闭这个开关，或在 Windows 设置的“时间和语言 > 语言”中下载中文的“语音”。按住说话照常可用。", "“Respond only to its name” is on, but Windows speech recognition isn't installed, so the name can't be heard. It isn't listening and nothing is sent. Turn the switch off, or download Speech in Windows Settings > Time & language > Language. Hold to talk still works."),
+        ("app.voice.state.standby_named", "等你叫名字，由这台电脑听，没有上传声音", "Waiting for its name on this PC, no audio is sent"),
+        ("app.voice.answers", "用语音回答", "Spoken answers"), ("app.voice.answers_on", "把回答读出来", "Read answers aloud"),
+        ("app.voice.answers_note", "提问、查询、总结和翻译的结果，软件要问你的话，以及没有完成的原因会读出来；“打开记事本”这类操作不读。不在对话中时用 Windows 自带的朗读，不用额度，也不产生费用。",
+            "Results of questions, lookups, summaries and translations, questions for you, and reasons something didn't finish are read aloud. Simple actions such as “open Notepad” are not. Outside a conversation the built-in Windows voice is used, which costs nothing."),
+        ("app.voice.source", "语音使用", "Voice service"), ("app.voice.codex", "Codex 订阅", "Codex subscription"), ("app.voice.codex_note", "使用订阅额度。不能使用时改由这台电脑识别，不会自动产生费用。", "Uses your subscription. If it is unavailable, speech is recognized on this PC instead; it never starts charging by itself."),
+        ("app.voice.api", "OpenAI API", "OpenAI API"), ("app.voice.api_note", "按连接时间收费，约每分钟 $0.05，计入费用上限。需要 OpenAI 密钥。监听时每次听到说话都会产生费用。", "Charged by connection time, about $0.05 per minute, within your cost limits. Needs an OpenAI key. While listening, every time speech is heard costs money."),
+        ("app.voice.text", "只用文字", "Text only"), ("app.voice.text_note", "关闭麦克风。", "Turns the microphone off."), ("app.voice.source_note", "Claude、千问和 DeepSeek 不用于语音。", "Claude, Qwen and DeepSeek are not used for voice."),
+        ("app.voice.local_note", "上面选的语音服务不能用时，例如没有安装或登录 Codex，自动改由 Windows 在这台电脑上识别。声音不离开电脑，也不产生费用。只是断网或超时的，过一段时间或下次打开对话时会再连接一次。没有可用的模型时，可以打开软件、管理窗口、调整音量、滚动、复制粘贴、搜索、关机和重启。",
+            "If the voice service above can't be used, for example because Codex is not installed or signed in, Windows recognizes speech on this PC instead. Audio stays here and nothing is charged. After a network problem or timeout it tries the service again later, or when you next open a conversation. Without a model you can open apps, arrange windows, change the volume, scroll, copy and paste, search, shut down and restart."),
+        ("app.voice.state", "现在的状态", "Current state"), ("app.voice.open", "打开对话窗口", "Open conversation"), ("app.voice.retry", "再试一次", "Try again"),
+        ("app.voice.state.off", "麦克风关闭", "Microphone off"), ("app.voice.state.standby", "正在监听，没有上传声音", "Listening, no audio is sent"), ("app.voice.state.standby_local", "正在监听，由这台电脑识别，没有上传声音", "Listening on this PC, no audio is sent"), ("app.voice.state.live_local", "正在对话，由这台电脑识别，没有上传声音", "In conversation on this PC, no audio is sent"), ("app.voice.state.connecting", "正在连接", "Connecting"), ("app.voice.state.live", "正在对话", "In conversation"), ("app.voice.state.blocked", "不能使用", "Unavailable"),
+
+        // 权限和软件名单
+        ("app.screen", "屏幕权限", "Screen access"), ("app.screen.on", "允许使用屏幕", "Allow screen use"),
+        ("app.screen.note", "打开后，看屏幕和普通操作不再逐步确认；删除、发送、关机等仍要确认，付款和密码仍由你自己做。关闭后不截图，也不读取窗口里的内容。这里只改 OmniPilot 自己的设置，不改 Windows 的设置。", "When on, looking at the screen and ordinary actions no longer ask each time. Delete, send, shut down and similar still ask; payments and passwords are still yours to do. When off, no screenshots are taken and windows are not read. This changes only OmniPilot, not Windows."),
+        ("app.screen.allowed", "现在：已允许", "Now: allowed"), ("app.screen.off", "现在：已关闭。打开软件、音量等不用看屏幕的操作仍然可用。", "Now: off. Opening apps, volume and other actions that don't need the screen still work."), ("app.screen.not_asked", "现在：还没有问过。第一次用到屏幕时会问你一次。", "Now: not asked yet. You'll be asked once, the first time the screen is needed."),
+        ("app.permission", "权限和软件名单", "Permission and apps"), ("app.permission.view_only", "可以看屏幕、回答和指导，不动鼠标键盘", "Can look at the screen, answer and guide, but never uses mouse or keyboard"),
+        ("app.permission.ask_each", "模型要做的操作先问你；你直接说出的固定操作马上执行", "Asks before each action the model decides; fixed commands you say are done at once"), ("app.permission.auto", "普通操作不问，下面的操作仍然要问", "Normal actions run without asking; the ones below still ask"),
+        ("app.permission.always", "始终先问你", "Always ask you"), ("app.permission.always_list", "发送、发布、提交、删除、安装或运行下载的程序、修改设置、输入个人信息、关机、重启", "Send, publish, submit, delete, install or run downloads, change settings, enter personal data, shut down, restart"),
+        ("app.permission.self", "由你自己做", "You do yourself"), ("app.permission.self_list", "付款、转账、交易、输入密码和验证码", "Payments, transfers, trades, entering passwords and codes"), ("app.permission.fixed", "这两项不能关闭。需要确认的操作可以点按钮，也可以说“确认”。", "These two cannot be turned off. To confirm, click the button or say “confirm”."),
+        ("app.rules", "软件名单", "App list"), ("app.rules.note", "禁止的窗口不操作，截图时遮住。", "Blocked windows are never operated and are covered in screenshots."), ("app.rules.other", "名单之外的软件按上面的权限处理。", "Apps not listed follow the permission above."),
+        ("app.rule.pick", "选择窗口", "Pick a window"), ("app.rule.add", "添加软件", "Add app"), ("app.rule.edit", "修改规则", "Edit rule"), ("app.rule.kind", "识别方式", "Match by"), ("app.rule.pattern", "名称", "Name"), ("app.rule.rule", "规则", "Rule"),
+        ("app.rule.process", "程序名", "Program name"), ("app.rule.title", "窗口标题", "Window title"), ("app.rule.url", "网址", "Web address"), ("app.rule.deny", "禁止", "Block"), ("app.rule.allow", "允许", "Allow"),
+        ("app.rule.hint_process", "例如 notepad。可以用 * 代表任意文字。", "For example notepad. * stands for any text."), ("app.rule.hint_title", "标题中包含这些文字的窗口。", "Windows whose title contains this text."), ("app.rule.hint_url", "例如 example.com，也包括它的子网站。", "For example example.com, including its subdomains."),
+        ("app.rule.allow_note", "“允许”只用来排除误判，操作仍按权限确认。", "Allow only corrects wrong matches; actions still follow the permission."), ("app.rule.bad", "名称太宽，会影响其他软件。请写得具体一些。", "This matches too much. Please be more specific."),
+        ("app.rule.delete_ask", "删除“{0}”？", "Delete “{0}”?"), ("app.rule.delete_text", "删除后，软件可以看到和操作符合这条规则的窗口。", "After this, the app can see and operate windows that matched this rule."),
+        ("app.rule.count", "{0}（{1} 条）", "{0} ({1})"), ("app.rule.group.wechat", "微信", "WeChat"), ("app.rule.group.password", "密码管理器", "Password managers"), ("app.rule.group.bank", "银行和支付软件、网页", "Banking and payment apps and sites"),
+        ("app.rule.own", "OmniPilot 设置和确认窗口", "OmniPilot settings and confirmation windows"), ("app.rule.own_kind", "本程序", "This app"), ("app.rule.fixed", "固定，不能修改", "Fixed"), ("app.rule.notepad", "记事本", "Notepad"), ("app.rule.calc", "计算器", "Calculator"),
+
+        // 游戏
+        ("app.game", "游戏", "Games"), ("app.game.can", "辅助打游戏", "Help with games"),
+        ("app.game.can_1", "看画面并指导：任何游戏都可以问“现在该怎么做”，或让它在屏幕上标出位置。", "Watch and guide: in any game, ask what to do next or have places marked on the screen."),
+        ("app.game.can_2", "代替按键：剧情、情景类和单机键盘游戏，可以按住方向键、字母、数字、空格、Shift 和 Tab。", "Press keys for you: in story games and single-player keyboard games it can hold arrows, letters, digits, Space, Shift and Tab."),
+        ("app.game.can_3", "连按两次 Esc 或移动鼠标，马上松开按键并停止。", "Press Esc twice or move the mouse to release the keys and stop at once."),
+        ("app.game.limits", "模型看一次画面、做一次决定需要几秒，不能代替你完成赛车等需要立即反应的操作。原神等有反作弊或禁止代操作的网络游戏只提供指导，不发送按键，避免账号被处罚。",
+            "The model needs a few seconds to look and decide, so it cannot drive in racing games or react instantly. For online games with anti-cheat or rules against automation, such as Genshin Impact, it only guides and never sends keys, to keep your account safe."),
+        ("app.game.allowed", "允许按键的游戏", "Games allowed to receive keys"), ("app.game.allowed_note", "第一次为某个游戏按键前会问你，同意后记在这里。浏览器中的游戏每次都会问，不记在这里。", "You are asked before keys are sent to a game for the first time. Games you approve are listed here. Browser games ask every time and are not listed."), ("app.game.none", "还没有。", "None yet."), ("app.game.forget", "取消允许", "Remove"),
+        ("app.game.ask", "在游戏中按键？", "Press keys in the game?"), ("app.game.window", "游戏", "Game"), ("app.game.keys", "按键", "Keys"), ("app.game.wait", "等待", "wait"), ("app.game.first", "第一次使用", "First use"),
+        ("app.game.page", "网址", "Address"), ("app.game.page_unknown", "读不到，请自己确认是哪个网页", "Not readable. Check which page is open"),
+        ("app.game.browser", "浏览器", "Browser"), ("app.game.browser_text", "每次都会问你。请确认现在打开的是游戏网页，并且规则允许代操作。", "You are asked every time. Make sure the open page is the game and its rules allow automation."),
+        ("app.game.first_text","同意后，这个程序会记入“允许按键的游戏”。请先确认游戏规则允许代操作。", "If you agree, this program is added to the allowed games. Make sure the game's rules allow automation."),
+
+        // 隐私
+        ("app.privacy", "隐私", "Privacy"), ("app.privacy.data", "保存和发送的内容", "What is stored and sent"),
+        ("app.privacy.1", "截图只在内存中使用，不保存到磁盘。只有任务需要时才截图，并发给你选择的模型来源。", "Screenshots stay in memory and are not saved to disk. They are taken only when a task needs them and sent to the model source you chose."),
+        ("app.privacy.2", "声音不保存。听到说话并连接后，才发给你选择的语音服务；由这台电脑识别时，声音不离开电脑。", "Audio is not saved. It is sent to your chosen voice service only after speech is heard and a connection is made. When this PC recognizes speech, audio never leaves it."),
+        ("app.privacy.3", "历史保存你的要求、步骤、结果和费用。输入的文字只记长度。", "History keeps your requests, steps, results and costs. Typed text is recorded only by length."),
+        ("app.privacy.4", "日志不写密钥、截图和对话内容。", "Logs contain no keys, screenshots or conversations."),
+        ("app.privacy.5", "没有统计和上报，软件不会自动把任何内容发给开发者。", "There is no tracking or reporting. Nothing is sent to the developer."),
+        ("app.privacy.keep", "保留时间", "Keep for"), ("app.privacy.forever", "一直保留", "Always"), ("app.privacy.30", "30 天", "30 days"), ("app.privacy.90", "90 天", "90 days"), ("app.privacy.365", "1 年", "1 year"),
+        ("app.privacy.keep_note", "超过时间的历史会自动删除，费用记录会保留，用来计算上限。", "Older history is deleted automatically. Cost records are kept for the limits."), ("app.privacy.view", "查看历史", "View history"),
+        ("app.privacy.folder", "数据文件夹", "Data folder"), ("app.privacy.open", "打开文件夹", "Open folder"),
+
+        // 关于
+        ("app.about", "关于", "About"), ("app.about.version", "版本 {0}", "Version {0}"), ("app.about.what", "个人用的 Windows 桌面助手。", "A personal desktop assistant for Windows."),
+        ("app.about.license", "本软件使用 MIT 许可。", "Released under the MIT License."), ("app.about.not", "OmniPilot 是独立软件，与 OpenAI、Anthropic、阿里云、DeepSeek 和微软没有隶属关系。", "OmniPilot is independent software and is not affiliated with OpenAI, Anthropic, Alibaba Cloud, DeepSeek or Microsoft."),
+        ("app.about.mit", "查看许可", "View license"), ("app.about.third", "第三方组件和许可", "Third-party components and licenses"), ("app.about.missing", "没有找到文件 {0}，请重新安装。", "File {0} was not found. Please reinstall."),
+    ];
+
+    public static readonly IReadOnlyDictionary<string, string> Zh = All.ToDictionary(t => t.Key, t => t.Zh);
+    public static readonly IReadOnlyDictionary<string, string> En = All.ToDictionary(t => t.Key, t => t.En);
+}

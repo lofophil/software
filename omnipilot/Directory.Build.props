@@ -1,0 +1,7 @@
+<Project>
+  <!-- 编译出的程序中不留本机的文件夹路径 -->
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+</Project>

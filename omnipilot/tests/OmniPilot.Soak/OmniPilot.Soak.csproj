@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <ProjectReference Include="..\..\src\OmniPilot.App\OmniPilot.App.csproj" />
+    <ProjectReference Include="..\OmniPilot.Mocks\OmniPilot.Mocks.csproj" />
+    <!-- 只要它先编译好：里面有测试用的 stdio 插件 -->
+    <ProjectReference Include="..\OmniPilot.Plugins.Tests\OmniPilot.Plugins.Tests.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
